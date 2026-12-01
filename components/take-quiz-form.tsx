@@ -107,8 +107,8 @@ export function TakeQuizForm({
           </div>
 
           {/* Tarjetas de desglose rápido */}
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 max-w-sm mx-auto text-left">
-            <div className="rounded-2xl border border-border/70 bg-card/60 p-4">
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 max-w-sm mx-auto text-left">
+            <div className="rounded-2xl border border-border/70 bg-card/60 p-6">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Aciertos
               </span>
@@ -120,7 +120,7 @@ export function TakeQuizForm({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border/70 bg-card/60 p-4">
+            <div className="rounded-2xl border border-border/70 bg-card/60 p-6">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Resultado
               </span>
@@ -301,7 +301,7 @@ export function TakeQuizForm({
       )}
 
       {/* Barra de envío */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card p-4">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card p-6">
         <p className="text-xs text-muted-foreground text-center sm:text-left">
           {todasRespondidas ? (
             <span className="text-emerald-500 font-semibold">

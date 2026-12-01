@@ -48,7 +48,7 @@ export default async function GruposPage() {
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Grupos escolares" }]}>
-      <main className="mx-auto max-w-5xl space-y-8 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <PageHeader
           titulo="Grupos Escolares"
           descripcion="Gestiona los salones de tu institución (ej. 6A, 7B) y matricúlalos en tus cursos en un clic."
@@ -75,7 +75,7 @@ export default async function GruposPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {grupos.map((grupo) => {
               const totalEstudiantes = grupo._count.estudiantes;
               const estiloColor = colorDeGrupo(grupo.nombre);
@@ -83,7 +83,7 @@ export default async function GruposPage() {
               return (
                 <div
                   key={grupo.id}
-                  className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs flex flex-col justify-between gap-4 transition-all hover:border-primary/40"
+                  className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex flex-col justify-between gap-4 transition-all hover:border-primary/40"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">

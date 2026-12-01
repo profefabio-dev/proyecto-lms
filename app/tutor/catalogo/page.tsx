@@ -138,7 +138,7 @@ export default async function CatalogoPage({
       usuario={usuarioActual}
       breadcrumbs={[{ label: "Catálogo" }]}
     >
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <PageHeader
           titulo="Catálogo de cursos"
           descripcion="Material que otros docentes compartieron. Puedes tomar cualquiera y quedarte con tu propia copia para adaptarla a tu grupo."

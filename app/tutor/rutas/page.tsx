@@ -41,7 +41,7 @@ export default async function RutasTutorPage() {
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Rutas de aprendizaje" }]}>
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <PageHeader
           titulo="Rutas de Aprendizaje"
           descripcion="Encadena varios cursos en un recorrido con sentido: el estudiante se asocia a la ruta y ve un solo avance para todo el camino."
@@ -64,7 +64,7 @@ export default async function RutasTutorPage() {
                 <li key={ruta.id}>
                   <Link
                     href={`/tutor/rutas/${ruta.id}`}
-                    className="group flex items-center gap-4 rounded-2xl border border-border/80 bg-card p-5 transition-colors hover:border-primary/40"
+                    className="group flex items-center gap-4 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
                   >
                     <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <Route className="size-6" aria-hidden="true" />

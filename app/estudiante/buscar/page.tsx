@@ -119,7 +119,7 @@ export default async function BuscarPage({
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Búsqueda" }]}>
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* CABECERA Y BUSCADOR */}
         <div className="space-y-6 rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs">
           <div className="space-y-1.5">
@@ -240,12 +240,12 @@ export default async function BuscarPage({
                   </Badge>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2">
                   {cursos.map((curso) => (
                     <Link
                       key={curso.id}
                       href={`/estudiante/cursos/${curso.id}`}
-                      className="group flex items-center justify-between p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:bg-muted/30 transition-all shadow-xs"
+                      className="group flex items-center justify-between p-6 rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:bg-muted/30 transition-all shadow-xs"
                     >
                       <div className="min-w-0 pr-3">
                         <p className="font-heading text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">

@@ -84,7 +84,7 @@ export default async function AdminPage() {
 
   return (
     <AppShell usuario={usuarioActual}>
-      <main className="mx-auto max-w-5xl space-y-8 px-6 py-10">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* Banner de bienvenida (mismo estilo que el panel del Tutor) */}
         <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
           <div className="relative z-10 space-y-3">
@@ -108,7 +108,7 @@ export default async function AdminPage() {
 
         <section aria-label="Indicadores generales" className="space-y-3">
           <h2 className="font-heading text-lg font-bold text-foreground">Resumen de tu espacio</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
             {indicadores.map((indicador) => {
               const Icono = indicador.icon;
               return (

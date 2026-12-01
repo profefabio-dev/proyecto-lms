@@ -262,7 +262,7 @@ export default async function EstudiantePage() {
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Mis cursos" }]}>
-      <main className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* BANNER DE BIENVENIDA Y RACHA */}
         <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
@@ -324,8 +324,8 @@ export default async function EstudiantePage() {
 
         {/* RESUMEN DE MÉTRICAS RÁPIDAS (KPIs) */}
         {totalCursos > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs flex items-center gap-3.5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-xs flex items-center gap-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <BookOpen className="size-5" />
               </div>
@@ -337,7 +337,7 @@ export default async function EstudiantePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs flex items-center gap-3.5">
+            <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-xs flex items-center gap-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20">
                 <Trophy className="size-5" />
               </div>
@@ -349,7 +349,7 @@ export default async function EstudiantePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs flex items-center gap-3.5">
+            <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-xs flex items-center gap-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <CheckCircle2 className="size-5" />
               </div>
@@ -359,7 +359,7 @@ export default async function EstudiantePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs flex items-center gap-3.5">
+            <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-xs flex items-center gap-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <BarChart3 className="size-5" />
               </div>

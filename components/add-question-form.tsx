@@ -25,7 +25,7 @@ export function AddQuestionForm({ quizId }: { quizId: string }) {
   // tocar el DOM durante el render) y eslint lo marca como error.
 
   return (
-    <form action={accion} className="space-y-5 rounded-2xl border border-border/80 bg-card p-5">
+    <form action={accion} className="space-y-5 rounded-2xl border border-border/80 bg-card p-6">
       <input type="hidden" name="quizId" value={quizId} />
 
       <div className="space-y-2">

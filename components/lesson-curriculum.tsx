@@ -56,7 +56,7 @@ export function LessonCurriculum({
   terminosDelGlosario?: number;
 }) {
   return (
-    <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+    <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
       {/* Resumen de avance */}
       <div className="flex items-center gap-4">
         <div

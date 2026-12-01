@@ -120,7 +120,7 @@ export default async function TutorPage() {
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Panel del docente" }]}>
-      <main className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* BANNER DE BIENVENIDA AL DOCENTE */}
         <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
@@ -164,8 +164,8 @@ export default async function TutorPage() {
         </div>
 
         {/* RESUMEN DE INDICADORES (KPIs) */}
-        <section aria-label="Indicadores generales" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs flex items-center gap-3.5">
+        <section aria-label="Indicadores generales" className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex items-center gap-3.5">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="size-5" />
             </div>
@@ -177,7 +177,7 @@ export default async function TutorPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs flex items-center gap-3.5">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex items-center gap-3.5">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500">
               <GraduationCap className="size-5" />
             </div>
@@ -189,7 +189,7 @@ export default async function TutorPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs flex items-center gap-3.5">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex items-center gap-3.5">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <FileText className="size-5" />
             </div>
@@ -199,7 +199,7 @@ export default async function TutorPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs flex items-center gap-3.5">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex items-center gap-3.5">
             <div className={cn(
               "flex size-11 shrink-0 items-center justify-center rounded-2xl font-bold",
               totalPendientes > 0
@@ -293,14 +293,14 @@ export default async function TutorPage() {
                 </Link>
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-6 sm:grid-cols-2">
                 {cursosDelTutor.slice(0, 4).map((curso) => {
                   const publicado = curso.estado === "PUBLICADO";
 
                   return (
                     <div
                       key={curso.id}
-                      className="group flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                      className="group flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2">
@@ -375,7 +375,7 @@ export default async function TutorPage() {
           {/* COLUMNA DERECHA: POR CALIFICAR & ACCESOS RÁPIDOS (lg:col-span-4) */}
           <aside className="lg:col-span-4 space-y-6">
             {/* WIDGET 1: POR CALIFICAR (SpeedGrader estilo Canvas) */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3">
+            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-border/60">
                 <div className="flex items-center gap-2">
                   <div className="flex size-7 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500">

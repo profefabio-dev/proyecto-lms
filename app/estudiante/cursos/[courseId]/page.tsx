@@ -238,7 +238,7 @@ export default async function CursoEstudiantePage({
       usuario={usuarioActual}
       breadcrumbs={[{ label: "Mis cursos", href: "/estudiante" }, { label: curso.titulo }]}
     >
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {vistaPrevia && <PreviewBanner courseId={curso.id} />}
 
         {/* CABECERA DEL CURSO */}
@@ -415,7 +415,7 @@ export default async function CursoEstudiantePage({
 
             {/* CONTENIDO SIN SECCIÓN */}
             {leccionesSueltas.length > 0 && (
-              <div className="space-y-4 rounded-2xl border border-border/80 bg-card/60 p-5 shadow-xs sm:p-6">
+              <div className="space-y-4 rounded-2xl border border-border/80 bg-card/60 p-6 shadow-xs sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <span className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                     <BookOpen className="size-4" />
@@ -464,7 +464,7 @@ export default async function CursoEstudiantePage({
                 return (
                   <li
                     key={actividad.id}
-                    className="space-y-4 rounded-2xl border border-border/80 bg-card p-5"
+                    className="space-y-4 rounded-2xl border border-border/80 bg-card p-6"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-0.5">
@@ -546,7 +546,7 @@ export default async function CursoEstudiantePage({
                   <li key={quiz.id}>
                     <Link
                       href={`/estudiante/cursos/${curso.id}/quizzes/${quiz.id}`}
-                      className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-4 transition-colors hover:border-primary/40"
+                      className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
                     >
                       <div className="space-y-0.5">
                         <p className="font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">

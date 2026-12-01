@@ -56,7 +56,7 @@ export function StudentSidebarTodo({
   return (
     <aside className="space-y-6">
       {/* 1. SECCIÓN: POR HACER (Estilo Canvas To-Do) */}
-      <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+      <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
         <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60">
           <div className="flex items-center gap-2">
             <div className="flex size-7 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -132,7 +132,7 @@ export function StudentSidebarTodo({
 
       {/* 2. SECCIÓN: AVISOS DEL PROFESOR (Anuncios recientes) */}
       {anuncios.length > 0 && (
-        <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60">
             <div className="flex items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -171,7 +171,7 @@ export function StudentSidebarTodo({
 
       {/* 3. SECCIÓN: ÚLTIMAS CALIFICACIONES Y FEEDBACK */}
       {calificaciones.length > 0 && (
-        <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60">
             <div className="flex items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20">

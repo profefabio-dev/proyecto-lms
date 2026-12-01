@@ -70,7 +70,7 @@ export function GlossaryList({
             {grupo.terminos.map((termino) => (
               <li
                 key={termino.id}
-                className="space-y-2 rounded-2xl border border-border/80 bg-card p-4"
+                className="space-y-2 rounded-2xl border border-border/80 bg-card p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p className="font-heading text-base font-bold text-foreground">

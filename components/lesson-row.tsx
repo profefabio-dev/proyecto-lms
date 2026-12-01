@@ -34,7 +34,7 @@ export function LessonRow({
     <li>
       <Link
         href={href}
-        className="group flex min-h-16 items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
+        className="group flex min-h-16 items-center gap-4 rounded-2xl border border-border/70 bg-card p-6 transition-colors hover:border-primary/40 hover:bg-muted/40"
       >
         <span
           className={cn(

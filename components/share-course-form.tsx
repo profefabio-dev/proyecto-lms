@@ -66,7 +66,7 @@ export function ShareCourseForm({
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border border-border/80 bg-card p-5">
+    <div className="space-y-3 rounded-2xl border border-border/80 bg-card p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">

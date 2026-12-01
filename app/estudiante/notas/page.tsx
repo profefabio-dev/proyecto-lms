@@ -140,7 +140,7 @@ export default async function NotasEstudiantePage() {
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Mis notas" }]}>
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <PageHeader
           titulo="Mis Notas"
           descripcion="Todo lo que te han calificado, curso por curso: actividades entregadas y evaluaciones."
@@ -193,7 +193,7 @@ export default async function NotasEstudiantePage() {
             {cursosConNotas.map((curso) => (
               <section
                 key={curso.courseId}
-                className="space-y-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs sm:p-6"
+                className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">

@@ -71,7 +71,7 @@ export default async function UsuariosPage({
 
   return (
     <AppShell usuario={usuarioActual}>
-      <main className="mx-auto max-w-5xl space-y-8 px-6 py-10">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <PageHeader
           titulo="Usuarios del sistema"
           descripcion="Listado de todos los administradores, tutores y estudiantes registrados."

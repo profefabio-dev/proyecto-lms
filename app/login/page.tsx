@@ -59,8 +59,8 @@ export default async function LoginPage({
           </p>
 
           {/* Tarjetas de características */}
-          <div className="grid grid-cols-2 gap-3 pt-4">
-            <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
+          <div className="grid grid-cols-2 gap-5 pt-4">
+            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
               <div className="flex items-center gap-2 text-amber-500 mb-1">
                 <Flame className="h-4 w-4 fill-amber-500" />
                 <span className="text-xs font-bold text-foreground uppercase tracking-wider">
@@ -72,7 +72,7 @@ export default async function LoginPage({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
+            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
               <div className="flex items-center gap-2 text-emerald-500 mb-1">
                 <CheckCircle2 className="h-4 w-4" />
                 <span className="text-xs font-bold text-foreground uppercase tracking-wider">

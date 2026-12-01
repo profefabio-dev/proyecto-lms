@@ -155,7 +155,7 @@ export default async function SuperAdminPage() {
 
   return (
     <AppShell usuario={usuarioActual}>
-      <main className="mx-auto max-w-6xl space-y-8 px-6 py-10">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <PageHeader
           titulo="Espacios de docentes"
           descripcion="Cada espacio agrupa a un docente (o institución) con sus propios Administradores, Tutores y cursos, aislados del resto."
@@ -249,7 +249,7 @@ export default async function SuperAdminPage() {
               {porRevisar.map((curso) => (
                 <li
                   key={curso.id}
-                  className="space-y-3 rounded-2xl border border-border/80 bg-card p-5"
+                  className="space-y-3 rounded-2xl border border-border/80 bg-card p-6"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">

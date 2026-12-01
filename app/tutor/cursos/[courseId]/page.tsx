@@ -215,7 +215,7 @@ export default async function CursoDetallePage({
         </Link>
       }
     >
-      <main className="mx-auto max-w-5xl space-y-10 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* CABECERA DEL CURSO */}
         <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -643,7 +643,7 @@ export default async function CursoDetallePage({
               {curso.actividades.map((actividad) => (
                 <li
                   key={actividad.id}
-                  className="space-y-3 rounded-2xl border border-border/80 bg-card p-4 transition-colors hover:border-primary/40"
+                  className="space-y-3 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-0.5">
@@ -691,7 +691,7 @@ export default async function CursoDetallePage({
                 {curso.quizzes.map((quiz) => (
                   <li
                     key={quiz.id}
-                    className="space-y-3 rounded-2xl border border-border/80 bg-card p-4 transition-colors hover:border-primary/40"
+                    className="space-y-3 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="space-y-0.5">

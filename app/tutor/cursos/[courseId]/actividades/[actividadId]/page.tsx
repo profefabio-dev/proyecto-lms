@@ -116,7 +116,7 @@ export default async function RevisarActividadPage({
         { label: actividad.titulo },
       ]}
     >
-      <main className="mx-auto max-w-4xl space-y-8 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <div className="space-y-3">
           <Link
             href={`/tutor/cursos/${courseId}`}
@@ -172,7 +172,7 @@ export default async function RevisarActividadPage({
           </div>
         </div>
 
-        <section className="space-y-3 rounded-2xl border border-border/80 bg-card p-5">
+        <section className="space-y-3 rounded-2xl border border-border/80 bg-card p-6">
           <h2 className="font-heading text-lg font-bold text-foreground">Instrucciones</h2>
           <MarkdownContent contenido={actividad.instrucciones} />
         </section>
@@ -203,7 +203,7 @@ export default async function RevisarActividadPage({
               {entregasConArchivo.map((entrega) => (
                 <li
                   key={entrega.id}
-                  className="space-y-4 rounded-2xl border border-border/80 bg-card p-5"
+                  className="space-y-4 rounded-2xl border border-border/80 bg-card p-6"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>

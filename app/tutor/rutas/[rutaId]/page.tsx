@@ -153,7 +153,7 @@ export default async function RutaTutorPage({
         { label: ruta.titulo },
       ]}
     >
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* CABECERA */}
         <div className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8">
           <Link
@@ -232,7 +232,7 @@ export default async function RutaTutorPage({
               {leccionesPorCurso.map((curso, posicion) => (
                 <li
                   key={curso.courseId}
-                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/80 bg-card p-5"
+                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/80 bg-card p-6"
                 >
                   <span
                     className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 font-heading text-base font-extrabold text-primary"
@@ -275,7 +275,7 @@ export default async function RutaTutorPage({
             </ol>
           )}
 
-          <div className="rounded-2xl border border-border/80 bg-card p-5">
+          <div className="rounded-2xl border border-border/80 bg-card p-6">
             <AddCourseToRutaForm rutaId={ruta.id} cursosDisponibles={cursosDisponibles} />
           </div>
         </section>
@@ -306,7 +306,7 @@ export default async function RutaTutorPage({
               {avancePorEstudiante.map(({ estudiante, fecha, avance }) => (
                 <li
                   key={estudiante.id}
-                  className="space-y-3 rounded-2xl border border-border/80 bg-card p-5"
+                  className="space-y-3 rounded-2xl border border-border/80 bg-card p-6"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-0.5">

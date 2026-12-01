@@ -81,6 +81,17 @@ se propaga a toda la plataforma sin tocar un solo componente.
   `letter-spacing: 0.05em`. Nada entre medio: si hace falta un tamaño nuevo, casi siempre el problema
   es la jerarquía, no la escala.
 - **Espacio:** 40px entre secciones · 24px dentro de una tarjeta · 10px entre filas de una lista.
+  **Hecho de verdad el 01/12/2026** (ver abajo): hasta ese día el documento decía esto y el código
+  hacía otra cosa — 16px era la separación más usada y `space-y-10` aparecía **una sola vez en todo
+  el proyecto**. Una escala que no se aplica no es una escala.
+- **Ancho de página: dos, y los dos son una decisión** (01/12/2026). `max-w-7xl` para las pantallas
+  de trabajo —paneles, listas, el temario, el reproductor, el seguimiento— y `max-w-4xl` para las de
+  lectura y formulario largo: el glosario, la ficha de un curso del catálogo, los dos quiz, el
+  buscador y el detalle de una actividad. Antes convivían **seis** anchos sin criterio
+  (`7xl`, `6xl`, `5xl`, `4xl`, `3xl`, `2xl`), y por eso el panel se veía ancho y la pantalla de un
+  curso angosta con dos franjas vacías a los lados: el marco cambiaba de tamaño al navegar. Una
+  medida más corta dentro de una pantalla ancha sigue siendo correcta —la prosa de una lección se
+  limita a 64 caracteres—, pero eso se hace **dentro** del contenido, no moviendo el marco.
 - **Radio: tres, y los tres son una decisión** (unificados el 27/11/2026, 214 reemplazos en 77
   archivos). `rounded-2xl` para **toda superficie** —tarjetas, campos, chips, ventanas—;
   `rounded-full` solo para píldoras y avatares; y **los botones en 6px**, que es una decisión del
@@ -168,11 +179,39 @@ Las tres cosas que esta lista pedía, con las dos decisiones tomadas por el doce
 Se retiró además la variante `chunky` del botón —el 3D verde estilo Duolingo—, que no usaba ninguna
 pantalla y definía su propio radio y su propio color.
 
+## Hecho el 01/12/2026 — el pase de aire
+
+Lo pidió el docente con estas palabras: *"aun no me gusta la pagina como se ve, todo es como muy
+junto"*. Al medirlo resultó que no era cuestión de gusto: **la escala de este archivo no se estaba
+aplicando.** El documento decía 40 / 24 / 10 desde el 21/11 y el código decía otra cosa.
+
+| | Antes (medido el 01/12) | Después |
+|---|---|---|
+| Anchos de página distintos | **6** (`7xl`, `6xl`, `5xl`, `4xl`, `3xl`, `2xl`) | **2**: 19 pantallas en `7xl`, 6 en `4xl` |
+| Separación entre secciones en `<main>` | mezcla de `space-y-8`, `-6` y `-10`; **`space-y-10` tenía 1 uso en todo el proyecto** | **24 pantallas en `space-y-10`** (40px) |
+| Relleno de una tarjeta | `p-4` (16px) con 62 usos contra 40 de `p-6`, más 37 de `p-5` | **73 tarjetas en `p-6`** (24px); lo que queda en `p-3` son chips, y `p-8`/`p-10`/`p-12` son portadas a propósito |
+| Separación entre columnas de una rejilla | `gap-2` (8px) con 207 usos | las rejillas de tarjetas subieron a `gap-6` y `gap-5`; `gap-2` sigue donde corresponde, que es entre un ícono y su texto |
+| Alto de página | `py-8` | `py-10`, y el margen lateral gana `lg:px-8` |
+
+**36 archivos, solo clases.** `tsc` y `eslint` sin errores, pruebas de las pantallas tocadas en
+verde. Es el mismo tipo de barrido que el de los radios del 27/11, y por la misma razón: un valor
+repetido con seis variantes no es un sistema, es el rastro de haber escrito cada pantalla por
+separado.
+
+**Lo que este pase NO tocó, y queda anotado:** la separación **entre filas de una lista** sigue en
+8px en muchos sitios (`space-y-2`, 116 usos). Cambiarla en bloque era arriesgado —la misma clase
+separa una etiqueta de su campo, donde 8px es lo correcto— así que se hace mirando pantalla por
+pantalla, con el recorrido en navegador.
+
 ## Pendiente (en orden)
 
-1. **Mirar el barrido en navegador.** 214 clases cambiadas se verifican con los ojos, no con `tsc`.
-2. **La capa "para niños"** que el docente pidió — que **no** se hace con más colores en la interfaz
+1. **Mirar el barrido en navegador.** Primero los 214 cambios de radio del 27/11 y ahora los 36
+   archivos del pase de aire: son clases, se verifican con los ojos y no con `tsc`. Ahora hay dónde
+   hacerlo bien — la plataforma está publicada en https://proyecto-lms-psi.vercel.app.
+2. **La separación entre filas de una lista**, que el pase de aire dejó sin tocar a propósito (ver
+   arriba).
+3. **La capa "para niños"** que el docente pidió — que **no** se hace con más colores en la interfaz
    (eso era justo lo que había antes de OP09), sino con imágenes, momentos de premio y forma/voz.
-3. **La hoja de estilos para imprimir** (US55): el fondo oscuro en papel es una mancha de tinta, así
+4. **La hoja de estilos para imprimir** (US55): el fondo oscuro en papel es una mancha de tinta, así
    que el PDF del curso necesita su propia versión clara. Es el costo del tema oscuro que este
    archivo anota desde el 21/11, y ahora tiene historia propia.

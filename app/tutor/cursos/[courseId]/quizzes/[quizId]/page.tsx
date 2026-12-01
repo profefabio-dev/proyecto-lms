@@ -100,7 +100,7 @@ export default async function EditarQuizPage({
         { label: quiz.titulo },
       ]}
     >
-      <main className="mx-auto max-w-4xl space-y-8 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <div className="space-y-3">
           <Link
             href={`/tutor/cursos/${courseId}`}
@@ -159,7 +159,7 @@ export default async function EditarQuizPage({
               {quiz.preguntas.map((pregunta, indice) => (
                 <li
                   key={pregunta.id}
-                  className="space-y-2 rounded-2xl border border-border/80 bg-card p-5"
+                  className="space-y-2 rounded-2xl border border-border/80 bg-card p-6"
                 >
                   <p className="font-heading text-base font-bold text-foreground">
                     {indice + 1}. {pregunta.enunciado}

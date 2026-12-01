@@ -47,7 +47,7 @@ export default async function CursosPage() {
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Mis cursos" }]}>
-      <main className="mx-auto max-w-5xl space-y-8 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* El formulario de creación vive dentro de un diálogo que abre este
             botón, así la pantalla arranca mostrando los cursos y no un
             formulario vacío (rediseño de 2026-11). */}

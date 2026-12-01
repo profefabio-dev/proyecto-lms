@@ -109,7 +109,7 @@ export default async function FichaCursoCompartidoPage({
         { label: curso.titulo },
       ]}
     >
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <Link
           href="/tutor/catalogo"
           className={cn(
@@ -163,7 +163,7 @@ export default async function FichaCursoCompartidoPage({
               <p className="leading-relaxed text-muted-foreground">{curso.descripcion}</p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-3">
               <Dato icono={BookOpen} etiqueta="Lecciones" valor={curso._count.contenidos} />
               <Dato
                 icono={ClipboardList}

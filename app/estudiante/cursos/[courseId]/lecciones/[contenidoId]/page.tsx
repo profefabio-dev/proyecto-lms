@@ -214,7 +214,7 @@ export default async function LeccionEstudiantePage({
         { label: actual.titulo },
       ]}
     >
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {vistaPrevia && <PreviewBanner courseId={curso.id} />}
 
         <LessonPlayerShell

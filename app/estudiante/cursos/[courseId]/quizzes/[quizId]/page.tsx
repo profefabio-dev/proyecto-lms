@@ -90,7 +90,7 @@ export default async function ResponderQuizPage({
         { label: quiz.titulo },
       ]}
     >
-      <main className="mx-auto max-w-3xl space-y-8 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <div className="space-y-3">
           <Link
             href={`/estudiante/cursos/${courseId}`}

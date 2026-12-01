@@ -104,7 +104,7 @@ export default async function RutasEstudiantePage() {
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Rutas de aprendizaje" }]}>
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <PageHeader
           titulo="Rutas de Aprendizaje"
           descripcion="Un recorrido de varios cursos en orden, con un solo avance de principio a fin."
@@ -129,11 +129,11 @@ export default async function RutasEstudiantePage() {
               message="Todavía no te has asociado a ninguna ruta. Mira abajo las rutas STEAM disponibles para comenzar."
             />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               {misRutas.map((ruta) => (
                 <div
                   key={ruta.id}
-                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-primary/30 bg-card p-5 shadow-xs transition-all hover:border-primary/60 hover:shadow-md"
+                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-primary/30 bg-card p-6 shadow-xs transition-all hover:border-primary/60 hover:shadow-md"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-3">
@@ -214,11 +214,11 @@ export default async function RutasEstudiantePage() {
               message="No hay rutas nuevas por ahora. Tu docente las publica desde su panel."
             />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               {porEmpezar.map((ruta) => (
                 <div
                   key={ruta.id}
-                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center gap-2.5">

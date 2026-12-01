@@ -47,7 +47,7 @@ export function EditActivityWindowForm({
   return (
     <form
       action={accion}
-      className="w-full space-y-4 rounded-2xl border border-border/80 bg-card p-5"
+      className="w-full space-y-4 rounded-2xl border border-border/80 bg-card p-6"
     >
       <input type="hidden" name="actividadId" value={actividadId} />
 
@@ -60,7 +60,7 @@ export function EditActivityWindowForm({
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <label className="space-y-1.5 text-sm">
           <span className="font-semibold text-foreground">Vencimiento</span>
           <input

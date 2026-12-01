@@ -48,7 +48,7 @@ export default async function TutoresPage() {
 
   return (
     <AppShell usuario={usuarioActual}>
-      <main className="mx-auto max-w-5xl space-y-8 px-6 py-10">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* El formulario de creación vive dentro de un diálogo que abre este
             botón (OP07), así la pantalla arranca mostrando los tutores y no un
             formulario vacío encima del listado. */}

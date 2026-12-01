@@ -188,7 +188,7 @@ export default async function SeguimientoPage({
         { label: "Seguimiento" },
       ]}
     >
-      <main className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <div className="space-y-3">
           <Link
             href={`/tutor/cursos/${courseId}`}
@@ -214,8 +214,8 @@ export default async function SeguimientoPage({
             actividad y una evaluación mostraba "Actividades 1" encima de
             una tabla con dos columnas — un número que no cuadraba con lo
             que se veía justo debajo. */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1 rounded-2xl border border-border/80 bg-card p-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-1 rounded-2xl border border-border/80 bg-card p-6">
             <div className="flex items-center gap-2 text-muted-foreground">
               <BookOpen className="size-4" aria-hidden="true" />
               <span className="text-xs font-semibold uppercase tracking-wide">Lecciones</span>
@@ -225,7 +225,7 @@ export default async function SeguimientoPage({
             </p>
           </div>
 
-          <div className="space-y-1 rounded-2xl border border-border/80 bg-card p-4">
+          <div className="space-y-1 rounded-2xl border border-border/80 bg-card p-6">
             <div className="flex items-center gap-2 text-muted-foreground">
               <ClipboardList className="size-4" aria-hidden="true" />
               <span className="text-xs font-semibold uppercase tracking-wide">Actividades</span>
@@ -235,7 +235,7 @@ export default async function SeguimientoPage({
             </p>
           </div>
 
-          <div className="space-y-1 rounded-2xl border border-border/80 bg-card p-4">
+          <div className="space-y-1 rounded-2xl border border-border/80 bg-card p-6">
             <div className="flex items-center gap-2 text-muted-foreground">
               <FileQuestion className="size-4" aria-hidden="true" />
               <span className="text-xs font-semibold uppercase tracking-wide">Evaluaciones</span>
@@ -245,7 +245,7 @@ export default async function SeguimientoPage({
             </p>
           </div>
 
-          <div className="space-y-1 rounded-2xl border border-border/80 bg-card p-4">
+          <div className="space-y-1 rounded-2xl border border-border/80 bg-card p-6">
             <div className="flex items-center gap-2 text-muted-foreground">
               <TrendingUp className="size-4" aria-hidden="true" />
               <span className="text-xs font-semibold uppercase tracking-wide">

@@ -132,7 +132,7 @@ export default async function RutaEstudiantePage({
         { label: ruta.titulo },
       ]}
     >
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* CABECERA DE LA RUTA */}
         <div className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8">
           <Link

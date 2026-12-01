@@ -74,7 +74,7 @@ export default async function EstudiantesPage({
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Estudiantes" }]}>
-      <main className="mx-auto max-w-5xl space-y-8 px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* El formulario de registro individual vive dentro de un diálogo que
             abre este botón (OP07). La pantalla abre con el listado de
             alumnos y la opción de carga masiva, sin un formulario vacío. */}
