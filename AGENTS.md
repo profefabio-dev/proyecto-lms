@@ -89,6 +89,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     consigo misma: pasa en cualquier máquina y no comprueba nada. Eso era lo que había, y es la
     razón de que el defecto llegara a producción.
 
+## Texto en español
+
+21. **Buscar y comparar pliegan la ñ; guardar y ordenar la respetan** (01/12/2026). Al comparar
+    dos textos escritos por el docente —`terminoParaComparar` del glosario, las palabras clave de
+    `lib/portadas.ts`— la ñ cuenta como n, porque escribe "Diseno" cuando va de afán. Lo que se
+    guarda conserva lo que escribió, y la letra del índice del glosario distingue la Ñ, que es una
+    letra del abecedario y tiene grupo propio.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el

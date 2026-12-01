@@ -113,11 +113,12 @@ export function esPortadaDeBiblioteca(valor: string | null | undefined): boolean
 /**
  * Quita acentos y pasa a minúsculas para comparar.
  *
- * Acá la **ñ** sí se convierte en **n**, al revés que en el glosario
- * (`lib/glosario.ts`), y es a propósito: las palabras clave están escritas
- * sin acentos, así que "Diseño" tiene que coincidir con "diseno". En el
- * glosario convertirla era un error porque allí se comparan términos que el
- * docente escribió; acá se compara contra una lista nuestra.
+ * La **ñ** se convierte en **n**, igual que al comparar términos del
+ * glosario (`terminoParaComparar` en `lib/glosario.ts`): las palabras clave
+ * están escritas sin acentos, así que "Diseño" tiene que coincidir con
+ * "diseno". La regla de la plataforma es que **buscar y comparar pliegan la
+ * ñ; guardar y ordenar la respetan** — por eso la letra del índice del
+ * glosario sí distingue la Ñ.
  */
 function normalizar(texto: string): string {
   return texto

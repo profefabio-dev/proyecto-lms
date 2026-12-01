@@ -9,11 +9,14 @@
  *
  *   · **Cuándo dos términos son el mismo.** "Algoritmo", "algoritmo" y
  *     "ALGORITMO" son la misma palabra, y "Protoboard" no se vuelve otra
- *     cosa por escribirse con mayúscula. La comparación ignora mayúsculas y
- *     **también acentos**, porque en una lista escrita por un docente de
- *     colegio conviven "Código" y "Codigo" y guardar las dos sería un error
- *     visible para el estudiante. Es el mismo criterio de deduplicación que
- *     usa la carga masiva de estudiantes (US29) con los nombres.
+ *     cosa por escribirse con mayúscula. La comparación ignora mayúsculas,
+ *     **acentos** y, desde el 01/12/2026, **la ñ** —"Diseño" y "Diseno" son
+ *     el mismo término—, porque en una lista escrita por un docente de
+ *     colegio conviven las dos formas y guardarlas sería un error visible
+ *     para el estudiante. Es el mismo criterio con el que `lib/portadas.ts`
+ *     busca palabras clave, y el de la carga masiva de estudiantes (US29)
+ *     con los nombres. **Ojo:** eso es para comparar; la letra del índice
+ *     sigue distinguiendo la Ñ, que es una letra del abecedario.
  *   · **Cómo se ordena.** Alfabético, con las reglas del español (`localeCompare`
  *     con `es`), y agrupado por letra inicial. Sin columna `orden` en la
  *     tabla: un glosario se consulta, no se recorre.
@@ -26,9 +29,13 @@ export type TerminoDelGlosario = {
 };
 
 /**
- * El término reducido a lo que importa para compararlo: sin mayúsculas, sin
- * acentos y sin espacios de sobra. **No es lo que se guarda** — se guarda lo
- * que el docente escribió, con sus acentos.
+ * El término reducido a lo que importa para **ordenarlo e indexarlo**: sin
+ * mayúsculas, sin acentos y sin espacios de sobra. **No es lo que se guarda**
+ * — se guarda lo que el docente escribió, con sus acentos.
+ *
+ * Aquí la ñ se conserva porque de aquí sale la **letra del índice**, y la Ñ
+ * es una letra del abecedario español con grupo propio. Para saber si dos
+ * términos son el mismo, lo que se usa es `terminoParaComparar`.
  */
 export function normalizarTermino(termino: string): string {
   return (
@@ -52,11 +59,30 @@ export function normalizarTermino(termino: string): string {
   );
 }
 
+/**
+ * El término reducido para **comparar si ya está**: lo anterior y además la
+ * **ñ plegada a n** (01/12/2026, a pedido del docente).
+ *
+ * Es el mismo criterio con el que `lib/portadas.ts` busca palabras clave, y
+ * la razón es práctica: el docente escribe "Diseno" sin ñ cuando va de
+ * afán, y guardar "Diseño" y "Diseno" como dos términos distintos deja al
+ * estudiante con la misma palabra dos veces. El caso contrario —"año" y
+ * "ano" como términos aparte del mismo glosario— es poco probable en un
+ * curso de colegio, y lo único que pasa es que el segundo se rechaza con
+ * "ya está en el glosario".
+ *
+ * Se pliega **solo para comparar**: lo que se guarda y la letra del índice
+ * siguen respetando la ñ.
+ */
+export function terminoParaComparar(termino: string): string {
+  return normalizarTermino(termino).replace(/ñ/g, "n");
+}
+
 /** Si el término ya está en el glosario del curso, sin importar cómo se escribió. */
 export function terminoRepetido(termino: string, existentes: string[]): boolean {
-  const buscado = normalizarTermino(termino);
+  const buscado = terminoParaComparar(termino);
 
-  return existentes.some((e) => normalizarTermino(e) === buscado);
+  return existentes.some((e) => terminoParaComparar(e) === buscado);
 }
 
 /** Los términos en orden alfabético español. */

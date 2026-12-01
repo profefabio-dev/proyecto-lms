@@ -6,6 +6,7 @@ import {
   agruparPorLetra,
   normalizarTermino,
   ordenarTerminos,
+  terminoParaComparar,
   terminoRepetido,
 } from "./glosario";
 
@@ -24,9 +25,10 @@ describe("normalizarTermino", () => {
     expect(normalizarTermino("Código")).toBe(normalizarTermino("codigo"));
   });
 
-  it("no confunde la ñ con la n", () => {
-    // Quitar acentos no puede volver "año" un "ano". Lo atrapó esta prueba:
-    // la primera versión descomponía y borraba las marcas sin proteger la ñ.
+  it("conserva la ñ, porque de aquí sale la letra del índice", () => {
+    // Quitar acentos no puede volver "año" un "ano": la Ñ es una letra del
+    // abecedario y tiene su propio grupo en el índice. Para **comparar** dos
+    // términos sí se pliega — ver `terminoParaComparar`.
     expect(normalizarTermino("Diseño")).toBe("diseño");
     expect(normalizarTermino("Diseño")).not.toBe(normalizarTermino("Diseno"));
   });
@@ -36,10 +38,28 @@ describe("normalizarTermino", () => {
   });
 });
 
+describe("terminoParaComparar", () => {
+  it("pliega la ñ, igual que la búsqueda de portadas (01/12/2026)", () => {
+    // El docente escribe "Diseno" sin ñ cuando va de afán, y el estudiante
+    // terminaba viendo la misma palabra dos veces en su glosario.
+    expect(terminoParaComparar("Diseño")).toBe(terminoParaComparar("Diseno"));
+    expect(terminoParaComparar("Diseño")).toBe("diseno");
+  });
+
+  it("sigue plegando acentos y mayúsculas", () => {
+    expect(terminoParaComparar("  CÓDIGO ")).toBe("codigo");
+  });
+});
+
 describe("terminoRepetido", () => {
   it("detecta el mismo término escrito distinto", () => {
     expect(terminoRepetido("algoritmo", ["Algoritmo", "Variable"])).toBe(true);
     expect(terminoRepetido("CÓDIGO", ["Codigo"])).toBe(true);
+  });
+
+  it("detecta el mismo término escrito con y sin ñ", () => {
+    expect(terminoRepetido("Diseno", ["Diseño", "Variable"])).toBe(true);
+    expect(terminoRepetido("Diseño", ["diseno"])).toBe(true);
   });
 
   it("acepta un término nuevo", () => {
