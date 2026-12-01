@@ -52,6 +52,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { agruparContenidoPorSeccion, contenidoSinSeccion } from "@/lib/group-content-by-section";
 import { CourseClassCodeCard } from "@/components/course-class-code-card";
+import { ChangeCoverForm } from "@/components/change-cover-form";
+import { esPortadaDeBiblioteca, sugerirPortada } from "@/lib/portadas";
 
 export default async function CursoDetallePage({
   params,
@@ -312,6 +314,27 @@ export default async function CursoDetallePage({
 
         {/* US51: CÓDIGO DE CLASE PARA AUTO-INSCRIPCIÓN */}
         <CourseClassCodeCard courseId={curso.id} tituloCurso={curso.titulo} />
+
+        {/* US58 (01/12/2026): la portada del curso. Hacía falta porque los
+            cursos sembrados llevan fotos enlazadas a Unsplash y no había
+            forma de cambiarlas sin volver a sembrar. */}
+        <section className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs sm:p-8">
+          <div className="space-y-1">
+            <h2 className="font-heading text-lg font-bold text-foreground">Portada del curso</h2>
+            <p className="text-sm text-muted-foreground">
+              Es la imagen que ven tus estudiantes en su panel y la que aparece en el catálogo.
+            </p>
+          </div>
+
+          <ChangeCoverForm
+            courseId={curso.id}
+            sugerida={
+              esPortadaDeBiblioteca(curso.imagen)
+                ? (curso.imagen ?? "general").replace("/portadas/", "").replace(".svg", "")
+                : sugerirPortada(curso.titulo, curso.descripcion ?? "")
+            }
+          />
+        </section>
 
         {/* ANUNCIOS — US53 (25/11/2026). Lo que el docente le dice a su
             grupo con sus propias palabras: las novedades de OP11 son

@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 import { AppShell } from "@/components/app-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PORTADA_POR_OMISION, rutaDePortada } from "@/lib/portadas";
 import { cn } from "@/lib/utils";
 
 export default async function TutorPage() {
@@ -300,70 +301,82 @@ export default async function TutorPage() {
                   return (
                     <div
                       key={curso.id}
-                      className="group flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
                     >
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <Badge
-                            variant={publicado ? "success" : "secondary"}
-                            className="text-[10px] font-bold uppercase tracking-wider"
+                      {/* US58 (01/12/2026): la portada. Esta pantalla era la
+                          única que NO la mostraba, aunque el curso la tuviera:
+                          no estaba en el JSX. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={curso.imagen ?? rutaDePortada(PORTADA_POR_OMISION)}
+                        alt=""
+                        className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+
+                      <div className="flex flex-1 flex-col justify-between p-6">
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <Badge
+                              variant={publicado ? "success" : "secondary"}
+                              className="text-[10px] font-bold uppercase tracking-wider"
+                            >
+                              {publicado ? "Publicado" : "Borrador"}
+                            </Badge>
+
+                            <Link
+                              href={`/estudiante/cursos/${curso.id}`}
+                              className="text-muted-foreground hover:text-primary transition-colors p-1"
+                              title="Ver como estudiante"
+                            >
+                              <Eye className="size-4" />
+                            </Link>
+                          </div>
+
+                          <div>
+                            <h3 className="font-heading text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                              {curso.titulo}
+                            </h3>
+                            <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
+                              {curso.descripcion}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
+                            <span className="flex items-center gap-1">
+                              <Users className="size-3.5" />
+                              {curso._count.inscritos} alumnos
+                            </span>
+                            <span>·</span>
+                            <span className="flex items-center gap-1">
+                              <FileText className="size-3.5" />
+                              {curso._count.contenidos} lecciones
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-3 mt-4">
+                          <Link
+                            href={`/tutor/cursos/${curso.id}/seguimiento`}
+                            className={cn(
+                              buttonVariants({ variant: "ghost", size: "xs" }),
+                              "gap-1 text-muted-foreground hover:text-foreground text-xs"
+                            )}
                           >
-                            {publicado ? "Publicado" : "Borrador"}
-                          </Badge>
+                            <TrendingUp className="size-3.5" />
+                            Progreso
+                          </Link>
 
                           <Link
-                            href={`/estudiante/cursos/${curso.id}`}
-                            className="text-muted-foreground hover:text-primary transition-colors p-1"
-                            title="Ver como estudiante"
+                            href={`/tutor/cursos/${curso.id}`}
+                            className={cn(
+                              buttonVariants({ size: "xs" }),
+                              "gap-1 font-bold rounded-2xl text-xs"
+                            )}
                           >
-                            <Eye className="size-4" />
+                            Gestionar
+                            <ArrowRight className="size-3" />
                           </Link>
                         </div>
-
-                        <div>
-                          <h3 className="font-heading text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                            {curso.titulo}
-                          </h3>
-                          <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
-                            {curso.descripcion}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
-                          <span className="flex items-center gap-1">
-                            <Users className="size-3.5" />
-                            {curso._count.inscritos} alumnos
-                          </span>
-                          <span>·</span>
-                          <span className="flex items-center gap-1">
-                            <FileText className="size-3.5" />
-                            {curso._count.contenidos} lecciones
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-3 mt-4">
-                        <Link
-                          href={`/tutor/cursos/${curso.id}/seguimiento`}
-                          className={cn(
-                            buttonVariants({ variant: "ghost", size: "xs" }),
-                            "gap-1 text-muted-foreground hover:text-foreground text-xs"
-                          )}
-                        >
-                          <TrendingUp className="size-3.5" />
-                          Progreso
-                        </Link>
-
-                        <Link
-                          href={`/tutor/cursos/${curso.id}`}
-                          className={cn(
-                            buttonVariants({ size: "xs" }),
-                            "gap-1 font-bold rounded-2xl text-xs"
-                          )}
-                        >
-                          Gestionar
-                          <ArrowRight className="size-3" />
-                        </Link>
                       </div>
                     </div>
                   );

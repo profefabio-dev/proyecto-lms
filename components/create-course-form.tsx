@@ -6,6 +6,8 @@ import { crearCurso } from "@/lib/actions/create-course";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CoverPicker } from "@/components/cover-picker";
+import { sugerirPortada } from "@/lib/portadas";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Dialog, DialogTrigger, DialogContent, DialogClose } from "@/components/ui/dialog";
@@ -89,8 +91,14 @@ export function CreateCourseForm() {
             />
           </div>
 
+          {/* US58 (01/12/2026): la portada sale de la biblioteca y viene
+              preseleccionada por el título, así que crear un curso ya no
+              exige conseguir una imagen. La subida sigue abajo para quien
+              quiera la suya. */}
+          <CoverPicker sugerido={sugerirPortada(valores.titulo, valores.descripcion)} />
+
           <div className="space-y-2">
-            <Label htmlFor="imagenArchivo">Imagen del curso</Label>
+            <Label htmlFor="imagenArchivo">O sube tu propia imagen (opcional)</Label>
             <Input
               id="imagenArchivo"
               name="imagenArchivo"
@@ -98,9 +106,9 @@ export function CreateCourseForm() {
               accept="image/jpeg,image/png,image/webp"
             />
             <p className="text-xs text-muted-foreground">
-              JPG, PNG o WEBP, máx. 5 MB. Si hay un error al crear el curso deberás volver a
-              seleccionar el archivo (el navegador no permite conservarlo), pero el resto de los
-              datos no se pierde.
+              JPG, PNG o WEBP, máx. 5 MB. Si subes una, reemplaza a la portada elegida arriba.
+              Si hay un error al crear el curso deberás volver a seleccionar el archivo (el
+              navegador no permite conservarlo), pero el resto de los datos no se pierde.
             </p>
           </div>
 

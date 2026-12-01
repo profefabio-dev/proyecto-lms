@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { esPortadaDeBiblioteca, rutaDePortada } from "@/lib/portadas";
 import {
   esTipoImagenPermitido,
   subirImagenCursoAStorage,
@@ -90,10 +91,15 @@ export async function crearCurso(
 
     imagen = urlValidada.data;
   } else {
-    return {
-      success: false,
-      error: "Debes subir una imagen desde tu computador o ingresar una URL de imagen.",
-    };
+    // US58 (01/12/2026): antes esto era un error — no se podía crear un
+    // curso sin conseguir una imagen primero. Ahora cae en la biblioteca de
+    // portadas, que siempre tiene una: el formulario manda la elegida y, si
+    // llegara cualquier otra cosa, se usa la general. Un curso sin portada
+    // es justo lo que esta historia vino a quitar.
+    const dePortada = formData.get("portadaBiblioteca");
+    imagen = rutaDePortada(
+      typeof dePortada === "string" && esPortadaDeBiblioteca(dePortada) ? dePortada : "general"
+    );
   }
 
   try {
