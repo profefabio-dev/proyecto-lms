@@ -61,10 +61,20 @@ no las mueve.
   apaga.
 - **La galería de portadas quedaba apretada** (`max-h-80` con 43 portadas): subió a `max-h-[32rem]`.
 
+### El formulario de crear actividad que se vaciaba
+
+Equivocarse en una fecha devolvía el error **con todo el formulario en blanco**, instrucciones
+incluidas, que es el campo que más cuesta escribir. La causa es de React 19: **vacía los campos no
+controlados en cuanto la acción termina**, falle o no.
+
+`crearActividad` devuelve ahora, en cada `return` de error, `valores` con lo que venía en el
+formulario sin validar; el formulario los usa como `defaultValue` y se vuelve a montar con una
+`key` que cuenta los fallos de **esa** apertura — así el texto vuelve, y cerrar y volver a abrir
+para crear otra actividad no arrastra ni el texto ni el error del intento anterior.
+`lib/actions/create-activity.test.ts`, 8 pruebas (el archivo no existía).
+
 ### Lo que queda abierto de la jornada
 
-- El formulario de crear actividad **se vacía cuando hay un error de validación**: el docente
-  reescribe todo.
 - El glosario trata la **ñ** distinto que el buscador de portadas (uno la pliega, el otro no).
   Decidir cuál es la correcta antes de tocarlo.
 - Faltan los bloques del **lado del estudiante** (B.5–B.8, E.1), que necesitan la ventana privada

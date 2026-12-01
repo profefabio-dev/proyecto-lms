@@ -37,27 +37,74 @@ const crearActividadSchema = z.object({
   tipoEntrega: z.enum(["AMBOS", "SOLO_TEXTO", "SOLO_ARCHIVO"]).optional(),
 });
 
+/**
+ * Lo que el docente alcanzó a escribir, tal cual, para devolvérselo cuando
+ * algo falla (01/12/2026).
+ *
+ * **Por qué.** React 19 vacía los campos no controlados de un formulario en
+ * cuanto termina su acción, acierte o falle. El docente escribía las
+ * instrucciones completas —el campo largo—, se equivocaba en una fecha, y el
+ * error le llegaba con todo en blanco. Encontrado probando en producción.
+ */
+export type ValoresDeActividad = {
+  titulo: string;
+  descripcion: string;
+  instrucciones: string;
+  puntajeMaximo: string;
+  fechaLimite: string;
+  fechaCierre: string;
+  tipoEntrega: string;
+  seccionId: string;
+};
+
 type ResultadoCrearActividad =
   | { success: true; actividadId: string }
-  | { success: false; error: string };
+  | { success: false; error: string; valores: ValoresDeActividad };
+
+/** Lee el formulario sin validarlo: es lo que se devuelve cuando hay error. */
+function loQueEscribio(formData: FormData): ValoresDeActividad {
+  const campo = (nombre: string) => {
+    const valor = formData.get(nombre);
+    return typeof valor === "string" ? valor : "";
+  };
+
+  return {
+    titulo: campo("titulo"),
+    descripcion: campo("descripcion"),
+    instrucciones: campo("instrucciones"),
+    puntajeMaximo: campo("puntajeMaximo"),
+    fechaLimite: campo("fechaLimite"),
+    fechaCierre: campo("fechaCierre"),
+    tipoEntrega: campo("tipoEntrega"),
+    seccionId: campo("seccionId"),
+  };
+}
 
 export async function crearActividad(
   _prevState: ResultadoCrearActividad | null,
   formData: FormData
 ): Promise<ResultadoCrearActividad> {
+  // Se lee antes que nada: todo `return` de error lo devuelve, para que el
+  // formulario pueda volver a pintar lo que el docente escribió.
+  const valores = loQueEscribio(formData);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Debes iniciar sesión para realizar esta acción." };
+    return {
+      success: false,
+      error: "Debes iniciar sesión para realizar esta acción.",
+      valores,
+    };
   }
 
   const usuarioActual = await prisma.users.findUnique({ where: { authId: user.id } });
 
   if (!usuarioActual || usuarioActual.rol !== Rol.TUTOR) {
-    return { success: false, error: "Solo un tutor puede crear actividades." };
+    return { success: false, error: "Solo un tutor puede crear actividades.", valores };
   }
 
   const parsed = crearActividadSchema.safeParse({
@@ -73,7 +120,11 @@ export async function crearActividad(
   });
 
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Datos inválidos.",
+      valores,
+    };
   }
 
   const {
@@ -91,7 +142,7 @@ export async function crearActividad(
   const curso = await prisma.courses.findUnique({ where: { id: courseId } });
 
   if (!curso || curso.tutorId !== usuarioActual.id) {
-    return { success: false, error: "Este curso no existe o no te pertenece." };
+    return { success: false, error: "Este curso no existe o no te pertenece.", valores };
   }
 
   // Una sección ajena al curso no debe poder colarse por el formulario.
@@ -99,7 +150,11 @@ export async function crearActividad(
     const seccion = await prisma.secciones.findUnique({ where: { id: seccionId } });
 
     if (!seccion || seccion.courseId !== courseId) {
-      return { success: false, error: "La sección elegida no pertenece a este curso." };
+      return {
+        success: false,
+        error: "La sección elegida no pertenece a este curso.",
+        valores,
+      };
     }
   }
 
@@ -110,13 +165,13 @@ export async function crearActividad(
   const fechaLeida = fechaDesdeCampoLocal(fechaLimite ?? "");
 
   if (fechaLeida === "invalida") {
-    return { success: false, error: "La fecha límite no es válida." };
+    return { success: false, error: "La fecha límite no es válida.", valores };
   }
 
   const cierreLeido = fechaDesdeCampoLocal(fechaCierre ?? "");
 
   if (cierreLeido === "invalida") {
-    return { success: false, error: "La fecha de cierre no es válida." };
+    return { success: false, error: "La fecha de cierre no es válida.", valores };
   }
 
   const fecha: Date | null = fechaLeida;
@@ -128,6 +183,7 @@ export async function crearActividad(
     return {
       success: false,
       error: "La fecha de cierre no puede ser anterior a la fecha límite.",
+      valores,
     };
   }
 
@@ -155,6 +211,10 @@ export async function crearActividad(
     return { success: true, actividadId: actividad.id };
   } catch (error) {
     console.error("Error creando actividad:", error);
-    return { success: false, error: "No se pudo crear la actividad. Intenta de nuevo." };
+    return {
+      success: false,
+      error: "No se pudo crear la actividad. Intenta de nuevo.",
+      valores,
+    };
   }
 }

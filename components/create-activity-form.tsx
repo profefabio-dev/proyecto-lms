@@ -22,16 +22,43 @@ export function CreateActivityForm({
   const [estado, accion, enviando] = useActionState(crearActividad, estadoInicial);
   const [abierto, setAbierto] = useState(false);
 
+  /**
+   * Cuántos intentos fallidos lleva **esta** apertura del diálogo
+   * (01/12/2026). Hace dos cosas a la vez:
+   *
+   *  · Como `key` del formulario, lo vuelve a montar después de cada error
+   *    con lo que el docente había escrito. Hace falta porque React 19
+   *    vacía los campos no controlados en cuanto la acción termina, falle o
+   *    no — por eso el error llegaba con el formulario en blanco.
+   *  · Vuelve a cero al abrir, para no arrastrar el texto ni el error de un
+   *    intento viejo cuando el docente cierra y abre para crear otra.
+   */
+  const [fallos, setFallos] = useState(0);
+
   const [estadoYaVisto, setEstadoYaVisto] = useState(estado);
   if (estado !== estadoYaVisto) {
     setEstadoYaVisto(estado);
     if (estado?.success) {
       setAbierto(false);
+    } else if (estado) {
+      setFallos((anteriores) => anteriores + 1);
     }
   }
 
+  // El error y los valores solo valen si son de esta apertura.
+  const fallo = fallos > 0 && estado && !estado.success ? estado : null;
+  const previos = fallo?.valores ?? null;
+
   return (
-    <Dialog open={abierto} onOpenChange={setAbierto}>
+    <Dialog
+      open={abierto}
+      onOpenChange={(siguiente) => {
+        setAbierto(siguiente);
+        if (siguiente) {
+          setFallos(0);
+        }
+      }}
+    >
       <DialogTrigger
         render={
           <Button type="button">
@@ -45,17 +72,26 @@ export function CreateActivityForm({
         titulo="Crear actividad"
         descripcion="Los estudiantes inscritos podrán entregarla y tú calificarla."
       >
-        <form action={accion} className="space-y-5">
+        <form key={fallos} action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
 
           <div className="space-y-2">
             <Label htmlFor="titulo-actividad">Título</Label>
-            <Input id="titulo-actividad" name="titulo" required />
+            <Input
+              id="titulo-actividad"
+              name="titulo"
+              required
+              defaultValue={previos?.titulo ?? ""}
+            />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="descripcion-actividad">Descripción corta (opcional)</Label>
-            <Input id="descripcion-actividad" name="descripcion" />
+            <Input
+              id="descripcion-actividad"
+              name="descripcion"
+              defaultValue={previos?.descripcion ?? ""}
+            />
           </div>
 
           <div className="space-y-2">
@@ -65,6 +101,7 @@ export function CreateActivityForm({
               name="instrucciones"
               required
               rows={8}
+              defaultValue={previos?.instrucciones ?? ""}
               placeholder={
                 "## Qué deben hacer\n\n- Paso uno\n- Paso dos\n\n**Entrega:** un documento o una foto del cuaderno."
               }
@@ -83,14 +120,19 @@ export function CreateActivityForm({
                 type="number"
                 min={1}
                 max={1000}
-                defaultValue={100}
+                defaultValue={previos?.puntajeMaximo || "100"}
                 required
               />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="fechaLimite">Fecha límite (opcional)</Label>
-              <Input id="fechaLimite" name="fechaLimite" type="datetime-local" />
+              <Input
+                id="fechaLimite"
+                name="fechaLimite"
+                type="datetime-local"
+                defaultValue={previos?.fechaLimite ?? ""}
+              />
               <p className="text-xs text-muted-foreground">
                 Lo que llegue después se marca <strong>fuera de plazo</strong>, pero se recibe.
               </p>
@@ -104,7 +146,12 @@ export function CreateActivityForm({
           <div className="grid gap-6 rounded-2xl border border-dashed border-border bg-muted/20 p-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="fechaCierre">Cerrar la entrega (opcional)</Label>
-              <Input id="fechaCierre" name="fechaCierre" type="datetime-local" />
+              <Input
+                id="fechaCierre"
+                name="fechaCierre"
+                type="datetime-local"
+                defaultValue={previos?.fechaCierre ?? ""}
+              />
               <p className="text-xs text-muted-foreground">
                 Desde esta fecha <strong>ya no se puede entregar</strong>. Si la dejas vacía, se
                 recibe siempre, por tarde que sea.
@@ -113,7 +160,11 @@ export function CreateActivityForm({
 
             <div className="space-y-2">
               <Label htmlFor="tipoEntrega">Cómo se entrega</Label>
-              <Select id="tipoEntrega" name="tipoEntrega" defaultValue="AMBOS">
+              <Select
+                id="tipoEntrega"
+                name="tipoEntrega"
+                defaultValue={previos?.tipoEntrega || "AMBOS"}
+              >
                 <option value="AMBOS">Texto, archivo o las dos cosas</option>
                 <option value="SOLO_TEXTO">Solo escribiendo la respuesta</option>
                 <option value="SOLO_ARCHIVO">Solo adjuntando un archivo</option>
@@ -128,7 +179,7 @@ export function CreateActivityForm({
           {secciones.length > 0 && (
             <div className="space-y-2">
               <Label htmlFor="seccionId">Sección (opcional)</Label>
-              <Select id="seccionId" name="seccionId" defaultValue="">
+              <Select id="seccionId" name="seccionId" defaultValue={previos?.seccionId ?? ""}>
                 <option value="">Sin sección</option>
                 {secciones.map((seccion) => (
                   <option key={seccion.id} value={seccion.id}>
@@ -139,12 +190,12 @@ export function CreateActivityForm({
             </div>
           )}
 
-          {estado && !estado.success && (
+          {fallo && (
             <p
               role="alert"
               className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
-              {estado.error}
+              {fallo.error}
             </p>
           )}
 
