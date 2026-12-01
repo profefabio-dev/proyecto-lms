@@ -10,6 +10,9 @@ espacio aislado, y compartir material entre ellos.
 
 Es el **Proyecto Integrador 3**, y a la vez una herramienta en uso real.
 
+**En línea: https://proyecto-lms-psi.vercel.app** — desplegada en Vercel, con despliegue automático
+en cada push a `main`. No hay registro abierto: las cuentas las crea el docente o el administrador.
+
 ---
 
 ## Qué hace

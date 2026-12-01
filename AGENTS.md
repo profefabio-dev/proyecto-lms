@@ -61,6 +61,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     pantalla no coincide con lo que dice ese archivo, lo que está mal es la pantalla. Si hace falta
     cambiar una regla, se cambia el archivo a propósito y se deja escrito por qué.
 
+## Despliegue
+
+17. **El build de Vercel corre `npm run vercel-build`**, que es `prisma generate && next build`. Sin
+    ese `generate`, `next build` falla al revisar tipos y **el despliegue se cae**: Vercel instala
+    las dependencias pero no genera el cliente de Prisma, y el `postinstall` del proyecto
+    (`prisma skills sync`) tampoco lo hace. No quitar ese script.
+18. **Los errores de `@prisma/client` en el clon de verificación NO son "ruido del entorno".**
+    `has no exported member 'Rol'`, `Property 'quizzes' does not exist on type 'PrismaClient'` y
+    familia aparecen cuando el cliente no está generado — y eso es exactamente lo que le pasaba al
+    build de producción. Del 19/11 al 28/11 se dieron por ruido en cada sesión mientras Vercel
+    fallaba **17 despliegues seguidos** y el sitio público servía una versión de once días atrás.
+    Si aparecen, lo correcto es generar el cliente (`npx prisma generate`) y mirar qué queda, no
+    filtrarlos.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el

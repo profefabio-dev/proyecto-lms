@@ -4,7 +4,42 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
-Última sesión: **28 de noviembre de 2026.** Se construyó **la cola de revisión del catálogo**
+Última sesión: **1 de diciembre de 2026.** Dos cosas, y la segunda no estaba planeada.
+
+**La capa A de US56: la lección tratada como lectura.** El docente eligió el 28/11, ante la
+contradicción entre la maqueta A (papel claro) y OP09 (plataforma oscura), que **lo decida el
+estudiante**. Hay un interruptor de modo lectura junto al de modo enfoque; la lección pasa a hoja
+clara sobre la plataforma oscura y la elección se recuerda en **cookie, no en `localStorage`**, para
+que el servidor ya sepa el modo al pintar: sin parpadeo y sin `setState` dentro de un `useEffect`,
+que es el error con el que este proyecto tropezó cuatro veces. La hoja es la misma paleta clara
+declarada en `.hoja-clara` y envuelve **solo la tarjeta del contenido** —las clases `dark:` con
+colores literales de los Badge se quedarían oscuras sobre papel blanco, y está anotado en
+`app/globals.css`—. El cuerpo pasa a **Source Serif 4** con medida de 64 caracteres y entradilla, y
+`MarkdownContent` gana una variante `"lectura"` que usa solo el reproductor, para no poner un
+anuncio de dos líneas en cuerpo 19 con serif. 19 pruebas.
+
+**Y el despliegue, que es lo que de verdad importa de esta sesión.** El docente preguntó si el
+proyecto estaba en Vercel. **Sí lo estaba, desde el 31/08** —la documentación tenía razón—, pero lo
+publicado era de **once días atrás**, y debajo había tres fallos encadenados:
+
+1. **17 builds seguidos fallando** desde el 19/11, sin que nada avisara: Vercel no tumba el sitio
+   cuando un build falla, deja vivo el último bueno. Era `3de215a`, del 17/11, anterior a OP09 — por
+   eso el sitio público seguía claro mientras el repositorio ya era oscuro.
+2. **La causa:** el build de Vercel nunca corría `prisma generate`. Se arregló con un script
+   `vercel-build`, y el primer build verde publicó **43 commits de una sola vez**.
+3. **Debajo, un tercero:** las seis variables de entorno apuntaban al **Supabase viejo**
+   (`conpoafgqbmbjjelzedv`) en vez del actual (`hbairqsfdzrlxnoqmsru`). El sitio cargaba pero el
+   ingreso se quedaba colgado sin mostrar error, esperando a una base que ya no existe. Se
+   reemplazaron las seis y se redesplegó: **el ingreso funciona.**
+
+**La URL para compartir es https://proyecto-lms-psi.vercel.app** — no los enlaces que muestra el
+panel de Vercel (`-git-main-...` y los de código aleatorio), que están protegidos y piden cuenta de
+Vercel.
+
+**La lección que deja, y que quedó como regla 18 de `AGENTS.md`:** los errores de `@prisma/client`
+que en cada sesión se filtraban como "ruido del entorno de verificación" **eran este build roto**.
+
+Sesión anterior: **28 de noviembre de 2026.** Se construyó **la cola de revisión del catálogo**
 (US49), que era lo planeado, sin migración. El catálogo exige el sello, la bandeja de pendientes
 vive en `/superadmin` con el más viejo primero, y el control de compartir del Tutor pasó de dos
 estados a tres: *Solo tuyo · En revisión · Publicado en el catálogo*.
@@ -174,17 +209,25 @@ Confirmar con `git log --oneline -1` antes de tocar nada.
 
 ## Mañana se arranca por aquí
 
-**El docente dijo que destinará un día entero solo a pruebas**, y es lo que más falta hace: la cola
-de revisión, la licencia, el glosario, los grupos y los reportes **no se han visto nunca en
-navegador**, y el barrido de diseño cambió 214 clases que solo se verifican con los ojos.
+**Lo primero, y son dos minutos:** confirmar que las migraciones están aplicadas. Correr
+**`npm run verificar`** y abrir un curso en https://proyecto-lms-psi.vercel.app. Si el curso abre,
+están; si sale *"Algo salió mal"*, faltan — ya pasó el 27/11 en local, y ahora el mismo tropiezo
+sería en producción, a la vista de los estudiantes.
 
-Antes de ese día: **`npm run verificar`**, que aplica las **nueve** migraciones pendientes. Sin eso
-la plataforma ni siquiera abre los cursos — ya pasó el 27/11.
+**Después, el día de pruebas.** El docente dijo que destinará uno entero, y es lo que más falta
+hace: la cola de revisión, la licencia, el glosario, los grupos, los reportes y ahora el modo
+lectura **no se han visto nunca en navegador**, y el barrido de diseño cambió 214 clases que solo se
+verifican con los ojos. **Ahora hay dónde hacerlo bien:** el recorrido se puede hacer sobre la URL
+pública, con el navegador del celular incluido, en vez de solo en `localhost`.
 
-Si en vez de probar se prefiere seguir construyendo, lo que sigue en orden de valor: **US55 + US56**
-juntas (la plantilla de curso, el PDF y los bloques interactivos, que comparten el problema del
-papel y tienen las tres maquetas ya elegidas), o **la columna `codigo` rotable de US51**, que es la
-deuda de seguridad más vieja sin cerrar.
+**Dos cosas de higiene del despliegue**, cortas: pasar las seis variables de Vercel de tipo *Config*
+a *Secret*, y **rotar la contraseña de la base** en Supabase (Settings → Database → Reset database
+password), actualizando después `.env.local` y Vercel.
+
+Si en vez de probar se prefiere seguir construyendo, lo que sigue en orden de valor: **las capas B y
+C de US56 junto con US55** (los bloques que el estudiante hace, lo lúdico, la plantilla de curso y
+el PDF — comparten el problema del papel y la capa A ya es su base tipográfica), o **la columna
+`codigo` rotable de US51**, que es la deuda de seguridad más vieja sin cerrar.
 
 ---
 

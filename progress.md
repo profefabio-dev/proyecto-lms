@@ -2,7 +2,7 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-11-28 — **La cola de revisión del catálogo (US49)** y **la licencia al compartir (US57)**. Nada entra al catálogo sin el sello, la ficha y la acción de adoptar también lo exigen —eran dos puertas que dejaban la cola de adorno—, y compartir un curso pasa ahora por aceptar unos términos que quedan guardados con su versión y su fecha.
+Última actualización: 2026-12-01 — **La capa A de US56** (la lección tratada como lectura, con modo claro u oscuro a elección del estudiante) y, sobre todo, **el despliegue**: estaba conectado desde agosto, pero llevaba **once días publicando una versión vieja** porque 17 builds seguidos fallaban sin que nada avisara, y debajo las variables de entorno apuntaban al proyecto de Supabase anterior. Las dos cosas quedaron arregladas y la plataforma ya se usa en **https://proyecto-lms-psi.vercel.app**.
 
 ## Rediseño UI/UX — Modernización integral para jóvenes (Platzi + Canvas LMS)
 
@@ -158,6 +158,88 @@ escribieron los tipos explícitos en las dos consultas nuevas, como dice `AGENTS
 **Estado después de las dos:** `tsc` sin errores nuevos, `eslint` con **0 errores y 23 avisos** (uno
 menos: la importación de `Novedad` que quedaba sin usar en el panel del Estudiante), y las pruebas
 tocadas en verde — `course-code` 17, `novedades` 4, `join-course-by-code` 15 y `buscar/page` 9.
+
+## US56, capa A — la lección como lectura, y el despliegue que llevaba once días roto (28/11 – 01/12/2026)
+
+### La capa A de US56
+
+El 27/11 el docente eligió **las tres maquetas combinadas, en orden A → B → C**. La A —la lección
+tratada como lectura— venía dibujada sobre papel claro, y la plataforma es oscura desde OP09. Esa
+contradicción había que resolverla antes de escribir una línea de CSS, así que se le preguntó, y
+eligió la tercera opción: **que decida el estudiante**.
+
+**Cómo se guarda la elección, y por qué no es `localStorage`.** Con `localStorage` el servidor pinta
+la lección sin saber qué eligió el estudiante y el navegador corrige después: eso es el parpadeo
+clásico —la lección sale oscura y medio segundo más tarde se vuelve clara— y en React obliga a
+llamar a `setState` dentro de un `useEffect`, que es el error de eslint con el que este proyecto ya
+tropezó cuatro veces. Se guarda en una **cookie**, que el servidor lee en
+`app/estudiante/cursos/[courseId]/lecciones/[contenidoId]/page.tsx` antes de pintar nada: sin
+parpadeo, sin estado en el cliente, y el interruptor es un `<form>` que funciona incluso sin
+JavaScript. Queda escrito en `lib/reading-mode.ts` que **no es preferencia de cuenta**: vive en el
+navegador, así que quien entre desde el computador del colegio y desde su casa elige en cada uno.
+
+**La hoja clara.** No hay un segundo tema. La paleta clara ya existía en `:root` y ahora se declara
+también en `.hoja-clara`, una clase que se le pone a la tarjeta del contenido: lo que está dentro
+—texto, bordes, tablas, citas— se vuelve claro solo, porque todo usa tokens. **El límite está
+anotado en `app/globals.css`:** la variante `dark:` de Tailwind acá es `&:is(.dark *)`, y dentro de
+la hoja el elemento sigue siendo descendiente de `.dark`, así que esas clases se siguen aplicando.
+Con valores que salen de un token no molesta; con un color literal —`dark:text-emerald-400` en los
+Badge de éxito— se quedaría oscuro sobre papel blanco. Por eso la hoja envuelve **solo la tarjeta
+del contenido**, no la cabecera ni la barra inferior, que son las que llevan esos badges.
+
+**La tipografía, que era la otra mitad del pedido** (*"inclusive el tipo de letra"*). El cuerpo de
+una lección pasa a **Source Serif 4** (`--font-lectura`), con medida de 64 caracteres, más
+interlínea y el primer párrafo como entradilla. Los títulos siguen en Geist: sans en los títulos y
+serif en el cuerpo es la combinación editorial de siempre. La tarjeta de consejo y las tablas
+vuelven a la sans a propósito —son apartes, no prosa—. Y `MarkdownContent` gana una variante:
+`"lectura"` solo en el reproductor, `"compacta"` (lo que ya había) en anuncios, glosario,
+instrucciones de actividad y reportes, porque un anuncio de dos líneas en cuerpo 19 con serif se ve
+desproporcionado.
+
+**Verificación:** `tsc` y `eslint` limpios, 19 pruebas en verde — 6 nuevas en `lib/reading-mode.ts`
+y 4 en la pantalla de la lección, que afirman que el modo **se lee en el servidor** y llega al
+reproductor. Si algún día alguien lo mueve a `localStorage`, esas pruebas caen, y deben caer. De
+paso se quitaron tres referencias muertas que eslint venía avisando en `lesson-player-shell.tsx`.
+
+Quedan las capas **B** (bloques que el estudiante *hace*) y **C** (lo lúdico), y US55.
+
+### El despliegue, que es la parte que importa
+
+El docente preguntó si el proyecto estaba desplegado en Vercel. **Sí lo estaba** —desde el 31/08,
+con despliegue automático en cada push y las seis variables de entorno puestas ese mismo día—, pero
+lo que había publicado era de **once días atrás**.
+
+La URL pública es **https://proyecto-lms-psi.vercel.app**. El sufijo `-psi` es porque
+`proyecto-lms.vercel.app` lo tiene otro proyecto ajeno; y los enlaces que muestra el panel
+(`-git-main-...` y los de código aleatorio) **no sirven para compartir**: están protegidos y piden
+cuenta de Vercel.
+
+**Tres fallos encadenados, cada uno tapando al siguiente:**
+
+1. **El build llevaba 17 despliegues seguidos fallando**, desde el 19/11. El último bueno era
+   `3de215a`, del 17/11 — anterior a OP09, así que el sitio público seguía siendo claro mientras el
+   repositorio ya era oscuro. Causa, textual en el log: `Property 'quizzes' does not exist on type
+   'PrismaClient'` → `Failed to type check`. **Vercel nunca corría `prisma generate`.** Antes del
+   19/11 daba igual; desde `feat(evaluacion)` el código usa los modelos generados. CI pasaba porque
+   corre `npx prisma generate` como paso aparte. Se arregló con un script `vercel-build`
+   (`prisma generate && next build`), y el primer build verde en once días publicó **43 commits de
+   una sola vez**.
+2. **Nada avisó.** Vercel no tumba el sitio cuando un build falla: deja vivo el último que compiló.
+   La página respondía, solo que vieja. Por eso pasaron once días sin que nadie lo notara.
+3. **Y debajo había un tercero:** las seis variables de entorno apuntaban al **proyecto de Supabase
+   viejo** (`conpoafgqbmbjjelzedv`, el de `.env.proyecto-viejo.bak`) en vez del actual
+   (`hbairqsfdzrlxnoqmsru`). El sitio cargaba, pero al ingresar la función se quedaba esperando a
+   una base que ya no existe —`FATAL: (ENOTFOUND) tenant/user ... not found`— hasta agotar el
+   tiempo, sin mostrar ningún error. Se reemplazaron las seis y se redesplegó. **El 01/12 el
+   ingreso funciona.**
+
+**Lo que deja escrito, y está en `AGENTS.md` como regla 18:** los errores de `@prisma/client` que en
+cada sesión se filtraban como "ruido del entorno de verificación" **eran este build roto**. No eran
+ruido.
+
+**Pendiente de higiene:** las seis variables quedaron como tipo *Config* y convendría pasarlas a
+*Secret*; y la contraseña de la base conviene rotarla (Supabase → Settings → Database → Reset
+database password), actualizando después `.env.local` y Vercel.
 
 ## US57 — la licencia al compartir (28/11/2026)
 
