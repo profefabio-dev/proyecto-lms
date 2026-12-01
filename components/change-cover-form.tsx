@@ -27,7 +27,7 @@ export function ChangeCoverForm({
     <form action={accion} className="space-y-4">
       <input type="hidden" name="courseId" value={courseId} />
 
-      <CoverPicker sugerido={sugerida} />
+      <CoverPicker sugerido={sugerida} conEtiqueta={false} />
 
       {estado && !estado.success && (
         <p className="text-sm font-medium text-destructive">{estado.error}</p>

@@ -21,14 +21,25 @@ import { cn } from "@/lib/utils";
  * portadas, y abrir una ventana encima de otra ventana (el formulario ya
  * vive en una) es más confuso que desplegar una sección.
  */
-export function CoverPicker({ sugerido }: { sugerido: string }) {
+export function CoverPicker({
+  sugerido,
+  conEtiqueta = true,
+}: {
+  sugerido: string;
+  /**
+   * `false` cuando quien llama ya puso un título encima (01/12/2026): en la
+   * pantalla del curso salía "Portada del curso" dos veces, el título de la
+   * sección y esta etiqueta.
+   */
+  conEtiqueta?: boolean;
+}) {
   const [elegida, setElegida] = useState<string | null>(null);
   const activa = elegida ?? sugerido;
   const portadaActiva = portadaPorId(activa);
 
   return (
     <div className="space-y-3">
-      <Label htmlFor="portada-activa">Portada del curso</Label>
+      {conEtiqueta && <Label htmlFor="portada-activa">Portada del curso</Label>}
 
       <div className="flex flex-wrap items-center gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -62,7 +73,7 @@ export function CoverPicker({ sugerido }: { sugerido: string }) {
           </span>
         </summary>
 
-        <div className="max-h-80 space-y-5 overflow-y-auto border-t border-border/80 p-4">
+        <div className="max-h-[32rem] space-y-5 overflow-y-auto border-t border-border/80 p-4">
           {AREAS_DE_PORTADA.map((area) => (
             <section key={area} className="space-y-2">
               <h4 className="font-heading text-xs font-bold tracking-wider text-muted-foreground uppercase">
