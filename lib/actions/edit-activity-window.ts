@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { fechaDesdeCampoLocal } from "@/lib/zona-horaria";
 import { cierreCoherente } from "@/lib/activity-submission";
 
 /**
@@ -34,16 +35,11 @@ const editarVentanaSchema = z.object({
 
 export type ResultadoEditarVentana = { success: true } | { success: false; error: string };
 
-/** Convierte lo que manda un `datetime-local`; vacío es `null`. */
-function aFecha(valor: string): Date | null | "invalida" {
-  if (valor.trim().length === 0) {
-    return null;
-  }
-
-  const convertida = new Date(valor);
-
-  return Number.isNaN(convertida.getTime()) ? "invalida" : convertida;
-}
+// Convierte lo que manda un `datetime-local` leyéndolo **como hora de
+// Colombia**. Antes era `new Date(valor)` a secas, que lo interpretaba en la
+// hora del servidor —UTC en Vercel— y por eso las fechas se corrían cinco
+// horas en cada guardado. Ver `lib/zona-horaria.ts`.
+const aFecha = fechaDesdeCampoLocal;
 
 export async function editarVentanaDeActividad(
   _prevState: ResultadoEditarVentana | null,

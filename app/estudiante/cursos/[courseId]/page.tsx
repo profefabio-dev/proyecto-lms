@@ -36,6 +36,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { formatearFecha } from "@/lib/zona-horaria";
 
 /**
  * US43 (20/11/2026) — esta página pasó de "el curso entero desplegado" a
@@ -474,7 +475,7 @@ export default async function CursoEstudiantePage({
                         <p className="text-xs text-muted-foreground">
                           {actividad.puntajeMaximo} puntos
                           {actividad.fechaLimite
-                            ? ` · entrega hasta el ${actividad.fechaLimite.toLocaleDateString("es-CO")}`
+                            ? ` · entrega hasta el ${formatearFecha(actividad.fechaLimite)}`
                             : ""}
                         </p>
                       </div>

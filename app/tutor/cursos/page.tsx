@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { formatearFecha } from "@/lib/zona-horaria";
 
 export default async function CursosPage() {
   const supabase = await createClient();
@@ -112,7 +113,7 @@ export default async function CursosPage() {
                           {curso.estado}
                         </Badge>
                         <span className="text-muted-foreground">
-                          {curso.createdAt.toLocaleDateString("es-CO")}
+                          {formatearFecha(curso.createdAt)}
                         </span>
                       </div>
                     </CardContent>

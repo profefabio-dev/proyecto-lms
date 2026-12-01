@@ -54,6 +54,7 @@ import { agruparContenidoPorSeccion, contenidoSinSeccion } from "@/lib/group-con
 import { CourseClassCodeCard } from "@/components/course-class-code-card";
 import { ChangeCoverForm } from "@/components/change-cover-form";
 import { esPortadaDeBiblioteca, sugerirPortada } from "@/lib/portadas";
+import { formatearFecha } from "@/lib/zona-horaria";
 
 export default async function CursoDetallePage({
   params,
@@ -679,7 +680,7 @@ export default async function CursoDetallePage({
                       <p className="text-xs text-muted-foreground">
                         {actividad.puntajeMaximo} puntos
                         {actividad.fechaLimite
-                          ? ` · hasta el ${actividad.fechaLimite.toLocaleDateString("es-CO")}`
+                          ? ` · hasta el ${formatearFecha(actividad.fechaLimite)}`
                           : ""}
                       </p>
                     </div>

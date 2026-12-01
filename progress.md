@@ -2,7 +2,74 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-01 — **La biblioteca de portadas (US58)**: 43 ilustraciones por área del colegio, elegidas al crear el curso y cambiables después, que reemplazan las fotos de Unsplash enlazadas que traían los cursos sembrados. Antes, el mismo día, **el pase de aire** (dos anchos de página en vez de seis, 40 px entre secciones, 24 px en las tarjetas) y **la capa A de US56** (la lección tratada como lectura, con modo claro u oscuro a elección del estudiante) y, sobre todo, **el despliegue**: estaba conectado desde agosto, pero llevaba **once días publicando una versión vieja** porque 17 builds seguidos fallaban sin que nada avisara, y debajo las variables de entorno apuntaban al proyecto de Supabase anterior. Las dos cosas quedaron arregladas y la plataforma ya se usa en **https://proyecto-lms-psi.vercel.app**.
+Última actualización: 2026-12-01 — **El día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## El día de pruebas, y la zona horaria (01/12/2026)
+
+Primera jornada de pruebas sobre **el sitio público desplegado**, no sobre `localhost`. Aparecieron
+cinco defectos; cuatro son molestias de pantalla y **uno corrompía datos en silencio**. Se arregló
+ese y, de paso, dos de los chicos.
+
+### El defecto grave: las fechas se corrían cinco horas
+
+**Cómo se vio.** Una actividad con vencimiento a las **11:59 p. m.** mostraba **6:59 p. m.** en el
+campo de "Cambiar las fechas". Guardar sin tocar nada dejaba la cabecera en 6:59 p. m. Guardar otra
+vez, 1:59 p. m. **Acumulativo y sin aviso**: cada vez que el docente abriera ese editor, el plazo de
+sus estudiantes se adelantaba cinco horas.
+
+**La causa.** En ningún sitio se decía en qué zona horaria vive la plataforma, así que cada pieza
+usaba la del computador donde corría:
+
+- `new Date("2026-12-10T23:59")` —lo que manda un `<input type="datetime-local">`, sin zona— se
+  interpreta en la **hora local del proceso**: Colombia en el computador del docente, **UTC en
+  Vercel**. La misma cadena guardaba dos instantes distintos según dónde corriera.
+- `toLocaleDateString("es-CO", …)` sin `timeZone` **formatea en la hora local del proceso**: el
+  servidor pintaba UTC y el navegador Bogotá, cinco horas de diferencia en la misma pantalla.
+- El valor del campo se armaba con `getHours()`, que en el servidor devuelve la hora UTC.
+
+Del lado del docente las tres cosas coincidían —su computador está en Colombia— y por eso **nunca se
+vio en local**. Salió el primer día que se probó contra un servidor de verdad.
+
+**Por qué las pruebas no lo atraparon.** Las que había usaban la hora local en los dos extremos:
+construían la fecha con `new Date(2026, 11, 4, 23, 0)` y esperaban `"2026-12-04T23:00"`. Eso pasa en
+cualquier máquina porque **se compara consigo misma** — una prueba coherente y ciega. Quedó anotado
+como regla 20 de `AGENTS.md`.
+
+**El arreglo.** `lib/zona-horaria.ts`, el único sitio que sabe de zonas horarias:
+`ZONA_DEL_COLEGIO` (`America/Bogota`), `DESFASE_DEL_COLEGIO` (`-05:00`, fijo: Colombia no tiene
+horario de verano desde 1993), `fechaDesdeCampoLocal` para leer el formulario,
+`valorParaCampoDeFecha` para llenarlo —con `Intl`, no con `getHours()`, para que el servidor y el
+navegador den lo mismo y React no reemplace el valor al hidratar— y
+`formatearFecha`/`formatearFechaHora` para mostrar. Se reescribieron `create-activity.ts`,
+`edit-activity-window.ts` y **once sitios de pantalla** que formateaban sin `timeZone`.
+
+`lib/zona-horaria.test.ts` trae **11 pruebas que fijan instantes absolutos** (`…Z`) y la hora que
+debe verse en Colombia, incluida la de ida y vuelta: abrir y guardar tres veces tiene que dejar el
+instante idéntico. Pasan con `TZ=UTC` y con `TZ=America/Bogota`, que es la única forma de saber que
+el arreglo sirve. Reglas **19 y 20** nuevas en `AGENTS.md`.
+
+**Dato para el docente:** las fechas creadas **antes** de este arreglo se guardaron corridas y ahora
+se muestran en hora de Colombia, así que aparecerán **cinco horas más temprano** que antes. El
+instante guardado no cambió; lo que cambió es que ya se muestra bien. Las dos actividades de ejemplo
+que decían 11:59 p. m. dirán 6:59 p. m. y hay que corregirlas a mano una vez — con el editor, que ya
+no las mueve.
+
+### Los dos defectos de pantalla arreglados
+
+- **"Portada del curso" salía dos veces** en la pantalla del curso: el título de la sección y la
+  etiqueta del selector. `CoverPicker` recibe ahora `conEtiqueta`, y `change-cover-form.tsx` la
+  apaga.
+- **La galería de portadas quedaba apretada** (`max-h-80` con 43 portadas): subió a `max-h-[32rem]`.
+
+### Lo que queda abierto de la jornada
+
+- El formulario de crear actividad **se vacía cuando hay un error de validación**: el docente
+  reescribe todo.
+- El glosario trata la **ñ** distinto que el buscador de portadas (uno la pliega, el otro no).
+  Decidir cuál es la correcta antes de tocarlo.
+- Faltan los bloques del **lado del estudiante** (B.5–B.8, E.1), que necesitan la ventana privada
+  del docente con la cuenta de prueba, y el **bloque G** de Super Administrador — el curso de
+  ensayo está a propósito "En revisión" esperando esa sesión.
 
 ## Rediseño UI/UX — Modernización integral para jóvenes (Platzi + Canvas LMS)
 
@@ -158,136 +225,6 @@ escribieron los tipos explícitos en las dos consultas nuevas, como dice `AGENTS
 **Estado después de las dos:** `tsc` sin errores nuevos, `eslint` con **0 errores y 23 avisos** (uno
 menos: la importación de `Novedad` que quedaba sin usar en el panel del Estudiante), y las pruebas
 tocadas en verde — `course-code` 17, `novedades` 4, `join-course-by-code` 15 y `buscar/page` 9.
-
-## US58 — la biblioteca de portadas (01/12/2026)
-
-El docente dijo que la plataforma seguía viéndose plana y eligió, de tres opciones puestas lado a
-lado, la biblioteca propia de ilustraciones con la subida del docente encima.
-
-**Lo primero que apareció al ir a construirlo es que la mitad ya existía**, y conviene anotarlo
-porque es un patrón que ya se repitió: el campo de imagen estaba en el formulario desde US07, la
-columna `imagen` en la base, y tres pantallas ya la pintaban. **Lo que faltaba era de dónde sacar
-la imagen.** Y dos cosas estaban mal:
-
-- Los seis cursos sembrados llevaban **fotos enlazadas a `images.unsplash.com`**. No son copias:
-  las carga el navegador de cada estudiante desde otro sitio, y el día que esa URL cambie se caen
-  seis portadas. Además son seis fotografías sin relación entre sí — el collage que se había
-  descartado explícitamente al elegir entre las tres opciones.
-- **El panel del docente no mostraba la portada**, aunque el curso la tuviera: no estaba en su
-  JSX. Por eso parecía que los cursos no tenían imagen.
-
-**Lo construido.** 43 portadas en `public/portadas/`, dibujadas en SVG, en ocho áreas del colegio
-— el docente pidió expresamente que no fuera solo tecnología, así que están religión, ética y
-valores, cátedra de la paz, sociales, historia, geografía, políticas, económicas, filosofía,
-castellano, literatura, inglés, naturales, química, física, biología, astronomía, matemáticas,
-geometría, estadística, artística, música, teatro, danza y educación física, entre otras. Pesan
-**52 KB las 43 juntas**, se sirven por el CDN como parte del sitio y **no dependen de ninguna
-clave ni de ningún servicio externo**: eso es lo que las hace mejores que generarlas con un modelo
-o que enlazarlas a un banco.
-
-`scripts/generar-portadas.py` dibuja los archivos **y escribe `lib/portadas.ts`** desde la misma
-lista, para que no existan dos catálogos que se desincronicen — agregar un área es una fila y un
-dibujo.
-
-**La portada viene preseleccionada por el título**, y gana la palabra clave más larga: "ciencias
-sociales" le gana a "sociales", "hojas de calculo" le gana a "calculo". Por eso **crear un curso
-dejó de exigir una imagen**, que era un requisito absurdo heredado de US07. La subida sigue ahí,
-marcada como opcional y con prioridad sobre la biblioteca.
-
-`cambiarPortadaCurso` y su sección en la pantalla del curso existen por una razón concreta: sin
-eso no había forma de reemplazar las seis fotos de Unsplash sin volver a sembrar. **Esa acción
-solo acepta ids de la biblioteca, nunca una URL** — aceptar texto libre sería dejar que alguien
-sirva contenido de otro sitio dentro de una plataforma para menores.
-
-**Verificación:** `tsc` y `eslint` limpios, 13 pruebas nuevas, y las 43 se miraron en una hoja de
-contactos antes de entregarlas: seis no leían (la hélice de biología salía como una equis, la
-paloma de la paz como un pez, religión y paz eran el mismo dibujo) y se volvieron a dibujar.
-
-**Y lo que el docente dijo al verlas, que queda como US59:** *"son muy feos"*. Es cierto. Cumplen
-lo estructural y el dibujo es tosco. Rehacerlas no toca nada más que los archivos:
-`lib/portadas.ts` es el contrato y las pantallas solo leen `Courses.imagen`.
-
-## US56, capa A — la lección como lectura, y el despliegue que llevaba once días roto (28/11 – 01/12/2026)
-
-### La capa A de US56
-
-El 27/11 el docente eligió **las tres maquetas combinadas, en orden A → B → C**. La A —la lección
-tratada como lectura— venía dibujada sobre papel claro, y la plataforma es oscura desde OP09. Esa
-contradicción había que resolverla antes de escribir una línea de CSS, así que se le preguntó, y
-eligió la tercera opción: **que decida el estudiante**.
-
-**Cómo se guarda la elección, y por qué no es `localStorage`.** Con `localStorage` el servidor pinta
-la lección sin saber qué eligió el estudiante y el navegador corrige después: eso es el parpadeo
-clásico —la lección sale oscura y medio segundo más tarde se vuelve clara— y en React obliga a
-llamar a `setState` dentro de un `useEffect`, que es el error de eslint con el que este proyecto ya
-tropezó cuatro veces. Se guarda en una **cookie**, que el servidor lee en
-`app/estudiante/cursos/[courseId]/lecciones/[contenidoId]/page.tsx` antes de pintar nada: sin
-parpadeo, sin estado en el cliente, y el interruptor es un `<form>` que funciona incluso sin
-JavaScript. Queda escrito en `lib/reading-mode.ts` que **no es preferencia de cuenta**: vive en el
-navegador, así que quien entre desde el computador del colegio y desde su casa elige en cada uno.
-
-**La hoja clara.** No hay un segundo tema. La paleta clara ya existía en `:root` y ahora se declara
-también en `.hoja-clara`, una clase que se le pone a la tarjeta del contenido: lo que está dentro
-—texto, bordes, tablas, citas— se vuelve claro solo, porque todo usa tokens. **El límite está
-anotado en `app/globals.css`:** la variante `dark:` de Tailwind acá es `&:is(.dark *)`, y dentro de
-la hoja el elemento sigue siendo descendiente de `.dark`, así que esas clases se siguen aplicando.
-Con valores que salen de un token no molesta; con un color literal —`dark:text-emerald-400` en los
-Badge de éxito— se quedaría oscuro sobre papel blanco. Por eso la hoja envuelve **solo la tarjeta
-del contenido**, no la cabecera ni la barra inferior, que son las que llevan esos badges.
-
-**La tipografía, que era la otra mitad del pedido** (*"inclusive el tipo de letra"*). El cuerpo de
-una lección pasa a **Source Serif 4** (`--font-lectura`), con medida de 64 caracteres, más
-interlínea y el primer párrafo como entradilla. Los títulos siguen en Geist: sans en los títulos y
-serif en el cuerpo es la combinación editorial de siempre. La tarjeta de consejo y las tablas
-vuelven a la sans a propósito —son apartes, no prosa—. Y `MarkdownContent` gana una variante:
-`"lectura"` solo en el reproductor, `"compacta"` (lo que ya había) en anuncios, glosario,
-instrucciones de actividad y reportes, porque un anuncio de dos líneas en cuerpo 19 con serif se ve
-desproporcionado.
-
-**Verificación:** `tsc` y `eslint` limpios, 19 pruebas en verde — 6 nuevas en `lib/reading-mode.ts`
-y 4 en la pantalla de la lección, que afirman que el modo **se lee en el servidor** y llega al
-reproductor. Si algún día alguien lo mueve a `localStorage`, esas pruebas caen, y deben caer. De
-paso se quitaron tres referencias muertas que eslint venía avisando en `lesson-player-shell.tsx`.
-
-Quedan las capas **B** (bloques que el estudiante *hace*) y **C** (lo lúdico), y US55.
-
-### El despliegue, que es la parte que importa
-
-El docente preguntó si el proyecto estaba desplegado en Vercel. **Sí lo estaba** —desde el 31/08,
-con despliegue automático en cada push y las seis variables de entorno puestas ese mismo día—, pero
-lo que había publicado era de **once días atrás**.
-
-La URL pública es **https://proyecto-lms-psi.vercel.app**. El sufijo `-psi` es porque
-`proyecto-lms.vercel.app` lo tiene otro proyecto ajeno; y los enlaces que muestra el panel
-(`-git-main-...` y los de código aleatorio) **no sirven para compartir**: están protegidos y piden
-cuenta de Vercel.
-
-**Tres fallos encadenados, cada uno tapando al siguiente:**
-
-1. **El build llevaba 17 despliegues seguidos fallando**, desde el 19/11. El último bueno era
-   `3de215a`, del 17/11 — anterior a OP09, así que el sitio público seguía siendo claro mientras el
-   repositorio ya era oscuro. Causa, textual en el log: `Property 'quizzes' does not exist on type
-   'PrismaClient'` → `Failed to type check`. **Vercel nunca corría `prisma generate`.** Antes del
-   19/11 daba igual; desde `feat(evaluacion)` el código usa los modelos generados. CI pasaba porque
-   corre `npx prisma generate` como paso aparte. Se arregló con un script `vercel-build`
-   (`prisma generate && next build`), y el primer build verde en once días publicó **43 commits de
-   una sola vez**.
-2. **Nada avisó.** Vercel no tumba el sitio cuando un build falla: deja vivo el último que compiló.
-   La página respondía, solo que vieja. Por eso pasaron once días sin que nadie lo notara.
-3. **Y debajo había un tercero:** las seis variables de entorno apuntaban al **proyecto de Supabase
-   viejo** (`conpoafgqbmbjjelzedv`, el de `.env.proyecto-viejo.bak`) en vez del actual
-   (`hbairqsfdzrlxnoqmsru`). El sitio cargaba, pero al ingresar la función se quedaba esperando a
-   una base que ya no existe —`FATAL: (ENOTFOUND) tenant/user ... not found`— hasta agotar el
-   tiempo, sin mostrar ningún error. Se reemplazaron las seis y se redesplegó. **El 01/12 el
-   ingreso funciona.**
-
-**Lo que deja escrito, y está en `AGENTS.md` como regla 18:** los errores de `@prisma/client` que en
-cada sesión se filtraban como "ruido del entorno de verificación" **eran este build roto**. No eran
-ruido.
-
-**Pendiente de higiene:** las seis variables quedaron como tipo *Config* y convendría pasarlas a
-*Secret*; y la contraseña de la base conviene rotarla (Supabase → Settings → Database → Reset
-database password), actualizando después `.env.local` y Vercel.
 
 ## US57 — la licencia al compartir (28/11/2026)
 

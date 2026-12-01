@@ -75,6 +75,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     Si aparecen, lo correcto es generar el cliente (`npx prisma generate`) y mirar qué queda, no
     filtrarlos.
 
+## Fechas y horas
+
+19. **La plataforma vive en la hora de Colombia.** Toda fecha pasa por `lib/zona-horaria.ts`:
+    `fechaDesdeCampoLocal` para leer un `<input type="datetime-local">`, `valorParaCampoDeFecha`
+    para llenarlo y `formatearFecha`/`formatearFechaHora` para mostrar. **Prohibido**
+    `new Date(valorDelFormulario)`, `getHours()`/`getDate()` y `toLocaleDateString` sin
+    `timeZone`: las tres usan la hora local del proceso, que es Colombia en el computador del
+    docente y **UTC en Vercel**. Por eso las fechas de una actividad se corrían cinco horas cada
+    vez que se abría y guardaba el editor (encontrado probando en producción, 01/12/2026).
+20. **Una prueba de fechas fija instantes absolutos** (`new Date("...Z")`) y la hora que debe
+    verse en Colombia. Si construye la fecha con la hora local y espera la hora local, se compara
+    consigo misma: pasa en cualquier máquina y no comprueba nada. Eso era lo que había, y es la
+    razón de que el defecto llegara a producción.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el

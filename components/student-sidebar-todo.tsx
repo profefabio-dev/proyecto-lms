@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { notaSobreCinco } from "@/lib/grades";
 import { textoDePlazo } from "@/lib/novedades";
 import { cn } from "@/lib/utils";
+import { formatearFecha } from "@/lib/zona-horaria";
 
 export type TareaPendiente = {
   id: string;
@@ -160,7 +161,7 @@ export function StudentSidebarTodo({
                   </p>
                   <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground/80 border-t border-border/40 pt-1.5">
                     <span className="truncate max-w-[130px] font-medium">{anuncio.autor}</span>
-                    <span>{new Date(anuncio.fecha).toLocaleDateString("es-CO", { month: "short", day: "numeric" })}</span>
+                    <span>{formatearFecha(new Date(anuncio.fecha), { month: "short", day: "numeric" })}</span>
                   </div>
                 </Link>
               </li>

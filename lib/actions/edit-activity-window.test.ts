@@ -96,8 +96,11 @@ describe("editarVentanaDeActividad", () => {
 
     expect(r.success).toBe(true);
     const datos = (prisma.actividades.update as any).mock.calls[0][0].data;
-    expect(datos.fechaLimite).toEqual(new Date("2026-12-04T23:00"));
-    expect(datos.fechaCierre).toEqual(new Date("2026-12-06T23:00"));
+    // Instantes absolutos, no cadenas sin zona (01/12/2026): las 23:00 de
+    // Colombia son las 04:00 UTC del día siguiente. Escrito así, la prueba
+    // falla si alguien vuelve a leer la fecha en la hora del servidor.
+    expect(datos.fechaLimite).toEqual(new Date("2026-12-05T04:00:00.000Z"));
+    expect(datos.fechaCierre).toEqual(new Date("2026-12-07T04:00:00.000Z"));
   });
 
   it("un campo vacío BORRA la fecha, no la deja como estaba", async () => {

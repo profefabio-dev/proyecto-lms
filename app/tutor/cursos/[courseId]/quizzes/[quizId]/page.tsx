@@ -11,6 +11,7 @@ import { AddQuestionForm } from "@/components/add-question-form";
 import { ToggleQuizVisibilityForm } from "@/components/toggle-quiz-visibility-form";
 import { DataTable, Th, Td } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import { ZONA_DEL_COLEGIO } from "@/lib/zona-horaria";
 
 // Pantalla del Tutor para armar una evaluación y ver sus resultados
 // (19/11/2026): carga de preguntas arriba, y abajo el mejor resultado de
@@ -87,6 +88,9 @@ export default async function EditarQuizPage({
   const resultados = [...mejorPorEstudiante.values()].sort((a, b) => b.mejor - a.mejor);
 
   const formatoFecha = new Intl.DateTimeFormat("es-CO", {
+    // Con la zona explícita: sin ella, el servidor formatea en UTC y el
+    // navegador en Bogotá, y la misma pantalla muestra dos horas distintas.
+    timeZone: ZONA_DEL_COLEGIO,
     dateStyle: "medium",
     timeStyle: "short",
   });

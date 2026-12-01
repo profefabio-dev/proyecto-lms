@@ -15,6 +15,7 @@ import { etiquetaEstado } from "@/lib/etiquetas";
 import { Badge } from "@/components/ui/badge";
 import { ModerateCourseControls } from "@/components/moderate-course-controls";
 import { MarkdownContent } from "@/components/markdown-content";
+import { formatearFecha } from "@/lib/zona-horaria";
 
 export default async function SuperAdminPage() {
   const supabase = await createClient();
@@ -261,7 +262,7 @@ export default async function SuperAdminPage() {
                       </Link>
                       <p className="text-xs text-muted-foreground">
                         De {curso.tutor.nombre} {curso.tutor.apellido} · esperando desde el{" "}
-                        {curso.createdAt.toLocaleDateString("es-CO", {
+                        {formatearFecha(curso.createdAt, {
                           day: "numeric",
                           month: "long",
                         })}
@@ -276,7 +277,7 @@ export default async function SuperAdminPage() {
                       {curso.licenciaAceptadaEn ? (
                         <p className="text-xs text-muted-foreground">
                           Licencia aceptada por el autor el{" "}
-                          {curso.licenciaAceptadaEn.toLocaleDateString("es-CO", {
+                          {formatearFecha(curso.licenciaAceptadaEn, {
                             day: "numeric",
                             month: "long",
                           })}
@@ -362,7 +363,7 @@ export default async function SuperAdminPage() {
                           {reporte.motivo}
                           <span className="ml-2 font-normal text-muted-foreground">
                             {reporte.tutor.nombre} {reporte.tutor.apellido} ·{" "}
-                            {reporte.createdAt.toLocaleDateString("es-CO", {
+                            {formatearFecha(reporte.createdAt, {
                               day: "numeric",
                               month: "long",
                             })}

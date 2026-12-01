@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { fechaDesdeCampoLocal } from "@/lib/zona-horaria";
 import { cierreCoherente } from "@/lib/activity-submission";
 
 /**
@@ -102,29 +103,24 @@ export async function crearActividad(
     }
   }
 
-  let fecha: Date | null = null;
+  // Las dos fechas se leen **como hora de Colombia** (01/12/2026). Antes
+  // era `new Date(valor)` a secas, que interpreta una fecha sin zona en la
+  // hora del servidor: en Vercel, UTC. El docente escribía las 11 de la
+  // noche y se guardaban las 6 de la tarde. Ver `lib/zona-horaria.ts`.
+  const fechaLeida = fechaDesdeCampoLocal(fechaLimite ?? "");
 
-  if (fechaLimite) {
-    const convertida = new Date(fechaLimite);
-
-    if (Number.isNaN(convertida.getTime())) {
-      return { success: false, error: "La fecha límite no es válida." };
-    }
-
-    fecha = convertida;
+  if (fechaLeida === "invalida") {
+    return { success: false, error: "La fecha límite no es válida." };
   }
 
-  let cierre: Date | null = null;
+  const cierreLeido = fechaDesdeCampoLocal(fechaCierre ?? "");
 
-  if (fechaCierre) {
-    const convertida = new Date(fechaCierre);
-
-    if (Number.isNaN(convertida.getTime())) {
-      return { success: false, error: "La fecha de cierre no es válida." };
-    }
-
-    cierre = convertida;
+  if (cierreLeido === "invalida") {
+    return { success: false, error: "La fecha de cierre no es válida." };
   }
+
+  const fecha: Date | null = fechaLeida;
+  const cierre: Date | null = cierreLeido;
 
   // Un cierre anterior al vencimiento dejaría una actividad en la que
   // entregar a tiempo ya es imposible. Se rechaza aquí, no después.

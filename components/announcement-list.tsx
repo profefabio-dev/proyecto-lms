@@ -8,6 +8,7 @@ import { MarkdownContent } from "@/components/markdown-content";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { formatearFecha } from "@/lib/zona-horaria";
 
 export type AnuncioVisible = {
   id: string;
@@ -88,7 +89,7 @@ function Anuncio({
           <p className="font-semibold text-foreground">{anuncio.titulo}</p>
           <p className="text-xs text-muted-foreground">
             {anuncio.autor} ·{" "}
-            {anuncio.createdAt.toLocaleDateString("es-CO", {
+            {formatearFecha(anuncio.createdAt, {
               day: "numeric",
               month: "long",
             })}

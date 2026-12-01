@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { formatearFecha } from "@/lib/zona-horaria";
 
 /**
  * US44 — el Tutor arma una ruta y ve quién la está recorriendo.
@@ -315,7 +316,7 @@ export default async function RutaTutorPage({
                         {estudiante.grado ? ` · ${estudiante.grado}` : ""}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Se asoció el {fecha.toLocaleDateString("es-CO")}
+                        Se asoció el {formatearFecha(fecha)}
                       </p>
                     </div>
 

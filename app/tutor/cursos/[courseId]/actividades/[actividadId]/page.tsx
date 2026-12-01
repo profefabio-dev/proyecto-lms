@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { crearUrlDescarga } from "@/lib/supabase/storage";
 import { estadoDeLaEntrega } from "@/lib/activity-submission";
 import { EditActivityWindowForm } from "@/components/edit-activity-window-form";
+import { ZONA_DEL_COLEGIO } from "@/lib/zona-horaria";
 
 // Pantalla de revisión de una actividad (19/11/2026): el tutor ve quién
 // entregó, qué entregó, y califica ahí mismo. También lista a los
@@ -88,6 +89,9 @@ export default async function RevisarActividadPage({
   );
 
   const formatoFecha = new Intl.DateTimeFormat("es-CO", {
+    // Con la zona explícita: sin ella, el servidor formatea en UTC y el
+    // navegador en Bogotá, y la misma pantalla muestra dos horas distintas.
+    timeZone: ZONA_DEL_COLEGIO,
     dateStyle: "medium",
     timeStyle: "short",
   });

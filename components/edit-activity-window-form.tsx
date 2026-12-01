@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { CalendarClock, Check } from "lucide-react";
 import { editarVentanaDeActividad } from "@/lib/actions/edit-activity-window";
-import { valorParaCampoDeFecha } from "@/lib/activity-submission";
+import { valorParaCampoDeFecha } from "@/lib/zona-horaria";
 import { Button } from "@/components/ui/button";
 
 /**
