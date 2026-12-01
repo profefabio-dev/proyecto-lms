@@ -39,6 +39,29 @@ Vercel.
 **La lección que deja, y que quedó como regla 18 de `AGENTS.md`:** los errores de `@prisma/client`
 que en cada sesión se filtraban como "ruido del entorno de verificación" **eran este build roto**.
 
+**Y al final del día, la cara de la plataforma.** El docente dijo que seguía sin gustarle, que
+*"todo es como muy junto"*. Al medirlo resultó que no era cuestión de gusto: **la escala de
+`DESIGN.md` no se estaba aplicando** — el documento decía 40/24/10 desde el 21/11 y el código tenía
+`space-y-10` **una sola vez en todo el proyecto**, `p-4` ganándole a `p-6` 62 a 40, y **seis anchos
+de página distintos**, que es por lo que el marco se encogía al navegar del panel a un curso. El
+pase de aire dejó **dos anchos** (`7xl` para trabajo, `4xl` para lectura), 24 pantallas en 40 px y
+73 tarjetas en 24 px, en 36 archivos.
+
+**Después, US58: la biblioteca de portadas.** El docente eligió, de tres opciones lado a lado, las
+ilustraciones propias con la subida encima. **43 portadas dibujadas en SVG**, de las ocho áreas del
+colegio y no solo de tecnología, 52 KB las 43 juntas, sin ninguna dependencia externa. Vienen
+preseleccionadas por el título, y por eso **crear un curso ya no exige conseguir una imagen**.
+
+**Dos hallazgos de esa historia que importan más que la historia:** los seis cursos sembrados
+llevaban **fotos enlazadas a `images.unsplash.com`** —contenido de otro sitio, cargado por el
+navegador de cada estudiante— y **el panel del docente no mostraba la portada** aunque el curso la
+tuviera. Las dos cosas quedaron arregladas.
+
+**Y lo que quedó anotado como US59:** el docente vio la biblioteca y dijo que los dibujos son
+feos. Tiene razón; los hizo Claude a mano. Rehacerlos no toca nada más que los archivos de
+`public/portadas/`, y en la fila de US59 están los cuatro caminos — entre ellos una librería
+abierta tipo unDraw, y encargárselos a los estudiantes de Artística del colegio.
+
 Sesión anterior: **28 de noviembre de 2026.** Se construyó **la cola de revisión del catálogo**
 (US49), que era lo planeado, sin migración. El catálogo exige el sello, la bandeja de pendientes
 vive en `/superadmin` con el más viejo primero, y el control de compartir del Tutor pasó de dos
@@ -219,6 +242,10 @@ hace: la cola de revisión, la licencia, el glosario, los grupos, los reportes y
 lectura **no se han visto nunca en navegador**, y el barrido de diseño cambió 214 clases que solo se
 verifican con los ojos. **Ahora hay dónde hacerlo bien:** el recorrido se puede hacer sobre la URL
 pública, con el navegador del celular incluido, en vez de solo en `localhost`.
+
+**Y lo de las portadas, cuando se retome:** US59 —rehacer los dibujos— no bloquea nada, pero
+antes conviene **reemplazar las seis fotos de Unsplash** de los cursos sembrados por portadas de la
+biblioteca, que ya se puede hacer desde la pantalla de cada curso. Son seis clics.
 
 **Dos cosas de higiene del despliegue**, cortas: pasar las seis variables de Vercel de tipo *Config*
 a *Secret*, y **rotar la contraseña de la base** en Supabase (Settings → Database → Reset database

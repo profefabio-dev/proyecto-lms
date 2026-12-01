@@ -2,7 +2,7 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-01 — **La capa A de US56** (la lección tratada como lectura, con modo claro u oscuro a elección del estudiante) y, sobre todo, **el despliegue**: estaba conectado desde agosto, pero llevaba **once días publicando una versión vieja** porque 17 builds seguidos fallaban sin que nada avisara, y debajo las variables de entorno apuntaban al proyecto de Supabase anterior. Las dos cosas quedaron arregladas y la plataforma ya se usa en **https://proyecto-lms-psi.vercel.app**.
+Última actualización: 2026-12-01 — **La biblioteca de portadas (US58)**: 43 ilustraciones por área del colegio, elegidas al crear el curso y cambiables después, que reemplazan las fotos de Unsplash enlazadas que traían los cursos sembrados. Antes, el mismo día, **el pase de aire** (dos anchos de página en vez de seis, 40 px entre secciones, 24 px en las tarjetas) y **la capa A de US56** (la lección tratada como lectura, con modo claro u oscuro a elección del estudiante) y, sobre todo, **el despliegue**: estaba conectado desde agosto, pero llevaba **once días publicando una versión vieja** porque 17 builds seguidos fallaban sin que nada avisara, y debajo las variables de entorno apuntaban al proyecto de Supabase anterior. Las dos cosas quedaron arregladas y la plataforma ya se usa en **https://proyecto-lms-psi.vercel.app**.
 
 ## Rediseño UI/UX — Modernización integral para jóvenes (Platzi + Canvas LMS)
 
@@ -158,6 +158,54 @@ escribieron los tipos explícitos en las dos consultas nuevas, como dice `AGENTS
 **Estado después de las dos:** `tsc` sin errores nuevos, `eslint` con **0 errores y 23 avisos** (uno
 menos: la importación de `Novedad` que quedaba sin usar en el panel del Estudiante), y las pruebas
 tocadas en verde — `course-code` 17, `novedades` 4, `join-course-by-code` 15 y `buscar/page` 9.
+
+## US58 — la biblioteca de portadas (01/12/2026)
+
+El docente dijo que la plataforma seguía viéndose plana y eligió, de tres opciones puestas lado a
+lado, la biblioteca propia de ilustraciones con la subida del docente encima.
+
+**Lo primero que apareció al ir a construirlo es que la mitad ya existía**, y conviene anotarlo
+porque es un patrón que ya se repitió: el campo de imagen estaba en el formulario desde US07, la
+columna `imagen` en la base, y tres pantallas ya la pintaban. **Lo que faltaba era de dónde sacar
+la imagen.** Y dos cosas estaban mal:
+
+- Los seis cursos sembrados llevaban **fotos enlazadas a `images.unsplash.com`**. No son copias:
+  las carga el navegador de cada estudiante desde otro sitio, y el día que esa URL cambie se caen
+  seis portadas. Además son seis fotografías sin relación entre sí — el collage que se había
+  descartado explícitamente al elegir entre las tres opciones.
+- **El panel del docente no mostraba la portada**, aunque el curso la tuviera: no estaba en su
+  JSX. Por eso parecía que los cursos no tenían imagen.
+
+**Lo construido.** 43 portadas en `public/portadas/`, dibujadas en SVG, en ocho áreas del colegio
+— el docente pidió expresamente que no fuera solo tecnología, así que están religión, ética y
+valores, cátedra de la paz, sociales, historia, geografía, políticas, económicas, filosofía,
+castellano, literatura, inglés, naturales, química, física, biología, astronomía, matemáticas,
+geometría, estadística, artística, música, teatro, danza y educación física, entre otras. Pesan
+**52 KB las 43 juntas**, se sirven por el CDN como parte del sitio y **no dependen de ninguna
+clave ni de ningún servicio externo**: eso es lo que las hace mejores que generarlas con un modelo
+o que enlazarlas a un banco.
+
+`scripts/generar-portadas.py` dibuja los archivos **y escribe `lib/portadas.ts`** desde la misma
+lista, para que no existan dos catálogos que se desincronicen — agregar un área es una fila y un
+dibujo.
+
+**La portada viene preseleccionada por el título**, y gana la palabra clave más larga: "ciencias
+sociales" le gana a "sociales", "hojas de calculo" le gana a "calculo". Por eso **crear un curso
+dejó de exigir una imagen**, que era un requisito absurdo heredado de US07. La subida sigue ahí,
+marcada como opcional y con prioridad sobre la biblioteca.
+
+`cambiarPortadaCurso` y su sección en la pantalla del curso existen por una razón concreta: sin
+eso no había forma de reemplazar las seis fotos de Unsplash sin volver a sembrar. **Esa acción
+solo acepta ids de la biblioteca, nunca una URL** — aceptar texto libre sería dejar que alguien
+sirva contenido de otro sitio dentro de una plataforma para menores.
+
+**Verificación:** `tsc` y `eslint` limpios, 13 pruebas nuevas, y las 43 se miraron en una hoja de
+contactos antes de entregarlas: seis no leían (la hélice de biología salía como una equis, la
+paloma de la paz como un pez, religión y paz eran el mismo dibujo) y se volvieron a dibujar.
+
+**Y lo que el docente dijo al verlas, que queda como US59:** *"son muy feos"*. Es cierto. Cumplen
+lo estructural y el dibujo es tosco. Rehacerlas no toca nada más que los archivos:
+`lib/portadas.ts` es el contrato y las pantallas solo leen `Courses.imagen`.
 
 ## US56, capa A — la lección como lectura, y el despliegue que llevaba once días roto (28/11 – 01/12/2026)
 
