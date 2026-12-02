@@ -97,6 +97,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     guarda conserva lo que escribió, y la letra del índice del glosario distingue la Ñ, que es una
     letra del abecedario y tiene grupo propio.
 
+## Formularios
+
+22. **Un error nunca borra lo escrito** (02/12/2026). React 19 vacia los campos no controlados en
+    cuanto termina la accion, falle o no. Toda accion de formulario devuelve `valores` en cada
+    salida de error (`loQueEscribio` de `lib/formulario.ts`) y el formulario usa
+    `useFormularioRecordado`: `key={llave}` en el `<form>` y `defaultValue={previos?.campo ?? ...}`
+    en cada campo. Un formulario nuevo nace asi. Lo unico que no vuelve es el archivo de un
+    `<input type="file">` —ningun navegador deja asignarlo por codigo—, y donde haya archivo el
+    formulario lo dice en vez de dejar que se descubra al enviar.
+23. **Una prueba de accion usa `toMatchObject` y no `toEqual`** para un error: el resultado trae
+    ademas `valores`, y `toEqual` exige la forma exacta.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el

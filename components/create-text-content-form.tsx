@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { FileText } from "lucide-react";
 import { crearContenidoTexto } from "@/lib/actions/create-text-content";
 import { Button } from "@/components/ui/button";
@@ -20,16 +21,20 @@ export function CreateTextContentForm({ courseId }: { courseId: string }) {
   // escribir una lectura completa.
   const [abierto, setAbierto] = useState(false);
 
-  const [estadoYaVisto, setEstadoYaVisto] = useState(estado);
-  if (estado !== estadoYaVisto) {
-    setEstadoYaVisto(estado);
-    if (estado?.success) {
+  // Que un error no borre lo escrito — ver `lib/use-formulario-recordado.ts`.
+  const { llave, previos, fallo, alAbrir } = useFormularioRecordado(estado, {
+    alLograr: () => {
       setAbierto(false);
-    }
-  }
+    },
+  });
 
   return (
-    <Dialog open={abierto} onOpenChange={setAbierto}>
+    <Dialog open={abierto} onOpenChange={(siguiente) => {
+        setAbierto(siguiente);
+        if (siguiente) {
+          alAbrir();
+        }
+      }}>
       <DialogTrigger
         render={
           <Button type="button" variant="outline">
@@ -43,17 +48,26 @@ export function CreateTextContentForm({ courseId }: { courseId: string }) {
         titulo="Publicar texto"
         descripcion="Redacta explicaciones con formato Markdown."
       >
-        <form action={accion} className="space-y-5">
+        <form key={llave} action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
 
           <div className="space-y-2">
             <Label htmlFor="titulo-texto">Título</Label>
-            <Input id="titulo-texto" name="titulo" required />
+            <Input
+              id="titulo-texto"
+              name="titulo"
+              required
+              defaultValue={previos?.titulo ?? ""}
+            />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="descripcion-texto">Descripción (opcional)</Label>
-            <Input id="descripcion-texto" name="descripcion" />
+            <Input
+              id="descripcion-texto"
+              name="descripcion"
+              defaultValue={previos?.descripcion ?? ""}
+            />
           </div>
 
           <div className="space-y-2">
@@ -61,6 +75,7 @@ export function CreateTextContentForm({ courseId }: { courseId: string }) {
             <Textarea
               id="contenido"
               name="contenido"
+              defaultValue={previos?.contenido ?? ""}
               required
               rows={10}
               placeholder={"# Título\n\nTexto con **negrita** y listas:\n\n- Punto uno\n- Punto dos"}
@@ -70,12 +85,12 @@ export function CreateTextContentForm({ courseId }: { courseId: string }) {
             </p>
           </div>
 
-          {estado && !estado.success && (
+          {fallo && (
             <p
               role="alert"
               className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
-              {estado.error}
+              {fallo.error}
             </p>
           )}
 

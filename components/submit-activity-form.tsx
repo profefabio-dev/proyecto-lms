@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { Send, Lock } from "lucide-react";
 import { entregarActividad } from "@/lib/actions/submit-activity";
 import { textoDeLoQueSeEspera, type TipoEntrega } from "@/lib/activity-submission";
@@ -41,13 +42,12 @@ export function SubmitActivityForm({
   const pideTexto = tipoEntrega !== "SOLO_ARCHIVO";
   const pideArchivo = tipoEntrega !== "SOLO_TEXTO";
 
-  const [estadoYaVisto, setEstadoYaVisto] = useState(estado);
-  if (estado !== estadoYaVisto) {
-    setEstadoYaVisto(estado);
-    if (estado?.success) {
+  // Que un error no borre lo escrito — ver `lib/use-formulario-recordado.ts`.
+  const { llave, previos, fallo, alAbrir } = useFormularioRecordado(estado, {
+    alLograr: () => {
       setAbierto(false);
-    }
-  }
+    },
+  });
 
   // US42: en vista previa el botón se muestra deshabilitado, no se oculta —
   // el Tutor tiene que ver que ahí hay un botón de entregar, que es parte
@@ -76,7 +76,12 @@ export function SubmitActivityForm({
   }
 
   return (
-    <Dialog open={abierto} onOpenChange={setAbierto}>
+    <Dialog open={abierto} onOpenChange={(siguiente) => {
+        setAbierto(siguiente);
+        if (siguiente) {
+          alAbrir();
+        }
+      }}>
       <DialogTrigger
         render={
           <Button type="button" variant={yaEntregada ? "outline" : "default"}>
@@ -90,7 +95,7 @@ export function SubmitActivityForm({
         titulo={yaEntregada ? "Cambiar mi entrega" : "Entregar actividad"}
         descripcion={titulo}
       >
-        <form action={accion} className="space-y-5">
+        <form key={llave} action={accion} className="space-y-5">
           <input type="hidden" name="actividadId" value={actividadId} />
 
           {yaEntregada && (
@@ -116,7 +121,7 @@ export function SubmitActivityForm({
                 id="texto-entrega"
                 name="texto"
                 rows={8}
-                defaultValue={textoPrevio ?? ""}
+                defaultValue={previos?.texto ?? textoPrevio ?? ""}
                 placeholder={
                   pideArchivo
                     ? "Escribe aquí tu respuesta, o déjalo vacío si vas a adjuntar un archivo."
@@ -142,6 +147,11 @@ export function SubmitActivityForm({
                 {nombreArchivoPrevio
                   ? ` Ahora tienes adjunto "${nombreArchivoPrevio}"; si no eliges otro, se conserva.`
                   : ""}
+                {/* El navegador no deja que una página le ponga un archivo
+                    a un campo, así que después de un error el texto vuelve
+                    pero el adjunto hay que elegirlo otra vez. Se dice, en
+                    vez de dejar que lo descubra al enviar. */}
+                {fallo ? " Vuelve a elegir el archivo: no se puede conservar." : ""}
               </p>
 
               {/* Sin esta casilla, un archivo adjunto por error se quedaba
@@ -162,12 +172,12 @@ export function SubmitActivityForm({
             </div>
           )}
 
-          {estado && !estado.success && (
+          {fallo && (
             <p
               role="alert"
               className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
-              {estado.error}
+              {fallo.error}
             </p>
           )}
 

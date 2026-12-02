@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol, TipoContenido } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 import { componerCodigo } from "@/lib/code-content";
 
 /**
@@ -23,27 +24,44 @@ const crearContenidoCodigoSchema = z.object({
   codigo: z.string().min(2, "El código es obligatorio"),
 });
 
-type ResultadoCrearContenidoCodigo =
-  | { success: true; contenidoId: string }
-  | { success: false; error: string };
+/** Lo que se le devuelve al usuario si algo falla — ver `lib/formulario.ts`. */
+const CAMPOS = [
+  "titulo",
+  "descripcion",
+  "lenguaje",
+  "codigo",
+] as const;
+
+type ResultadoCrearContenidoCodigo = ResultadoDeFormulario<{ contenidoId: string }>;
 
 export async function crearContenidoCodigo(
   _prevState: ResultadoCrearContenidoCodigo | null,
   formData: FormData
 ): Promise<ResultadoCrearContenidoCodigo> {
+  // Si algo falla, el formulario vuelve con lo escrito (02/12/2026).
+  const valores = loQueEscribio(formData, CAMPOS);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Debes iniciar sesión para realizar esta acción." };
+    return {
+      success: false,
+      error: "Debes iniciar sesión para realizar esta acción.",
+      valores,
+    };
   }
 
   const usuarioActual = await prisma.users.findUnique({ where: { authId: user.id } });
 
   if (!usuarioActual || usuarioActual.rol !== Rol.TUTOR) {
-    return { success: false, error: "Solo un tutor puede publicar contenido." };
+    return {
+      success: false,
+      error: "Solo un tutor puede publicar contenido.",
+      valores,
+    };
   }
 
   const parsed = crearContenidoCodigoSchema.safeParse({
@@ -55,7 +73,11 @@ export async function crearContenidoCodigo(
   });
 
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Datos inválidos.",
+      valores,
+    };
   }
 
   const { courseId, titulo, descripcion, lenguaje, codigo } = parsed.data;
@@ -63,7 +85,11 @@ export async function crearContenidoCodigo(
   const curso = await prisma.courses.findUnique({ where: { id: courseId } });
 
   if (!curso || curso.tutorId !== usuarioActual.id) {
-    return { success: false, error: "Este curso no existe o no te pertenece." };
+    return {
+      success: false,
+      error: "Este curso no existe o no te pertenece.",
+      valores,
+    };
   }
 
   try {
@@ -86,6 +112,10 @@ export async function crearContenidoCodigo(
     return { success: true, contenidoId: nuevoContenido.id };
   } catch (error) {
     console.error("Error creando contenido de código:", error);
-    return { success: false, error: "No se pudo publicar el código. Intenta de nuevo." };
+    return {
+      success: false,
+      error: "No se pudo publicar el código. Intenta de nuevo.",
+      valores,
+    };
   }
 }

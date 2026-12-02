@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 
 /**
  * El Tutor crea un quiz vacío dentro de un curso suyo (19/11/2026); las
@@ -27,25 +28,44 @@ const crearQuizSchema = z.object({
     .optional(),
 });
 
-type ResultadoCrearQuiz = { success: true; quizId: string } | { success: false; error: string };
+/** Lo que se le devuelve al usuario si algo falla — ver `lib/formulario.ts`. */
+const CAMPOS = [
+  "titulo",
+  "descripcion",
+  "intentosMaximos",
+  "seccionId",
+] as const;
+
+type ResultadoCrearQuiz = ResultadoDeFormulario<{ quizId: string }>;
 
 export async function crearQuiz(
   _prevState: ResultadoCrearQuiz | null,
   formData: FormData
 ): Promise<ResultadoCrearQuiz> {
+  // Si algo falla, el formulario vuelve con lo escrito (02/12/2026).
+  const valores = loQueEscribio(formData, CAMPOS);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Debes iniciar sesión para realizar esta acción." };
+    return {
+      success: false,
+      error: "Debes iniciar sesión para realizar esta acción.",
+      valores,
+    };
   }
 
   const usuarioActual = await prisma.users.findUnique({ where: { authId: user.id } });
 
   if (!usuarioActual || usuarioActual.rol !== Rol.TUTOR) {
-    return { success: false, error: "Solo un tutor puede crear evaluaciones." };
+    return {
+      success: false,
+      error: "Solo un tutor puede crear evaluaciones.",
+      valores,
+    };
   }
 
   const parsed = crearQuizSchema.safeParse({
@@ -57,7 +77,11 @@ export async function crearQuiz(
   });
 
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Datos inválidos.",
+      valores,
+    };
   }
 
   const { courseId, seccionId, titulo, descripcion, intentosMaximos } = parsed.data;
@@ -65,14 +89,22 @@ export async function crearQuiz(
   const curso = await prisma.courses.findUnique({ where: { id: courseId } });
 
   if (!curso || curso.tutorId !== usuarioActual.id) {
-    return { success: false, error: "Este curso no existe o no te pertenece." };
+    return {
+      success: false,
+      error: "Este curso no existe o no te pertenece.",
+      valores,
+    };
   }
 
   if (seccionId) {
     const seccion = await prisma.secciones.findUnique({ where: { id: seccionId } });
 
     if (!seccion || seccion.courseId !== courseId) {
-      return { success: false, error: "La sección elegida no pertenece a este curso." };
+      return {
+        success: false,
+        error: "La sección elegida no pertenece a este curso.",
+        valores,
+      };
     }
   }
 
@@ -99,6 +131,10 @@ export async function crearQuiz(
     return { success: true, quizId: quiz.id };
   } catch (error) {
     console.error("Error creando el quiz:", error);
-    return { success: false, error: "No se pudo crear la evaluación. Intenta de nuevo." };
+    return {
+      success: false,
+      error: "No se pudo crear la evaluación. Intenta de nuevo.",
+      valores,
+    };
   }
 }

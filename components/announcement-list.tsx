@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { Megaphone, Pencil, Trash2, X } from "lucide-react";
 import { eliminarAnuncio } from "@/lib/actions/delete-announcement";
 import { editarAnuncio } from "@/lib/actions/edit-announcement";
@@ -75,6 +76,12 @@ function Anuncio({
   const [editando, setEditando] = useState(false);
   const [estado, accion, enviando] = useActionState(editarAnuncio, null);
 
+  // Que un error no le borre la edición y le devuelva el texto viejo del
+  // anuncio, que es lo que pasaba: los `defaultValue` salen de la prop, así
+  // que al vaciarse el formulario reaparecía el original y se perdía lo
+  // reescrito. Ver `lib/use-formulario-recordado.ts`.
+  const { llave, previos, fallo } = useFormularioRecordado(estado);
+
   // El formulario **no se cierra solo** al guardar. Cerrarlo desde un efecto
   // (`if (estado.success) setEditando(false)`) es `setState` dentro de un
   // efecto, que `eslint` rechaza y que ya rompió el lint tres veces en este
@@ -125,17 +132,17 @@ function Anuncio({
       </div>
 
       {editando ? (
-        <form action={accion} className="space-y-3">
+        <form key={llave} action={accion} className="space-y-3">
           <input type="hidden" name="anuncioId" value={anuncio.id} />
           <Input
             name="titulo"
-            defaultValue={anuncio.titulo}
+            defaultValue={previos?.titulo ?? anuncio.titulo}
             required
             aria-label="Título del anuncio"
           />
           <Textarea
             name="cuerpo"
-            defaultValue={anuncio.cuerpo}
+            defaultValue={previos?.cuerpo ?? anuncio.cuerpo}
             rows={4}
             required
             aria-label="Cuerpo del anuncio"
@@ -144,9 +151,9 @@ function Anuncio({
             Corregirlo no cambia su fecha ni lo vuelve a anunciar como nuevo.
           </p>
 
-          {estado && !estado.success && (
+          {fallo && (
             <p role="alert" className="text-xs font-medium text-destructive">
-              {estado.error}
+              {fallo.error}
             </p>
           )}
 

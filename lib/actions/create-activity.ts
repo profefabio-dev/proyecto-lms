@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { fechaDesdeCampoLocal } from "@/lib/zona-horaria";
 import { cierreCoherente } from "@/lib/activity-submission";
+import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 
 /**
  * El Tutor crea una actividad evaluable dentro de un curso suyo
@@ -38,47 +39,22 @@ const crearActividadSchema = z.object({
 });
 
 /**
- * Lo que el docente alcanzó a escribir, tal cual, para devolvérselo cuando
- * algo falla (01/12/2026).
- *
- * **Por qué.** React 19 vacía los campos no controlados de un formulario en
- * cuanto termina su acción, acierte o falle. El docente escribía las
- * instrucciones completas —el campo largo—, se equivocaba en una fecha, y el
- * error le llegaba con todo en blanco. Encontrado probando en producción.
+ * Los campos que se le devuelven al docente cuando algo falla, para que no
+ * tenga que volver a escribir las instrucciones completas. El mecanismo y
+ * el porqué están en `lib/formulario.ts`.
  */
-export type ValoresDeActividad = {
-  titulo: string;
-  descripcion: string;
-  instrucciones: string;
-  puntajeMaximo: string;
-  fechaLimite: string;
-  fechaCierre: string;
-  tipoEntrega: string;
-  seccionId: string;
-};
+const CAMPOS = [
+  "titulo",
+  "descripcion",
+  "instrucciones",
+  "puntajeMaximo",
+  "fechaLimite",
+  "fechaCierre",
+  "tipoEntrega",
+  "seccionId",
+] as const;
 
-type ResultadoCrearActividad =
-  | { success: true; actividadId: string }
-  | { success: false; error: string; valores: ValoresDeActividad };
-
-/** Lee el formulario sin validarlo: es lo que se devuelve cuando hay error. */
-function loQueEscribio(formData: FormData): ValoresDeActividad {
-  const campo = (nombre: string) => {
-    const valor = formData.get(nombre);
-    return typeof valor === "string" ? valor : "";
-  };
-
-  return {
-    titulo: campo("titulo"),
-    descripcion: campo("descripcion"),
-    instrucciones: campo("instrucciones"),
-    puntajeMaximo: campo("puntajeMaximo"),
-    fechaLimite: campo("fechaLimite"),
-    fechaCierre: campo("fechaCierre"),
-    tipoEntrega: campo("tipoEntrega"),
-    seccionId: campo("seccionId"),
-  };
-}
+type ResultadoCrearActividad = ResultadoDeFormulario<{ actividadId: string }>;
 
 export async function crearActividad(
   _prevState: ResultadoCrearActividad | null,
@@ -86,7 +62,7 @@ export async function crearActividad(
 ): Promise<ResultadoCrearActividad> {
   // Se lee antes que nada: todo `return` de error lo devuelve, para que el
   // formulario pueda volver a pintar lo que el docente escribió.
-  const valores = loQueEscribio(formData);
+  const valores = loQueEscribio(formData, CAMPOS);
 
   const supabase = await createClient();
   const {

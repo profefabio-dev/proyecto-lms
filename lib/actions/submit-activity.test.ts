@@ -10,6 +10,10 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+// `toMatchObject` y no `toEqual`: desde el 02/12/2026 cada error trae
+// además `valores` con lo que el usuario había escrito, para que el
+// formulario lo vuelva a pintar. Ver `lib/formulario.ts`.
+
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/supabase/storage", () => ({
@@ -98,7 +102,7 @@ describe("entregarActividad", () => {
 
     const r = await entregarActividad(null, formData({ texto: "mi respuesta" }));
 
-    expect(r).toEqual({ success: false, error: "Esta actividad no está disponible." });
+    expect(r).toMatchObject({ success: false, error: "Esta actividad no está disponible." });
   });
 
   it("rechaza a quien no está inscrito en el curso", async () => {
@@ -126,7 +130,7 @@ describe("entregarActividad", () => {
 
     const r = await entregarActividad(null, formData({ texto: "mi respuesta" }));
 
-    expect(r).toEqual({
+    expect(r).toMatchObject({
       success: false,
       error: "Esta actividad ya cerró y no acepta más entregas.",
     });
@@ -163,7 +167,7 @@ describe("entregarActividad", () => {
 
     const r = await entregarActividad(null, formData({ texto: "mi respuesta" }));
 
-    expect(r).toEqual({
+    expect(r).toMatchObject({
       success: false,
       error: "Esta actividad se entrega adjuntando un archivo.",
     });
@@ -177,7 +181,7 @@ describe("entregarActividad", () => {
 
     const r = await entregarActividad(null, formData());
 
-    expect(r).toEqual({
+    expect(r).toMatchObject({
       success: false,
       error: "Esta actividad se entrega escribiendo tu respuesta.",
     });
@@ -201,6 +205,6 @@ describe("entregarActividad", () => {
   it("una entrega vacía sigue sin valer", async () => {
     const r = await entregarActividad(null, formData());
 
-    expect(r).toEqual({ success: false, error: "Escribe tu respuesta o adjunta un archivo." });
+    expect(r).toMatchObject({ success: false, error: "Escribe tu respuesta o adjunta un archivo." });
   });
 });

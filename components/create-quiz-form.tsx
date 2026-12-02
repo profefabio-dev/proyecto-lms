@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { useRouter } from "next/navigation";
 import { ListChecks } from "lucide-react";
 import { crearQuiz } from "@/lib/actions/create-quiz";
@@ -23,19 +24,23 @@ export function CreateQuizForm({
   const [abierto, setAbierto] = useState(false);
   const router = useRouter();
 
-  // Al crearse, el quiz todavía no tiene preguntas, así que lo útil no es
-  // volver a la página del curso sino entrar directo a cargarlas.
-  const [estadoYaVisto, setEstadoYaVisto] = useState(estado);
-  if (estado !== estadoYaVisto) {
-    setEstadoYaVisto(estado);
-    if (estado?.success) {
+  // Que un error no borre lo escrito — ver `lib/use-formulario-recordado.ts`.
+  // Y al crearse, el quiz todavía no tiene preguntas: lo útil no es volver
+  // a la página del curso sino entrar directo a cargarlas.
+  const { llave, previos, fallo, alAbrir } = useFormularioRecordado(estado, {
+    alLograr: (quiz) => {
       setAbierto(false);
-      router.push(`/tutor/cursos/${courseId}/quizzes/${estado.quizId}`);
-    }
-  }
+      router.push(`/tutor/cursos/${courseId}/quizzes/${quiz.quizId}`);
+    },
+  });
 
   return (
-    <Dialog open={abierto} onOpenChange={setAbierto}>
+    <Dialog open={abierto} onOpenChange={(siguiente) => {
+        setAbierto(siguiente);
+        if (siguiente) {
+          alAbrir();
+        }
+      }}>
       <DialogTrigger
         render={
           <Button type="button" variant="outline">
@@ -49,17 +54,27 @@ export function CreateQuizForm({
         titulo="Crear evaluación"
         descripcion="Preguntas de opción múltiple que se califican solas. Después le agregas las preguntas."
       >
-        <form action={accion} className="space-y-5">
+        <form key={llave} action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
 
           <div className="space-y-2">
             <Label htmlFor="titulo-quiz">Título</Label>
-            <Input id="titulo-quiz" name="titulo" required placeholder="Ej. Repaso de la unidad 1" />
+            <Input
+              id="titulo-quiz"
+              name="titulo"
+              required
+              placeholder="Ej. Repaso de la unidad 1"
+              defaultValue={previos?.titulo ?? ""}
+            />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="descripcion-quiz">Descripción (opcional)</Label>
-            <Input id="descripcion-quiz" name="descripcion" />
+            <Input
+              id="descripcion-quiz"
+              name="descripcion"
+              defaultValue={previos?.descripcion ?? ""}
+            />
           </div>
 
           {/* OP08 (21/11/2026): límite de intentos, pedido por el docente al
@@ -70,6 +85,7 @@ export function CreateQuizForm({
             <Input
               id="intentos-quiz"
               name="intentosMaximos"
+              defaultValue={previos?.intentosMaximos ?? ""}
               type="number"
               min={1}
               max={20}
@@ -84,7 +100,11 @@ export function CreateQuizForm({
           {secciones.length > 0 && (
             <div className="space-y-2">
               <Label htmlFor="seccionId-quiz">Sección (opcional)</Label>
-              <Select id="seccionId-quiz" name="seccionId" defaultValue="">
+              <Select
+                id="seccionId-quiz"
+                name="seccionId"
+                defaultValue={previos?.seccionId ?? ""}
+              >
                 <option value="">Sin sección</option>
                 {secciones.map((seccion) => (
                   <option key={seccion.id} value={seccion.id}>
@@ -95,12 +115,12 @@ export function CreateQuizForm({
             </div>
           )}
 
-          {estado && !estado.success && (
+          {fallo && (
             <p
               role="alert"
               className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
-              {estado.error}
+              {fallo.error}
             </p>
           )}
 

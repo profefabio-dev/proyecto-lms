@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 import {
   subirDocumentoAStorage,
   eliminarDocumentoDeStorage,
@@ -54,25 +55,41 @@ const TIPOS_ENTREGA_PERMITIDOS = [
   "image/webp",
 ];
 
-type ResultadoEntrega = { success: true } | { success: false; error: string };
+/** Lo que se le devuelve al usuario si algo falla — ver `lib/formulario.ts`. */
+const CAMPOS = [
+  "texto",
+] as const;
+
+type ResultadoEntrega = ResultadoDeFormulario;
 
 export async function entregarActividad(
   _prevState: ResultadoEntrega | null,
   formData: FormData
 ): Promise<ResultadoEntrega> {
+  // Si algo falla, el formulario vuelve con lo escrito (02/12/2026).
+  const valores = loQueEscribio(formData, CAMPOS);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Debes iniciar sesión para realizar esta acción." };
+    return {
+      success: false,
+      error: "Debes iniciar sesión para realizar esta acción.",
+      valores,
+    };
   }
 
   const usuarioActual = await prisma.users.findUnique({ where: { authId: user.id } });
 
   if (!usuarioActual || usuarioActual.rol !== Rol.ESTUDIANTE) {
-    return { success: false, error: "Solo un estudiante puede entregar una actividad." };
+    return {
+      success: false,
+      error: "Solo un estudiante puede entregar una actividad.",
+      valores,
+    };
   }
 
   const parsed = entregarSchema.safeParse({
@@ -82,7 +99,11 @@ export async function entregarActividad(
   });
 
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Datos inválidos.",
+      valores,
+    };
   }
 
   const { actividadId, texto, quitarArchivo } = parsed.data;
@@ -90,7 +111,11 @@ export async function entregarActividad(
   const actividad = await prisma.actividades.findUnique({ where: { id: actividadId } });
 
   if (!actividad || !actividad.visible) {
-    return { success: false, error: "Esta actividad no está disponible." };
+    return {
+      success: false,
+      error: "Esta actividad no está disponible.",
+      valores,
+    };
   }
 
   const inscripcion = await prisma.courseUsers.findFirst({
@@ -98,7 +123,11 @@ export async function entregarActividad(
   });
 
   if (!inscripcion) {
-    return { success: false, error: "No estás inscrito en el curso de esta actividad." };
+    return {
+      success: false,
+      error: "No estás inscrito en el curso de esta actividad.",
+      valores,
+    };
   }
 
   // US52 (25/11/2026): la fecha de cierre, cuando el docente la puso, sí
@@ -108,6 +137,7 @@ export async function entregarActividad(
   if (entregaCerrada(actividad, new Date())) {
     return {
       success: false,
+      valores,
       error: "Esta actividad ya cerró y no acepta más entregas.",
     };
   }
@@ -139,19 +169,28 @@ export async function entregarActividad(
   });
 
   if (falta) {
-    return { success: false, error: falta };
+    return {
+      success: false,
+      error: falta,
+      valores,
+    };
   }
 
   if (archivo) {
     if (!TIPOS_ENTREGA_PERMITIDOS.includes(archivo.type)) {
       return {
         success: false,
+        valores,
         error: "Solo se permiten archivos PDF, Word o imágenes (JPG, PNG, WEBP).",
       };
     }
 
     if (archivo.size > MAX_TAMANO_DOCUMENTO_BYTES) {
-      return { success: false, error: "El archivo no puede superar los 10 MB." };
+      return {
+        success: false,
+        error: "El archivo no puede superar los 10 MB.",
+        valores,
+      };
     }
   }
 
@@ -168,6 +207,7 @@ export async function entregarActividad(
       console.error("Error subiendo la entrega a Storage:", error);
       return {
         success: false,
+        valores,
         error: error instanceof Error ? error.message : "No se pudo subir el archivo.",
       };
     }
@@ -215,6 +255,10 @@ export async function entregarActividad(
     }
 
     console.error("Error guardando la entrega:", error);
-    return { success: false, error: "No se pudo guardar tu entrega. Intenta de nuevo." };
+    return {
+      success: false,
+      error: "No se pudo guardar tu entrega. Intenta de nuevo.",
+      valores,
+    };
   }
 }

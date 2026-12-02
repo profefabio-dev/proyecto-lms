@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { calificarEntrega } from "@/lib/actions/grade-submission";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,14 +28,14 @@ export function GradeSubmissionForm({
   const [estado, accion, enviando] = useActionState(calificarEntrega, estadoInicial);
   const [guardado, setGuardado] = useState(false);
 
-  const [estadoYaVisto, setEstadoYaVisto] = useState(estado);
-  if (estado !== estadoYaVisto) {
-    setEstadoYaVisto(estado);
-    setGuardado(Boolean(estado?.success));
-  }
+  // Que un error no le borre la retroalimentación escrita, que acá es lo
+  // que más cuesta — ver `lib/use-formulario-recordado.ts`.
+  const { llave, previos, fallo } = useFormularioRecordado(estado, {
+    alLograr: () => setGuardado(true),
+  });
 
   return (
-    <form action={accion} className="space-y-3">
+    <form key={llave} action={accion} className="space-y-3">
       <input type="hidden" name="entregaId" value={entregaId} />
 
       <div className="flex flex-wrap items-end gap-3">
@@ -48,7 +49,7 @@ export function GradeSubmissionForm({
               step="0.1"
               min={0}
               max={puntajeMaximo}
-              defaultValue={notaPrevia ?? ""}
+              defaultValue={previos?.nota ?? notaPrevia ?? ""}
               required
               className="w-24"
             />
@@ -67,21 +68,25 @@ export function GradeSubmissionForm({
           id={`retro-${entregaId}`}
           name="retroalimentacion"
           rows={3}
-          defaultValue={retroalimentacionPrevia ?? ""}
+          defaultValue={previos?.retroalimentacion ?? retroalimentacionPrevia ?? ""}
           placeholder="Qué estuvo bien y qué puede mejorar."
         />
       </div>
 
-      {estado && !estado.success && (
+      {fallo && (
         <p
           role="alert"
           className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
         >
-          {estado.error}
+          {fallo.error}
         </p>
       )}
 
-      {guardado && <p className="text-sm text-success">Calificación guardada.</p>}
+      {/* `!fallo` para que el "guardada" de un intento anterior no quede
+          conviviendo con el error del intento de ahora. */}
+      {guardado && !fallo && (
+        <p className="text-sm text-success">Calificación guardada.</p>
+      )}
     </form>
   );
 }

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 
 /**
  * El Tutor agrega una pregunta de opción múltiple a un quiz suyo
@@ -19,25 +20,46 @@ const agregarPreguntaSchema = z.object({
   correcta: z.coerce.number().int().min(0).max(3),
 });
 
-type ResultadoAgregarPregunta = { success: true } | { success: false; error: string };
+/** Lo que se le devuelve al usuario si algo falla — ver `lib/formulario.ts`. */
+const CAMPOS = [
+  "enunciado",
+  "correcta",
+  "opcion1",
+  "opcion2",
+  "opcion3",
+  "opcion4",
+] as const;
+
+type ResultadoAgregarPregunta = ResultadoDeFormulario;
 
 export async function agregarPreguntaQuiz(
   _prevState: ResultadoAgregarPregunta | null,
   formData: FormData
 ): Promise<ResultadoAgregarPregunta> {
+  // Si algo falla, el formulario vuelve con lo escrito (02/12/2026).
+  const valores = loQueEscribio(formData, CAMPOS);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Debes iniciar sesión para realizar esta acción." };
+    return {
+      success: false,
+      error: "Debes iniciar sesión para realizar esta acción.",
+      valores,
+    };
   }
 
   const usuarioActual = await prisma.users.findUnique({ where: { authId: user.id } });
 
   if (!usuarioActual || usuarioActual.rol !== Rol.TUTOR) {
-    return { success: false, error: "Solo un tutor puede editar una evaluación." };
+    return {
+      success: false,
+      error: "Solo un tutor puede editar una evaluación.",
+      valores,
+    };
   }
 
   const parsed = agregarPreguntaSchema.safeParse({
@@ -47,7 +69,11 @@ export async function agregarPreguntaQuiz(
   });
 
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Datos inválidos.",
+      valores,
+    };
   }
 
   const { quizId, enunciado, correcta } = parsed.data;
@@ -62,11 +88,19 @@ export async function agregarPreguntaQuiz(
     .filter((opcion) => opcion.texto.length > 0);
 
   if (opciones.length < 2) {
-    return { success: false, error: "Escribe al menos dos opciones de respuesta." };
+    return {
+      success: false,
+      error: "Escribe al menos dos opciones de respuesta.",
+      valores,
+    };
   }
 
   if (!opciones.some((opcion) => opcion.indice === correcta)) {
-    return { success: false, error: "Marca cuál de las opciones que escribiste es la correcta." };
+    return {
+      success: false,
+      error: "Marca cuál de las opciones que escribiste es la correcta.",
+      valores,
+    };
   }
 
   const quiz = await prisma.quizzes.findUnique({
@@ -75,7 +109,11 @@ export async function agregarPreguntaQuiz(
   });
 
   if (!quiz || quiz.course.tutorId !== usuarioActual.id) {
-    return { success: false, error: "Esta evaluación no existe o no te pertenece." };
+    return {
+      success: false,
+      error: "Esta evaluación no existe o no te pertenece.",
+      valores,
+    };
   }
 
   try {
@@ -102,6 +140,10 @@ export async function agregarPreguntaQuiz(
     return { success: true };
   } catch (error) {
     console.error("Error agregando la pregunta:", error);
-    return { success: false, error: "No se pudo agregar la pregunta. Intenta de nuevo." };
+    return {
+      success: false,
+      error: "No se pudo agregar la pregunta. Intenta de nuevo.",
+      valores,
+    };
   }
 }

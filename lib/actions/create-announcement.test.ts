@@ -3,6 +3,10 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+// `toMatchObject` y no `toEqual`: desde el 02/12/2026 cada error trae
+// además `valores` con lo que el usuario había escrito, para que el
+// formulario lo vuelva a pintar. Ver `lib/formulario.ts`.
+
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 
@@ -60,7 +64,7 @@ describe("crearAnuncio", () => {
 
     const r = await crearAnuncio(null, formData());
 
-    expect(r).toEqual({ success: false, error: "Solo un tutor puede publicar anuncios." });
+    expect(r).toMatchObject({ success: false, error: "Solo un tutor puede publicar anuncios." });
     expect(prisma.anuncios.create).not.toHaveBeenCalled();
   });
 
@@ -69,7 +73,7 @@ describe("crearAnuncio", () => {
 
     const r = await crearAnuncio(null, formData());
 
-    expect(r).toEqual({ success: false, error: "Este curso no existe o no te pertenece." });
+    expect(r).toMatchObject({ success: false, error: "Este curso no existe o no te pertenece." });
     expect(prisma.anuncios.create).not.toHaveBeenCalled();
   });
 
@@ -109,7 +113,7 @@ describe("crearAnuncio", () => {
 
     const r = await crearAnuncio(null, formData());
 
-    expect(r).toEqual({
+    expect(r).toMatchObject({
       success: false,
       error: "No se pudo publicar el anuncio. Intenta de nuevo.",
     });

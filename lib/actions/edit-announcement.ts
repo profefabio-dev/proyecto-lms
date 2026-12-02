@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 
 /**
  * US53 — corregir un anuncio ya publicado (26/11/2026).
@@ -32,25 +33,42 @@ const editarAnuncioSchema = z.object({
   cuerpo: z.string().trim().min(10, "Escribe el anuncio para tus estudiantes"),
 });
 
-export type ResultadoEditarAnuncio = { success: true } | { success: false; error: string };
+/** Lo que se le devuelve al usuario si algo falla — ver `lib/formulario.ts`. */
+const CAMPOS = [
+  "titulo",
+  "cuerpo",
+] as const;
+
+export type ResultadoEditarAnuncio = ResultadoDeFormulario;
 
 export async function editarAnuncio(
   _prevState: ResultadoEditarAnuncio | null,
   formData: FormData
 ): Promise<ResultadoEditarAnuncio> {
+  // Si algo falla, el formulario vuelve con lo escrito (02/12/2026).
+  const valores = loQueEscribio(formData, CAMPOS);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Debes iniciar sesión para realizar esta acción." };
+    return {
+      success: false,
+      error: "Debes iniciar sesión para realizar esta acción.",
+      valores,
+    };
   }
 
   const usuarioActual = await prisma.users.findUnique({ where: { authId: user.id } });
 
   if (!usuarioActual || usuarioActual.rol !== Rol.TUTOR) {
-    return { success: false, error: "Solo un tutor puede editar anuncios." };
+    return {
+      success: false,
+      error: "Solo un tutor puede editar anuncios.",
+      valores,
+    };
   }
 
   const parsed = editarAnuncioSchema.safeParse({
@@ -60,7 +78,11 @@ export async function editarAnuncio(
   });
 
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Datos inválidos.",
+      valores,
+    };
   }
 
   const anuncio = await prisma.anuncios.findUnique({
@@ -71,7 +93,11 @@ export async function editarAnuncio(
   // Lo edita quien manda en el curso, igual que al borrarlo: si un curso
   // cambió de manos, su tutor actual tiene que poder corregir un aviso.
   if (!anuncio || anuncio.course.tutorId !== usuarioActual.id) {
-    return { success: false, error: "Este anuncio no existe o no te pertenece." };
+    return {
+      success: false,
+      error: "Este anuncio no existe o no te pertenece.",
+      valores,
+    };
   }
 
   try {
@@ -87,6 +113,10 @@ export async function editarAnuncio(
     return { success: true };
   } catch (error) {
     console.error("Error editando el anuncio:", error);
-    return { success: false, error: "No se pudo guardar el anuncio. Intenta de nuevo." };
+    return {
+      success: false,
+      error: "No se pudo guardar el anuncio. Intenta de nuevo.",
+      valores,
+    };
   }
 }

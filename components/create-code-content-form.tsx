@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { Code2 } from "lucide-react";
 import { crearContenidoCodigo } from "@/lib/actions/create-code-content";
 import { Button } from "@/components/ui/button";
@@ -16,16 +17,20 @@ export function CreateCodeContentForm({ courseId }: { courseId: string }) {
   const [estado, accion, enviando] = useActionState(crearContenidoCodigo, estadoInicial);
   const [abierto, setAbierto] = useState(false);
 
-  const [estadoYaVisto, setEstadoYaVisto] = useState(estado);
-  if (estado !== estadoYaVisto) {
-    setEstadoYaVisto(estado);
-    if (estado?.success) {
+  // Que un error no borre lo escrito — ver `lib/use-formulario-recordado.ts`.
+  const { llave, previos, fallo, alAbrir } = useFormularioRecordado(estado, {
+    alLograr: () => {
       setAbierto(false);
-    }
-  }
+    },
+  });
 
   return (
-    <Dialog open={abierto} onOpenChange={setAbierto}>
+    <Dialog open={abierto} onOpenChange={(siguiente) => {
+        setAbierto(siguiente);
+        if (siguiente) {
+          alAbrir();
+        }
+      }}>
       <DialogTrigger
         render={
           <Button type="button" variant="outline">
@@ -39,7 +44,7 @@ export function CreateCodeContentForm({ courseId }: { courseId: string }) {
         titulo="Publicar código"
         descripcion="Se muestra en monoespaciado, con su sangría intacta y con scroll propio si las líneas son largas."
       >
-        <form action={accion} className="space-y-5">
+        <form key={llave} action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
 
           <div className="space-y-2">
@@ -47,6 +52,7 @@ export function CreateCodeContentForm({ courseId }: { courseId: string }) {
             <Input
               id="titulo-codigo"
               name="titulo"
+              defaultValue={previos?.titulo ?? ""}
               required
               placeholder="Ej. Ciclo for en Python"
             />
@@ -54,7 +60,11 @@ export function CreateCodeContentForm({ courseId }: { courseId: string }) {
 
           <div className="space-y-2">
             <Label htmlFor="descripcion-codigo">Descripción (opcional)</Label>
-            <Input id="descripcion-codigo" name="descripcion" />
+            <Input
+              id="descripcion-codigo"
+              name="descripcion"
+              defaultValue={previos?.descripcion ?? ""}
+            />
           </div>
 
           <div className="space-y-2">
@@ -63,6 +73,7 @@ export function CreateCodeContentForm({ courseId }: { courseId: string }) {
               id="lenguaje-codigo"
               name="lenguaje"
               placeholder="python, javascript, html..."
+              defaultValue={previos?.lenguaje ?? ""}
             />
           </div>
 
@@ -71,6 +82,7 @@ export function CreateCodeContentForm({ courseId }: { courseId: string }) {
             <Textarea
               id="codigo"
               name="codigo"
+              defaultValue={previos?.codigo ?? ""}
               required
               rows={10}
               className="font-mono text-sm"
@@ -81,12 +93,12 @@ export function CreateCodeContentForm({ courseId }: { courseId: string }) {
             </p>
           </div>
 
-          {estado && !estado.success && (
+          {fallo && (
             <p
               role="alert"
               className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
-              {estado.error}
+              {fallo.error}
             </p>
           )}
 

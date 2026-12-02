@@ -2,7 +2,87 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-01 — **US59: las 43 portadas redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-02 — **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## Ningún formulario vuelve a borrar lo escrito (02/12/2026)
+
+Al arreglar "Crear actividad" quedó claro que el defecto no era de ese formulario: **React 19 vacía
+los campos no controlados en cuanto termina la acción, falle o no**. Se contaron los formularios de
+la plataforma — **28 con campos que alguien escribe**, de los cuales uno solo, "Crear curso", ya se
+había defendido con campos controlados (y su comentario decía que el docente lo había reportado).
+
+**El peor no era de él sino del estudiante:** escribir la respuesta de una actividad y perderla
+porque el archivo adjunto pasaba de 10 MB.
+
+### Un solo mecanismo, en vez de veinte parches
+
+- `lib/formulario.ts` — `loQueEscribio(formData, CAMPOS)` del lado del servidor, y los tipos
+  `ResultadoDeFormulario` / `FalloDeFormulario`. Cada acción lo llama **antes de cualquier
+  `return`**, para que no quede una salida de error sin valores.
+- `lib/use-formulario-recordado.ts` — del lado del navegador: devuelve `llave` para el `key` del
+  `<form>`, `previos` para los `defaultValue` y `fallo` para el mensaje. Vuelve a montar el
+  formulario en cada error, que es lo único que no depende del orden en que React haga el reseteo
+  y el re-render. Y **cuenta desde cero al abrir el diálogo**, para no arrastrar el texto ni el
+  error de un intento viejo cuando alguien cierra y abre para empezar de nuevo.
+
+Quedó aplicado en **nueve formularios**: la entrega del estudiante, crear contenido de texto, crear
+código, crear evaluación, agregar pregunta, editar contenido, calificar una entrega, crear anuncio y
+editar anuncio — además del de crear actividad, que se pasó al mecanismo compartido. "Crear curso"
+se dejó como estaba: sus campos tienen que ser controlados de todos modos, porque de ellos sale en
+vivo la portada que se propone.
+
+### Lo que no se puede devolver, se dice
+
+El archivo de un `<input type="file">` no vuelve: ningún navegador deja que una página le asigne un
+archivo a un campo, y es una protección razonable. En la entrega del estudiante, cuando hay un
+error, el texto reaparece y debajo del campo de archivo sale *"Vuelve a elegir el archivo: no se
+puede conservar"*, en vez de dejar que lo descubra al enviar otra vez.
+
+### Verificación
+
+La suite completa pasa de **406 a 410 pruebas en verde con exactamente los mismos 324 fallos**, que
+son los conocidos del entorno de nube sin cliente de Prisma generado — se midió la línea base
+guardando los cambios con `git stash` y corriendo la suite sobre `HEAD`, que es la única forma de
+afirmarlo. Las seis pruebas de acción que sí se pueden correr con el enum simulado pasan 56/56;
+ocho de ellas exigían la forma exacta del resultado con `toEqual` y ahora usan `toMatchObject`,
+porque el error trae además `valores`. Reglas **22 y 23** nuevas en `AGENTS.md`.
+
+## De 43 a 60 portadas (02/12/2026)
+
+El docente pidió llegar a 60. Los 17 temas nuevos salen de lo que le faltaba a la biblioteca para
+cubrir un colegio colombiano completo, no de rellenar:
+
+- **Media técnica** — electrónica y circuitos, mecánica, dibujo técnico y agropecuaria. Son un
+  **área nueva, "Técnica y Oficios"**, que la galería agrupa sola porque sale de `AREAS_DE_PORTADA`.
+- **Bienestar escolar** — salud y nutrición, primeros auxilios, orientación escolar y proyecto de
+  vida.
+- **Lo propio del país** — **Pruebas Saber** y **Cátedra afrocolombiana**.
+- **Tecnología** — ciberseguridad, bases de datos, videojuegos y modelado e impresión 3D.
+- **Y el resto** — fotografía, cine y audiovisual, y ajedrez.
+
+### El riesgo de una biblioteca grande no es el dibujo
+
+Es que **dos portadas se peleen una palabra clave**. Al agregar la de electrónica se vio que
+`"electronica"`, `"circuito"`, `"arduino"` y `"protoboard"` ya estaban en **robótica**, y
+`"base de datos"` en la de **datos**. Con claves iguales gana la que va antes en la lista, así que
+las portadas nuevas **no se habrían usado nunca** y nadie se habría enterado. Se le pasaron esas
+palabras a su portada propia —robótica se quedó con lo suyo y cambió de nombre— y quedaron dos
+pruebas: una que **falla si dos portadas repiten una clave**, y otra con **24 títulos que un
+docente escribe de verdad**, incluidos los pares que se rozan: "Dibujo técnico" contra "Educación
+artística: dibujo", "Salud y nutrición" contra "Educación física y salud", "Proyecto de vida"
+contra "Proyecto de aula", y "Cátedra de estudios afrocolombianos" contra "Cátedra de la paz".
+
+Un caso quedó documentado en vez de forzado: **"Robótica y electrónica básica" propone
+electrónica**, porque es la palabra más larga. Las dos encajan y el docente cambia la portada en un
+clic. La prueba dice por qué no se arregla con una regla de posición: con ella, "Taller de hojas de
+cálculo" se iría a la portada de *proyecto* por culpa de "taller".
+
+### Lo que no cambió
+
+Mismo sistema de dibujo —una luz, sombra de contacto, nada de texto—, mismo contrato: las 60 pesan
+**171 KB juntas** y no dependen de ningún servicio. Tres de las nuevas se redibujaron después de
+mirarlas: el plato de nutrición parecía la paleta de artística, la cruz de primeros auxilios un
+hexágono y la llave de mecánica una cometa.
 
 ## US59 — las 43 portadas redibujadas (01/12/2026)
 

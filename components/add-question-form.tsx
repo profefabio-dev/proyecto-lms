@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { Plus } from "lucide-react";
 import { agregarPreguntaQuiz } from "@/lib/actions/add-quiz-question";
 import { Button } from "@/components/ui/button";
@@ -19,13 +20,19 @@ const INDICES = [0, 1, 2, 3];
 export function AddQuestionForm({ quizId }: { quizId: string }) {
   const [estado, accion, enviando] = useActionState(agregarPreguntaQuiz, estadoInicial);
 
-  // No hace falta vaciar el formulario a mano: React ya limpia los campos
-  // no controlados al terminar una acción de formulario. Hacerlo con un
-  // `ref` desde el render, además, rompe las reglas de React (no se puede
-  // tocar el DOM durante el render) y eslint lo marca como error.
+  // React vacía los campos no controlados al terminar la acción, y eso
+  // está bien cuando la pregunta se guardó: el formulario queda limpio
+  // para la siguiente. Lo que no puede pasar es que también los vacíe
+  // cuando **falló**, que es lo que arregla esto: el enunciado y las
+  // cuatro opciones vuelven. Ver `lib/use-formulario-recordado.ts`.
+  const { llave, previos, fallo } = useFormularioRecordado(estado);
 
   return (
-    <form action={accion} className="space-y-5 rounded-2xl border border-border/80 bg-card p-6">
+    <form
+      key={llave}
+      action={accion}
+      className="space-y-5 rounded-2xl border border-border/80 bg-card p-6"
+    >
       <input type="hidden" name="quizId" value={quizId} />
 
       <div className="space-y-2">
@@ -35,6 +42,7 @@ export function AddQuestionForm({ quizId }: { quizId: string }) {
           name="enunciado"
           required
           rows={2}
+          defaultValue={previos?.enunciado ?? ""}
           placeholder="¿Qué hace el bloque 'repetir' en Scratch?"
         />
       </div>
@@ -67,12 +75,12 @@ export function AddQuestionForm({ quizId }: { quizId: string }) {
         ))}
       </fieldset>
 
-      {estado && !estado.success && (
+      {fallo && (
         <p
           role="alert"
           className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
         >
-          {estado.error}
+          {fallo.error}
         </p>
       )}
 

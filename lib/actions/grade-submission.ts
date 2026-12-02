@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 
 /**
  * El Tutor califica la entrega de un estudiante (19/11/2026): nota sobre el
@@ -20,25 +21,42 @@ const calificarSchema = z.object({
   retroalimentacion: z.string().trim().optional(),
 });
 
-type ResultadoCalificar = { success: true } | { success: false; error: string };
+/** Lo que se le devuelve al usuario si algo falla — ver `lib/formulario.ts`. */
+const CAMPOS = [
+  "nota",
+  "retroalimentacion",
+] as const;
+
+type ResultadoCalificar = ResultadoDeFormulario;
 
 export async function calificarEntrega(
   _prevState: ResultadoCalificar | null,
   formData: FormData
 ): Promise<ResultadoCalificar> {
+  // Si algo falla, el formulario vuelve con lo escrito (02/12/2026).
+  const valores = loQueEscribio(formData, CAMPOS);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Debes iniciar sesión para realizar esta acción." };
+    return {
+      success: false,
+      error: "Debes iniciar sesión para realizar esta acción.",
+      valores,
+    };
   }
 
   const usuarioActual = await prisma.users.findUnique({ where: { authId: user.id } });
 
   if (!usuarioActual || usuarioActual.rol !== Rol.TUTOR) {
-    return { success: false, error: "Solo un tutor puede calificar." };
+    return {
+      success: false,
+      error: "Solo un tutor puede calificar.",
+      valores,
+    };
   }
 
   const parsed = calificarSchema.safeParse({
@@ -48,7 +66,11 @@ export async function calificarEntrega(
   });
 
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Datos inválidos.",
+      valores,
+    };
   }
 
   const { entregaId, nota, retroalimentacion } = parsed.data;
@@ -59,18 +81,27 @@ export async function calificarEntrega(
   });
 
   if (!entrega) {
-    return { success: false, error: "Esta entrega ya no existe." };
+    return {
+      success: false,
+      error: "Esta entrega ya no existe.",
+      valores,
+    };
   }
 
   // El curso de la actividad debe ser del tutor autenticado: sin esto, un
   // tutor podría calificar entregas de cursos ajenos conociendo el id.
   if (entrega.actividad.course.tutorId !== usuarioActual.id) {
-    return { success: false, error: "Esta entrega no pertenece a un curso tuyo." };
+    return {
+      success: false,
+      error: "Esta entrega no pertenece a un curso tuyo.",
+      valores,
+    };
   }
 
   if (nota > entrega.actividad.puntajeMaximo) {
     return {
       success: false,
+      valores,
       error: `La nota no puede pasar del puntaje máximo (${entrega.actividad.puntajeMaximo}).`,
     };
   }
@@ -91,6 +122,10 @@ export async function calificarEntrega(
     return { success: true };
   } catch (error) {
     console.error("Error calificando la entrega:", error);
-    return { success: false, error: "No se pudo guardar la calificación. Intenta de nuevo." };
+    return {
+      success: false,
+      error: "No se pudo guardar la calificación. Intenta de nuevo.",
+      valores,
+    };
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { Megaphone } from "lucide-react";
 import { crearAnuncio } from "@/lib/actions/create-announcement";
 import { Button } from "@/components/ui/button";
@@ -20,16 +21,20 @@ export function CreateAnnouncementForm({ courseId }: { courseId: string }) {
   const [estado, accion, enviando] = useActionState(crearAnuncio, estadoInicial);
   const [abierto, setAbierto] = useState(false);
 
-  const [estadoYaVisto, setEstadoYaVisto] = useState(estado);
-  if (estado !== estadoYaVisto) {
-    setEstadoYaVisto(estado);
-    if (estado?.success) {
+  // Que un error no borre lo escrito — ver `lib/use-formulario-recordado.ts`.
+  const { llave, previos, fallo, alAbrir } = useFormularioRecordado(estado, {
+    alLograr: () => {
       setAbierto(false);
-    }
-  }
+    },
+  });
 
   return (
-    <Dialog open={abierto} onOpenChange={setAbierto}>
+    <Dialog open={abierto} onOpenChange={(siguiente) => {
+        setAbierto(siguiente);
+        if (siguiente) {
+          alAbrir();
+        }
+      }}>
       <DialogTrigger
         render={
           <Button type="button" variant="outline" className="gap-2">
@@ -43,7 +48,7 @@ export function CreateAnnouncementForm({ courseId }: { courseId: string }) {
         titulo="Publicar un anuncio"
         descripcion="Lo verán tus estudiantes en su panel y en la portada del curso."
       >
-        <form action={accion} className="space-y-5">
+        <form key={llave} action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
 
           <div className="space-y-2">
@@ -51,6 +56,7 @@ export function CreateAnnouncementForm({ courseId }: { courseId: string }) {
             <Input
               id="titulo-anuncio"
               name="titulo"
+              defaultValue={previos?.titulo ?? ""}
               maxLength={120}
               placeholder="Mañana traigan la protoboard"
               required
@@ -62,6 +68,7 @@ export function CreateAnnouncementForm({ courseId }: { courseId: string }) {
             <Textarea
               id="cuerpo-anuncio"
               name="cuerpo"
+              defaultValue={previos?.cuerpo ?? ""}
               rows={6}
               placeholder="Escribe aquí lo que quieres decirles."
               required
@@ -72,12 +79,12 @@ export function CreateAnnouncementForm({ courseId }: { courseId: string }) {
             </p>
           </div>
 
-          {estado && !estado.success && (
+          {fallo && (
             <p
               role="alert"
               className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
-              {estado.error}
+              {fallo.error}
             </p>
           )}
 

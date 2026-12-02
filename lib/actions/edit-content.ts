@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol, TipoContenido } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 import { esUrlDeYoutubeValida } from "@/lib/youtube";
 import {
   esTipoDocumentoPermitido,
@@ -35,25 +36,44 @@ const datosBaseSchema = z.object({
   descripcion: z.string().trim().optional(),
 });
 
-type ResultadoEditarContenido = { success: true } | { success: false; error: string };
+/** Lo que se le devuelve al usuario si algo falla — ver `lib/formulario.ts`. */
+const CAMPOS = [
+  "titulo",
+  "descripcion",
+  "contenido",
+  "url",
+] as const;
+
+type ResultadoEditarContenido = ResultadoDeFormulario;
 
 export async function editarContenido(
   _prevState: ResultadoEditarContenido | null,
   formData: FormData
 ): Promise<ResultadoEditarContenido> {
+  // Si algo falla, el formulario vuelve con lo escrito (02/12/2026).
+  const valores = loQueEscribio(formData, CAMPOS);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Debes iniciar sesión para realizar esta acción." };
+    return {
+      success: false,
+      error: "Debes iniciar sesión para realizar esta acción.",
+      valores,
+    };
   }
 
   const usuarioActual = await prisma.users.findUnique({ where: { authId: user.id } });
 
   if (!usuarioActual || usuarioActual.rol !== Rol.TUTOR) {
-    return { success: false, error: "Solo un tutor puede editar contenido." };
+    return {
+      success: false,
+      error: "Solo un tutor puede editar contenido.",
+      valores,
+    };
   }
 
   const parsedBase = datosBaseSchema.safeParse({
@@ -63,7 +83,11 @@ export async function editarContenido(
   });
 
   if (!parsedBase.success) {
-    return { success: false, error: parsedBase.error.issues[0]?.message ?? "Datos inválidos." };
+    return {
+      success: false,
+      error: parsedBase.error.issues[0]?.message ?? "Datos inválidos.",
+      valores,
+    };
   }
 
   const { contentId, titulo, descripcion } = parsedBase.data;
@@ -74,11 +98,19 @@ export async function editarContenido(
   });
 
   if (!contenido) {
-    return { success: false, error: "Este contenido no existe." };
+    return {
+      success: false,
+      error: "Este contenido no existe.",
+      valores,
+    };
   }
 
   if (contenido.course.tutorId !== usuarioActual.id) {
-    return { success: false, error: "Este curso no te pertenece." };
+    return {
+      success: false,
+      error: "Este curso no te pertenece.",
+      valores,
+    };
   }
 
   if (contenido.tipo === TipoContenido.VIDEO) {
@@ -92,7 +124,11 @@ export async function editarContenido(
       .safeParse(formData.get("url"));
 
     if (!parsedUrl.success) {
-      return { success: false, error: parsedUrl.error.issues[0]?.message ?? "URL inválida." };
+      return {
+        success: false,
+        error: parsedUrl.error.issues[0]?.message ?? "URL inválida.",
+        valores,
+      };
     }
 
     try {
@@ -107,7 +143,11 @@ export async function editarContenido(
       return { success: true };
     } catch (error) {
       console.error("Error editando contenido de video:", error);
-      return { success: false, error: "No se pudo guardar el video. Intenta de nuevo." };
+      return {
+        success: false,
+        error: "No se pudo guardar el video. Intenta de nuevo.",
+        valores,
+      };
     }
   }
 
@@ -119,7 +159,11 @@ export async function editarContenido(
       .safeParse(formData.get("contenido"));
 
     if (!parsedTexto.success) {
-      return { success: false, error: parsedTexto.error.issues[0]?.message ?? "Datos inválidos." };
+      return {
+        success: false,
+        error: parsedTexto.error.issues[0]?.message ?? "Datos inválidos.",
+        valores,
+      };
     }
 
     try {
@@ -134,7 +178,11 @@ export async function editarContenido(
       return { success: true };
     } catch (error) {
       console.error("Error editando contenido de texto:", error);
-      return { success: false, error: "No se pudo guardar el contenido. Intenta de nuevo." };
+      return {
+        success: false,
+        error: "No se pudo guardar el contenido. Intenta de nuevo.",
+        valores,
+      };
     }
   }
 
@@ -155,7 +203,11 @@ export async function editarContenido(
       .safeParse(formData.get("url"));
 
     if (!parsedUrl.success) {
-      return { success: false, error: parsedUrl.error.issues[0]?.message ?? "URL inválida." };
+      return {
+        success: false,
+        error: parsedUrl.error.issues[0]?.message ?? "URL inválida.",
+        valores,
+      };
     }
 
     try {
@@ -170,7 +222,11 @@ export async function editarContenido(
       return { success: true };
     } catch (error) {
       console.error("Error editando contenido de enlace:", error);
-      return { success: false, error: "No se pudo guardar el enlace. Intenta de nuevo." };
+      return {
+        success: false,
+        error: "No se pudo guardar el enlace. Intenta de nuevo.",
+        valores,
+      };
     }
   }
 
@@ -182,7 +238,11 @@ export async function editarContenido(
       .safeParse(formData.get("contenido"));
 
     if (!parsedCodigo.success) {
-      return { success: false, error: parsedCodigo.error.issues[0]?.message ?? "Datos inválidos." };
+      return {
+        success: false,
+        error: parsedCodigo.error.issues[0]?.message ?? "Datos inválidos.",
+        valores,
+      };
     }
 
     try {
@@ -197,7 +257,11 @@ export async function editarContenido(
       return { success: true };
     } catch (error) {
       console.error("Error editando contenido de código:", error);
-      return { success: false, error: "No se pudo guardar el código. Intenta de nuevo." };
+      return {
+        success: false,
+        error: "No se pudo guardar el código. Intenta de nuevo.",
+        valores,
+      };
     }
   }
 
@@ -219,16 +283,28 @@ export async function editarContenido(
       return { success: true };
     } catch (error) {
       console.error("Error editando contenido de documento:", error);
-      return { success: false, error: "No se pudo guardar. Intenta de nuevo." };
+      return {
+        success: false,
+        error: "No se pudo guardar. Intenta de nuevo.",
+        valores,
+      };
     }
   }
 
   if (!esTipoDocumentoPermitido(archivo.type)) {
-    return { success: false, error: "Solo se permiten archivos PDF o Word (.doc, .docx)." };
+    return {
+      success: false,
+      error: "Solo se permiten archivos PDF o Word (.doc, .docx).",
+      valores,
+    };
   }
 
   if (archivo.size > MAX_TAMANO_DOCUMENTO_BYTES) {
-    return { success: false, error: "El archivo no puede superar los 10 MB." };
+    return {
+      success: false,
+      error: "El archivo no puede superar los 10 MB.",
+      valores,
+    };
   }
 
   const documentoActual = contenido.documentos[0];
@@ -241,6 +317,7 @@ export async function editarContenido(
     console.error("Error subiendo el nuevo documento a Storage:", error);
     return {
       success: false,
+      valores,
       error: error instanceof Error ? error.message : "No se pudo subir el archivo.",
     };
   }
@@ -269,7 +346,11 @@ export async function editarContenido(
     // archivo recién subido (rollback) y se deja el anterior intacto.
     await eliminarDocumentoDeStorage(nuevoPath);
     console.error("Error editando contenido de documento:", error);
-    return { success: false, error: "No se pudo guardar el documento. Intenta de nuevo." };
+    return {
+      success: false,
+      error: "No se pudo guardar el documento. Intenta de nuevo.",
+      valores,
+    };
   }
 
   // La base de datos ya apunta al archivo nuevo; recién ahora se borra el

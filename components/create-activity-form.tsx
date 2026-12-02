@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { ClipboardList } from "lucide-react";
 import { crearActividad } from "@/lib/actions/create-activity";
 import { Button } from "@/components/ui/button";
@@ -22,32 +23,11 @@ export function CreateActivityForm({
   const [estado, accion, enviando] = useActionState(crearActividad, estadoInicial);
   const [abierto, setAbierto] = useState(false);
 
-  /**
-   * Cuántos intentos fallidos lleva **esta** apertura del diálogo
-   * (01/12/2026). Hace dos cosas a la vez:
-   *
-   *  · Como `key` del formulario, lo vuelve a montar después de cada error
-   *    con lo que el docente había escrito. Hace falta porque React 19
-   *    vacía los campos no controlados en cuanto la acción termina, falle o
-   *    no — por eso el error llegaba con el formulario en blanco.
-   *  · Vuelve a cero al abrir, para no arrastrar el texto ni el error de un
-   *    intento viejo cuando el docente cierra y abre para crear otra.
-   */
-  const [fallos, setFallos] = useState(0);
-
-  const [estadoYaVisto, setEstadoYaVisto] = useState(estado);
-  if (estado !== estadoYaVisto) {
-    setEstadoYaVisto(estado);
-    if (estado?.success) {
-      setAbierto(false);
-    } else if (estado) {
-      setFallos((anteriores) => anteriores + 1);
-    }
-  }
-
-  // El error y los valores solo valen si son de esta apertura.
-  const fallo = fallos > 0 && estado && !estado.success ? estado : null;
-  const previos = fallo?.valores ?? null;
+  // Que un error no le borre lo escrito. El mecanismo está en
+  // `lib/use-formulario-recordado.ts`.
+  const { llave, previos, fallo, alAbrir } = useFormularioRecordado(estado, {
+    alLograr: () => setAbierto(false),
+  });
 
   return (
     <Dialog
@@ -55,7 +35,7 @@ export function CreateActivityForm({
       onOpenChange={(siguiente) => {
         setAbierto(siguiente);
         if (siguiente) {
-          setFallos(0);
+          alAbrir();
         }
       }}
     >
@@ -72,7 +52,7 @@ export function CreateActivityForm({
         titulo="Crear actividad"
         descripcion="Los estudiantes inscritos podrán entregarla y tú calificarla."
       >
-        <form key={fallos} action={accion} className="space-y-5">
+        <form key={llave} action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
 
           <div className="space-y-2">
