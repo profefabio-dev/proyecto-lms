@@ -73,10 +73,22 @@ formulario sin validar; el formulario los usa como `defaultValue` y se vuelve a 
 para crear otra actividad no arrastra ni el texto ni el error del intento anterior.
 `lib/actions/create-activity.test.ts`, 8 pruebas (el archivo no existía).
 
+### La ñ del glosario
+
+El glosario trataba la **ñ** distinto que el buscador de portadas. El docente decidió igualarlos, y
+se hizo **solo donde corresponde**: comparar si un término ya existe pliega ahora la ñ
+(`terminoParaComparar`), porque el docente escribe "Diseno" cuando va de afán y el estudiante
+terminaba viendo la misma palabra dos veces. Lo que se **guarda** conserva lo que escribió, y la
+**letra del índice** sigue distinguiendo la Ñ, que es una letra del abecedario con grupo propio —
+plegarla ahí habría mandado "Ñandú" al grupo de la N. Quedó como regla 21 de `AGENTS.md`:
+**buscar y comparar pliegan la ñ; guardar y ordenar la respetan.**
+
+El comentario de `lib/portadas.ts` que decía "al revés que el glosario" ya no era cierto; se
+corrigió **también en `scripts/generar-portadas.py`**, que es quien genera ese archivo — se volvió a
+correr y reprodujo las 43 portadas idénticas.
+
 ### Lo que queda abierto de la jornada
 
-- El glosario trata la **ñ** distinto que el buscador de portadas (uno la pliega, el otro no).
-  Decidir cuál es la correcta antes de tocarlo.
 - Faltan los bloques del **lado del estudiante** (B.5–B.8, E.1), que necesitan la ventana privada
   del docente con la cuenta de prueba, y el **bloque G** de Super Administrador — el curso de
   ensayo está a propósito "En revisión" esperando esa sesión.
