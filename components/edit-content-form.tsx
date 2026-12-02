@@ -116,9 +116,32 @@ export function EditContentForm({
             onChange={(e) => setValores((v) => ({ ...v, contenido: e.target.value }))}
             className="w-full min-w-0 rounded-2xl border border-input bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
           />
-          <p className="text-xs text-muted-foreground">
-            Admite formato Markdown: # para títulos, **texto** para negrita y - para listas.
-          </p>
+          {/* US56-B (02/12/2026): la misma chuleta de bloques que al crear,
+              plegada. Editar es donde el docente va a agregarlos a las
+              lecciones que ya tiene escritas. */}
+          <details className="rounded-xl border border-border/70 bg-muted/20">
+            <summary className="flex min-h-11 cursor-pointer items-center px-3 text-xs text-muted-foreground">
+              Admite Markdown (<code>#</code>, <code>**negrita**</code>, <code>-</code>) y tres
+              bloques para que la lección se haga y no solo se lea
+            </summary>
+            <pre className="overflow-x-auto border-t border-border/70 p-3 text-[11px] leading-relaxed text-muted-foreground">
+{`::: pregunta ¿Qué hace el bloque "repetir"?
+- [ ] Suma dos números
+- [x] Repite instrucciones
+> La explicación que verá al responder (opcional)
+:::
+
+::: intentalo Calcula el promedio de 10, 20 y 30
+Hazlo en el cuaderno antes de mirar.
+---
+Suma 60 y divide entre 3: el promedio es 20.
+:::
+
+::: dato La primera programadora
+Ada Lovelace escribió un algoritmo en 1843.
+:::`}
+            </pre>
+          </details>
         </div>
       )}
 

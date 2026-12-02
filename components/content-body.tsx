@@ -1,6 +1,6 @@
 import { ExternalLink, Link2 } from "lucide-react";
 import { YoutubeEmbed } from "@/components/youtube-embed";
-import { MarkdownContent } from "@/components/markdown-content";
+import { LeccionConBloques } from "@/components/leccion-con-bloques";
 import { DocumentContentList } from "@/components/document-content-list";
 import { separarCodigo } from "@/lib/code-content";
 import type { TipoContenidoConIcono } from "@/lib/content-type-icon";
@@ -43,7 +43,13 @@ export function ContentBody({
   }
 
   if (tipo === "TEXTO") {
-    return <MarkdownContent contenido={contenido} variante={variante} />;
+    // US56-B (02/12/2026): el texto puede traer bloques (`::: pregunta`,
+    // `::: intentalo`, `::: dato`). Sin ellos, `LeccionConBloques` dibuja
+    // exactamente un `MarkdownContent` con estas mismas props, así que las
+    // lecciones que ya existen no cambian en nada. Va también en la
+    // variante compacta: el Tutor tiene que ver sus bloques dibujados en la
+    // pantalla del curso, no las marcas en crudo.
+    return <LeccionConBloques contenido={contenido} variante={variante} />;
   }
 
   if (tipo === "DOCUMENTO") {

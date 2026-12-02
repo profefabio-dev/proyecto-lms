@@ -1,0 +1,173 @@
+/**
+ * US56 capa B — los bloques de una lección (02/12/2026).
+ *
+ * Lo que de verdad se prueba acá no es que un bloque bien escrito funcione
+ * —eso sale a la primera—, sino que **uno mal escrito no se coma la
+ * lección**. El docente va a equivocarse con las marcas, y el costo de
+ * equivocarse tiene que ser un bloque feo, nunca una pantalla en blanco.
+ */
+import { describe, it, expect } from "vitest";
+import { partirEnBloques, tieneBloques } from "./bloques-de-leccion";
+
+const PREGUNTA = `::: pregunta ¿Qué hace el bloque "repetir"?
+- [ ] Suma dos números
+- [x] Repite instrucciones
+- [ ] Borra el proyecto
+> Repetir ahorra escribir veinte veces lo mismo.
+:::`;
+
+describe("lecciones sin bloques", () => {
+  it("devuelve el texto idéntico, en un solo tramo", () => {
+    // Es el caso de todas las lecciones que ya existen: esta historia no
+    // puede cambiarles ni un carácter.
+    const texto = "# Título\n\nUn párrafo.\n\n- uno\n- dos\n";
+
+    expect(partirEnBloques(texto)).toEqual([{ tipo: "markdown", texto }]);
+    expect(tieneBloques(texto)).toBe(false);
+  });
+
+  it("un texto vacío no produce tramos", () => {
+    expect(partirEnBloques("   \n\n  ")).toEqual([]);
+  });
+});
+
+describe("pregunta rápida", () => {
+  it("lee el enunciado, las opciones y cuál es la correcta", () => {
+    const [bloque] = partirEnBloques(PREGUNTA);
+
+    expect(bloque).toEqual({
+      tipo: "pregunta",
+      enunciado: '¿Qué hace el bloque "repetir"?',
+      opciones: [
+        { texto: "Suma dos números", correcta: false },
+        { texto: "Repite instrucciones", correcta: true },
+        { texto: "Borra el proyecto", correcta: false },
+      ],
+      explicacion: "Repetir ahorra escribir veinte veces lo mismo.",
+    });
+  });
+
+  it("acepta varias correctas y la explicación es opcional", () => {
+    const [bloque] = partirEnBloques(
+      "::: pregunta ¿Cuáles son pares?\n- [x] 2\n- [ ] 3\n- [x] 4\n:::"
+    );
+
+    expect(bloque).toMatchObject({ tipo: "pregunta", explicacion: null });
+    expect(bloque.tipo === "pregunta" && bloque.opciones.filter((o) => o.correcta)).toHaveLength(2);
+  });
+
+  it("acepta la marca con acentos y mayúsculas", () => {
+    const [bloque] = partirEnBloques("::: Pregunta ¿Sí?\n- [x] Sí\n- [ ] No\n:::");
+
+    expect(bloque.tipo).toBe("pregunta");
+  });
+
+  it("SIN opción correcta vuelve a ser texto, no una pregunta sin respuesta", () => {
+    // Olvidar la `x` es el error más fácil de cometer. Si se dibujara igual,
+    // el estudiante no podría acertar nunca y el docente no sabría por qué.
+    const texto = "::: pregunta ¿Cuál?\n- [ ] Una\n- [ ] Otra\n:::";
+
+    expect(partirEnBloques(texto)).toEqual([{ tipo: "markdown", texto }]);
+  });
+
+  it("con una sola opción vuelve a ser texto", () => {
+    const texto = "::: pregunta ¿Cuál?\n- [x] La única\n:::";
+
+    expect(partirEnBloques(texto)).toEqual([{ tipo: "markdown", texto }]);
+  });
+});
+
+describe("inténtalo tú", () => {
+  it("separa el reto de la solución con la línea de guiones", () => {
+    const [bloque] = partirEnBloques(
+      "::: intentalo Calcula el promedio\nHazlo en el cuaderno.\n---\nSuma 60 y divide entre 3.\n:::"
+    );
+
+    expect(bloque).toEqual({
+      tipo: "intentalo",
+      enunciado: "Calcula el promedio",
+      reto: "Hazlo en el cuaderno.",
+      solucion: "Suma 60 y divide entre 3.",
+    });
+  });
+
+  it("sin línea de guiones no hay solución que plegar", () => {
+    const [bloque] = partirEnBloques("::: intentalo Dibuja un triángulo\nCon regla.\n:::");
+
+    expect(bloque).toMatchObject({ solucion: null, reto: "Con regla." });
+  });
+});
+
+describe("dato curioso", () => {
+  it("el título es opcional", () => {
+    const [conTitulo] = partirEnBloques("::: dato La primera programadora\nAda Lovelace.\n:::");
+    const [sinTitulo] = partirEnBloques("::: dato\nAda Lovelace.\n:::");
+
+    expect(conTitulo).toEqual({
+      tipo: "dato",
+      titulo: "La primera programadora",
+      cuerpo: "Ada Lovelace.",
+    });
+    expect(sinTitulo).toMatchObject({ tipo: "dato", titulo: null });
+  });
+
+  it("vacío vuelve a ser texto", () => {
+    const texto = "::: dato Sin cuerpo\n:::";
+
+    expect(partirEnBloques(texto)).toEqual([{ tipo: "markdown", texto }]);
+  });
+});
+
+describe("lo que no puede pasar nunca", () => {
+  it("UN BLOQUE SIN CERRAR no se traga el resto de la lección", () => {
+    // **Esta es la prueba que importa.** Si el parser buscara el cierre y
+    // al no encontrarlo se llevara todo hasta el final, al docente se le
+    // desaparecería media lección por olvidar tres dos puntos.
+    const texto = "Antes.\n\n::: pregunta ¿Cuál?\n- [x] Esta\n\nDespués, y esto tiene que verse.";
+
+    const bloques = partirEnBloques(texto);
+
+    expect(bloques).toEqual([{ tipo: "markdown", texto }]);
+    expect(bloques[0].tipo === "markdown" && bloques[0].texto).toContain(
+      "esto tiene que verse"
+    );
+  });
+
+  it("un nombre que no existe se deja tal cual", () => {
+    const texto = "::: carrusel Algo\n- [x] Uno\n- [ ] Dos\n:::";
+
+    expect(partirEnBloques(texto)).toEqual([{ tipo: "markdown", texto }]);
+  });
+
+  it("un bloque mal escrito conserva sus marcas, para poder corregirlo", () => {
+    // Si se tragara los `:::`, el docente vería el texto suelto y no
+    // entendería por qué su bloque "no funciona".
+    const [bloque] = partirEnBloques("::: pregunta ¿Cuál?\n- [ ] Una\n- [ ] Otra\n:::");
+
+    expect(bloque.tipo === "markdown" && bloque.texto).toContain("::: pregunta");
+  });
+
+  it("el texto de alrededor se conserva en su orden", () => {
+    const bloques = partirEnBloques(`# Lección\n\nUn párrafo.\n\n${PREGUNTA}\n\nOtro párrafo.`);
+
+    expect(bloques.map((b) => b.tipo)).toEqual(["markdown", "pregunta", "markdown"]);
+    expect(bloques[0].tipo === "markdown" && bloques[0].texto).toContain("Un párrafo.");
+    expect(bloques[2].tipo === "markdown" && bloques[2].texto).toContain("Otro párrafo.");
+  });
+
+  it("varios bloques seguidos se leen todos", () => {
+    const bloques = partirEnBloques(
+      `${PREGUNTA}\n::: dato Ojo\nEsto es un dato.\n:::\n${PREGUNTA}`
+    );
+
+    expect(bloques.map((b) => b.tipo)).toEqual(["pregunta", "dato", "pregunta"]);
+  });
+
+  it("una cerca de código con ::: adentro no se interpreta como bloque", () => {
+    // El docente enseña programación: va a pegar código con todo tipo de
+    // símbolos. Lo que vaya con sangría no abre bloque.
+    const texto = "    ::: pregunta esto es código\n    - [x] no\n    :::";
+
+    expect(partirEnBloques(texto)).toEqual([{ tipo: "markdown", texto }]);
+  });
+});
