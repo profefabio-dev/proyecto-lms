@@ -4,7 +4,58 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
-Última sesión: **1 de diciembre de 2026.** Dos cosas, y la segunda no estaba planeada.
+Última sesión: **2 de diciembre de 2026.** Cinco cosas, y todas salieron del mismo sitio: el día de
+pruebas sobre el **sitio desplegado**, que es lo primero que se hizo contra un servidor de verdad y
+no contra `localhost`.
+
+**Los cinco defectos de la jornada, cerrados.** El grave corrompía datos en silencio: las fechas de
+una actividad **se corrían cinco horas cada vez** que el docente abría y guardaba el editor, porque
+en ningún sitio se declaraba la zona horaria y cada pieza usaba la del computador donde corría —
+Colombia en el suyo, **UTC en Vercel**. Ahora toda fecha pasa por `lib/zona-horaria.ts`. Las pruebas
+que había no lo atraparon porque **se comparaban consigo mismas**: construían la fecha con la hora
+local y esperaban la hora local. Las nuevas fijan instantes absolutos. Reglas **19 y 20** de
+`AGENTS.md`. Verificado en producción: la cabecera y el editor dicen lo mismo y guardar ya no mueve
+nada.
+
+**Y el que no era de un formulario sino de todos.** React 19 vacía los campos no controlados en
+cuanto termina la acción, falle o no: eran **28 formularios**, y el peor no era del docente sino del
+**estudiante**, que escribía la respuesta de una actividad y la perdía por un archivo de más de
+10 MB. Se hizo un mecanismo único —`lib/formulario.ts` y `lib/use-formulario-recordado.ts`— aplicado
+a nueve formularios. Reglas **22 y 23**. Verificado en producción con un error a propósito: el
+título, las instrucciones completas y las dos fechas siguen ahí.
+
+**US59, las portadas redibujadas, y la biblioteca a 60.** El docente pidió rehacerlas "mediante el
+skill de creación de imágenes"; **en la sesión no había ninguna herramienta de generación de
+imágenes** —ni integrada ni en el directorio de conectores— y se le dijo, con tres caminos. Eligió
+redibujarlas a mano en ilustración plana. Lo que cambió es el sistema: una sola luz arriba a la
+izquierda, sombra de contacto bajo cada objeto, fondo con halo y trama al 7%. **Doce motivos se
+redibujaron** porque en la hoja de contacto no se leían. Después pidió llegar a 60, y los 17 nuevos
+cubren la media técnica (área nueva **Técnica y Oficios**), el bienestar escolar, las **pruebas
+Saber** y la **cátedra afrocolombiana**. Ahí apareció el riesgo real de una biblioteca grande: **dos
+portadas peleándose una palabra clave** — "electronica" estaba en robótica y "base de datos" en la
+de datos, y por ir antes en la lista las nuevas no se habrían usado nunca. Hay una prueba que falla
+si vuelve a pasar.
+
+**US56 capa B: la lección que se hace.** Tres bloques que el docente escribe dentro del mismo texto
+—`::: pregunta`, `::: intentalo`, `::: dato`—, no un editor visual. Lo que se probó no es que un
+bloque bien escrito funcione sino que **uno mal escrito no se coma la lección**. **Está sin mirar en
+pantalla:** no se pudo compilar la app desde el entorno de nube porque el cliente de Prisma no se
+puede generar ahí. **Es lo primero que hay que ver mañana**, pegando el ejemplo de la chuleta en una
+lección de prueba.
+
+**Lo que quedó pendiente y por qué.** El día de pruebas **no se terminó**: faltan los bloques
+**B.5–B.8** y **E.1** (lado del estudiante), **C.1–C.4** (de vuelta como Tutor) y el **G** de Super
+Administrador. Todos necesitan que el docente inicie sesión con esas cuentas, y las contraseñas las
+escribe él. Se dejó abierto el **navegador interno de Claude** en la pantalla de ingreso, que es una
+sesión aparte de su Chrome: así puede quedar el estudiante ahí y el Tutor en Chrome, sin cerrar
+ninguna. Del lado del Tutor **no hay nada que preparar**, ya se verificó: la actividad está abierta
+con 0 entregas, la evaluación publicada, y la ruta buena para probar B.7 es **"Crear con
+tecnología"** (3 cursos, 0 estudiantes), porque la otra ya tiene un estudiante asociado.
+
+**Y dos cosas de seguridad que siguen esperando al docente:** pasar las variables de Vercel a
+*Secret*, y **rotar la contraseña de la base de datos**, que quedó visible en una captura.
+
+Sesión anterior: **1 de diciembre de 2026.** Dos cosas, y la segunda no estaba planeada.
 
 **La capa A de US56: la lección tratada como lectura.** El docente eligió el 28/11, ante la
 contradicción entre la maqueta A (papel claro) y OP09 (plataforma oscura), que **lo decida el
@@ -232,29 +283,30 @@ Confirmar con `git log --oneline -1` antes de tocar nada.
 
 ## Mañana se arranca por aquí
 
-**Lo primero, y son dos minutos:** confirmar que las migraciones están aplicadas. Correr
-**`npm run verificar`** y abrir un curso en https://proyecto-lms-psi.vercel.app. Si el curso abre,
-están; si sale *"Algo salió mal"*, faltan — ya pasó el 27/11 en local, y ahora el mismo tropiezo
-sería en producción, a la vista de los estudiantes.
+**1. Mirar los bloques de US56-B en pantalla.** Es lo único construido ayer que **nadie ha visto
+dibujado**: el entorno de nube no puede compilar la app porque no puede generar el cliente de
+Prisma. Editar una lección de prueba, pegar el ejemplo de la chuleta que está bajo el campo, y
+abrirla como estudiante. Lo que hay que mirar: que la pregunta se pueda responder y reintentar, que
+la solución del "inténtalo" esté plegada, y que el dato en oro no se confunda con la tarjeta de
+consejo de una cita.
 
-**Después, el día de pruebas.** El docente dijo que destinará uno entero, y es lo que más falta
-hace: la cola de revisión, la licencia, el glosario, los grupos, los reportes y ahora el modo
-lectura **no se han visto nunca en navegador**, y el barrido de diseño cambió 214 clases que solo se
-verifican con los ojos. **Ahora hay dónde hacerlo bien:** el recorrido se puede hacer sobre la URL
-pública, con el navegador del celular incluido, en vez de solo en `localhost`.
+**2. Terminar el día de pruebas, que es lo que más falta hace.** Quedan **B.5–B.8** y **E.1** (lado
+del estudiante), **C.1–C.4** (de vuelta como Tutor) y el **G** de Super Administrador. **Necesita
+que el docente inicie sesión**: las contraseñas las escribe él. El camino que se dejó montado es
+abrir el **navegador interno de Claude** —sesión aparte de su Chrome— con la cuenta del estudiante,
+y dejar el Tutor en Chrome; así no hay que cerrar ninguna de las dos. Del lado del Tutor **ya está
+todo listo y verificado**: la actividad abierta con 0 entregas, la evaluación publicada, y la ruta
+buena para B.7 es **"Crear con tecnología"** (3 cursos, 0 estudiantes) porque la otra ya tiene un
+estudiante asociado.
 
-**Y lo de las portadas, cuando se retome:** US59 —rehacer los dibujos— no bloquea nada, pero
-antes conviene **reemplazar las seis fotos de Unsplash** de los cursos sembrados por portadas de la
-biblioteca, que ya se puede hacer desde la pantalla de cada curso. Son seis clics.
+**3. Las dos de seguridad, que siguen esperando:** pasar las seis variables de Vercel de *Config* a
+*Secret*, y **rotar la contraseña de la base** en Supabase (Settings → Database → Reset database
+password), actualizando después `.env.local` y Vercel. La contraseña quedó visible en una captura.
 
-**Dos cosas de higiene del despliegue**, cortas: pasar las seis variables de Vercel de tipo *Config*
-a *Secret*, y **rotar la contraseña de la base** en Supabase (Settings → Database → Reset database
-password), actualizando después `.env.local` y Vercel.
-
-Si en vez de probar se prefiere seguir construyendo, lo que sigue en orden de valor: **las capas B y
-C de US56 junto con US55** (los bloques que el estudiante hace, lo lúdico, la plantilla de curso y
-el PDF — comparten el problema del papel y la capa A ya es su base tipográfica), o **la columna
-`codigo` rotable de US51**, que es la deuda de seguridad más vieja sin cerrar.
+Si en vez de probar se prefiere construir, lo que sigue en orden de valor: **US55** (plantilla de
+secciones y PDF, que comparte el problema del papel con la capa A de US56), **la capa C de US56**
+(lo lúdico, pendiente de decidir si se activa por curso o por grado) o **la columna `codigo` rotable
+de US51**, que es la deuda de seguridad más vieja sin cerrar.
 
 ---
 
