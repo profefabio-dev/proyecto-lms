@@ -118,6 +118,35 @@ describe("dato curioso", () => {
   });
 });
 
+describe("los saltos de línea de un formulario", () => {
+  it("UN TEXTO CON \\r\\n se lee igual que uno con \\n", () => {
+    // **Esta prueba existe por un defecto que llegó a producción.** Un
+    // `<textarea>` envía los saltos como `\r\n`, así que la línea de cierre
+    // llegaba como `":::\r"`, ningún bloque cerraba y la lección se dibujaba
+    // con los `:::` a la vista. Las pruebas usaban `\n` y pasaban todas: el
+    // texto de prueba nunca había pasado por un formulario de verdad.
+    const conCrlf = PREGUNTA.replace(/\n/g, "\r\n");
+
+    expect(partirEnBloques(conCrlf)).toEqual(partirEnBloques(PREGUNTA));
+    expect(partirEnBloques(conCrlf)[0].tipo).toBe("pregunta");
+  });
+
+  it("la línea de guiones del inténtalo también sobrevive al \\r\\n", () => {
+    const texto = "::: intentalo Calcula\r\nHazlo.\r\n---\r\nEs 20.\r\n:::";
+
+    expect(partirEnBloques(texto)[0]).toEqual({
+      tipo: "intentalo",
+      enunciado: "Calcula",
+      reto: "Hazlo.",
+      solucion: "Es 20.",
+    });
+  });
+
+  it("y el viejo \\r solo de Mac también", () => {
+    expect(partirEnBloques(PREGUNTA.replace(/\n/g, "\r"))[0].tipo).toBe("pregunta");
+  });
+});
+
 describe("lo que no puede pasar nunca", () => {
   it("UN BLOQUE SIN CERRAR no se traga el resto de la lección", () => {
     // **Esta es la prueba que importa.** Si el parser buscara el cierre y

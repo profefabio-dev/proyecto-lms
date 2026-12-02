@@ -181,7 +181,14 @@ function construir(nombre: Nombre, cabecera: string, cuerpo: string[]): BloqueDe
  * original — que es el caso de **todas** las lecciones que ya existen.
  */
 export function partirEnBloques(texto: string): BloqueDeLeccion[] {
-  const lineas = texto.split("\n");
+  // **Los saltos de línea se normalizan primero, y esto no es cosmético.**
+  // Un `<textarea>` envía los saltos como `\r\n` (lo manda el estándar de
+  // HTML), así que el texto guardado trae un `\r` al final de cada línea y
+  // la línea de cierre llega como `":::\r"`, que no es `":::"`. Resultado:
+  // ningún bloque cerraba y la lección entera se dibujaba en crudo, con los
+  // `:::` a la vista. Se vio el 03/12/2026 al publicar la primera lección
+  // de prueba en producción — las pruebas usaban `\n` y pasaban todas.
+  const lineas = texto.replace(/\r\n?/g, "\n").split("\n");
   const bloques: BloqueDeLeccion[] = [];
   let sueltas: string[] = [];
 

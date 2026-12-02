@@ -121,8 +121,7 @@ export function EditContentForm({
               lecciones que ya tiene escritas. */}
           <details className="rounded-xl border border-border/70 bg-muted/20">
             <summary className="flex min-h-11 cursor-pointer items-center px-3 text-xs text-muted-foreground">
-              Admite Markdown (<code>#</code>, <code>**negrita**</code>, <code>-</code>) y tres
-              bloques para que la lección se haga y no solo se lea
+              Admite Markdown, y tres bloques para que la lección se haga y no solo se lea
             </summary>
             <pre className="overflow-x-auto border-t border-border/70 p-3 text-[11px] leading-relaxed text-muted-foreground">
 {`::: pregunta ¿Qué hace el bloque "repetir"?
