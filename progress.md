@@ -2,7 +2,48 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-01 — **El día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-01 — **US59: las 43 portadas redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## US59 — las 43 portadas redibujadas (01/12/2026)
+
+El docente pidió rehacerlas "mediante el skill de creación de imágenes". **En la sesión no había
+ninguna herramienta de generación de imágenes** —ni integrada ni en el directorio de conectores— y
+la skill, en su fase de generar, dice "usa la herramienta disponible". Se le dijo así, con tres
+caminos: redibujarlas a mano, que él las generara y Claude las integrara, o manejarle el navegador.
+Eligió **redibujarlas**, en **ilustración plana moderna**: vectorial con profundidad, colores
+sólidos y sombras suaves. Es el camino (d) de los cuatro que el backlog dejó anotados.
+
+### Lo que cambió es el sistema, no los dibujos sueltos
+
+Las primeras eran siluetas planas sobre un color plano: todo pesaba lo mismo y nada se apoyaba en
+nada. Las cuatro reglas que ahora comparten las 43, y que hay que respetar al agregar un tema:
+
+- **Una sola luz, arriba a la izquierda.** Las caras de arriba llevan el tono claro y los cantos de
+  abajo el oscuro. Repetirlo en las 43 es lo que hace que un dibujo plano se lea con volumen.
+- **Cada objeto se apoya en algo:** una sombra de contacto difusa debajo. Sin ella, flota.
+- **El fondo tiene profundidad pero no compite:** degradado, un halo detrás del objeto, trama al 7%
+  (antes iba al 16% y le peleaba al dibujo).
+- **Nada de texto.** Letras y signos se dibujan como formas, así que no dependen de las tipografías
+  del navegador. La "Á" de castellano y los cuatro signos de matemáticas son trazos.
+
+### Nueve se redibujaron dos veces
+
+Se armó una hoja de contacto con las 43 y se miró. Nueve no se leían: la hélice de biología parecía
+un lazo cerrado, el perfil del filósofo una mancha, la bailarina un muñeco caído, el reloj de arena
+de historia dos triángulos sueltos, las ramas de olivo de la cátedra de la paz unas alas azules, y
+castellano e inglés decían **"Ai"** en vez de una letra. La hélice se rehízo **calculando las dos
+hebras con un seno**, para que los peldaños siempre toquen las dos — dibujada a ojo no cerraba.
+
+### Lo que no se perdió
+
+Las tres condiciones que el backlog marcaba como innegociables: **se ven de la misma familia**,
+pesan **127 KB las 43 juntas** (menos que antes, porque la trama nueva es más liviana) y **no
+dependen de ningún servicio externo**. `lib/portadas.ts` no cambió —mismos ids, áreas y palabras
+clave—, así que ninguna pantalla ni ningún curso ya creado se entera.
+
+De paso, `scripts/generar-portadas.py` ancla sus rutas a la raíz del repo: antes escribía en el
+directorio desde el que se llamara, y correrlo desde la raíz dejaba una carpeta y un archivo
+sueltos que había que mover a mano.
 
 ## El día de pruebas, y la zona horaria (01/12/2026)
 

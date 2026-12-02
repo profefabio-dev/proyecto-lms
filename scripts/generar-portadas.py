@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera la biblioteca de portadas del LMS: un SVG por tema, 43 en total.
 
-**US59 — el redibujo (01/12/2026).** Las primeras portadas eran siluetas
+**US59 — el redibujo (01/12/2026) y la ampliacion a 60 (02/12/2026).** Las primeras portadas eran siluetas
 planas sobre un color plano: el docente dijo que eran feas y tenia razon.
 Todo pesaba lo mismo, nada se apoyaba en nada y ninguna parecia un dibujo.
 
@@ -16,12 +16,13 @@ Lo que define el estilo de ahora, y hay que respetar al agregar un tema:
     detras del objeto y una trama al 7%.
   · **Nada de texto.** Letras y signos se dibujan como formas, asi que no
     dependen de las tipografias del navegador.
-  · **Se mira antes de entregar.** Nueve motivos se redibujaron porque en
+  · **Se mira antes de entregar.** Doce motivos se redibujaron porque en
     la hoja de contacto no se leian: la helice parecia un lazo, el perfil
-    del filosofo una mancha, la bailarina un muneco caido.
+    del filosofo una mancha, la bailarina un muneco caido, el plato de
+    nutricion una paleta de pintura.
 
 Medidas: lienzo 320x180 (16:9), zona segura x 28..292 e y 22..158, suelo en
-y=146. Las 43 juntas pesan menos que una sola foto.
+y=146. Las 60 juntas pesan menos que una sola foto.
 """
 import pathlib
 
@@ -1030,6 +1031,326 @@ def _(p):
 </g>'''
 
 
+# =======================================================================
+# AMPLIACIÓN A 60 (02/12/2026)
+# Mismas reglas: una luz arriba a la izquierda, sombra de contacto, nada
+# de texto. Los temas salen de lo que faltaba para un colegio colombiano:
+# la media técnica, el bienestar escolar y las pruebas Saber.
+# =======================================================================
+
+@motivo("ciberseguridad")
+def _(p):
+    return f'''{piso(160, 86, 13)}
+<path d="M160 24l72 24v44c0 36-30 60-72 72-42-12-72-36-72-72V48z" fill="{p['s2']}"
+      transform="translate(0 5)"/>
+<path d="M160 24l72 24v44c0 36-30 60-72 72-42-12-72-36-72-72V48z" fill="{p['s1']}"/>
+<path d="M160 24l72 24v44c0 36-30 60-72 72z" fill="{p['s3']}" opacity="0.22"/>
+<path d="M136 86v-14a24 24 0 0 1 48 0v14" fill="none" stroke="{p['s3']}" stroke-width="9"/>
+<rect x="126" y="84" width="68" height="50" rx="11" fill="{p['s3']}"/>
+<circle cx="160" cy="104" r="8" fill="{p['bg1']}"/>
+<rect x="156" y="106" width="8" height="16" rx="4" fill="{p['bg1']}"/>'''
+
+
+@motivo("bases-de-datos")
+def _(p):
+    discos = ""
+    for i, y in enumerate((112, 82, 52)):
+        discos += (
+            f'<path d="M96 {y}h128v26a64 13 0 0 1-128 0z" fill="{p["s2"]}"/>'
+            f'<ellipse cx="160" cy="{y}" rx="64" ry="13" fill="{p["s1"]}"/>'
+            f'<ellipse cx="160" cy="{y - 2}" rx="46" ry="8" fill="{p["s3"]}" opacity="0.3"/>'
+        )
+    return f'''{piso(160, 86, 13)}
+{discos}
+<circle cx="214" cy="48" r="5" fill="{p['ac']}"/>
+<circle cx="214" cy="78" r="5" fill="{p['ac']}" opacity="0.6"/>
+<circle cx="214" cy="108" r="5" fill="{p['ac']}" opacity="0.35"/>'''
+
+
+@motivo("videojuegos")
+def _(p):
+    return f'''{piso(160, 98, 13)}
+<path d="M106 52h108c22 0 34 16 40 44l6 28c4 20-10 28-24 20l-28-16h-96l-28 16c-14 8-28 0-24-20l6-28c6-28 18-44 40-44z"
+      fill="{p['s2']}" transform="translate(0 5)"/>
+<path d="M106 52h108c22 0 34 16 40 44l6 28c4 20-10 28-24 20l-28-16h-96l-28 16c-14 8-28 0-24-20l6-28c6-28 18-44 40-44z"
+      fill="{p['s1']}"/>
+{brillo(60, 52, 200, 40, 20)}
+<g fill="{p['s3']}">
+  <rect x="86" y="88" width="42" height="12" rx="6"/><rect x="101" y="73" width="12" height="42" rx="6"/>
+</g>
+{disco(p, 206, 84, 11, p['ac'])}
+{disco(p, 232, 104, 11, p['ac'])}
+{disco(p, 206, 110, 9, p['s3'])}'''
+
+
+@motivo("modelado-3d")
+def _(p):
+    return f'''{piso(160, 90, 13)}
+<g stroke="{p['s2']}" stroke-width="2.5" fill="none" opacity="0.6">
+  <path d="M58 128l102-50 102 50M160 78V34"/>
+</g>
+<path d="M160 44l76 40v48l-76 40-76-40V84z" fill="{p['s2']}"/>
+<path d="M160 44l76 40-76 40-76-40z" fill="{p['s3']}"/>
+<path d="M84 84l76 40v48l-76-40z" fill="{p['s1']}"/>
+<path d="M236 84l-76 40v48l76-40z" fill="{p['s2']}"/>
+<path d="M160 44l76 40-76 40z" fill="#fff" opacity="0.08"/>
+<g fill="{p['ac']}">
+  <circle cx="160" cy="44" r="6"/><circle cx="236" cy="84" r="6"/><circle cx="84" cy="84" r="6"/>
+  <circle cx="160" cy="172" r="6" opacity="0"/>
+</g>'''
+
+
+@motivo("electronica")
+def _(p):
+    pistas = f'''<g stroke="{p['s3']}" stroke-width="3" fill="none" opacity="0.55"
+   stroke-linecap="round" stroke-linejoin="round">
+  <path d="M64 66h36v26h38M64 118h28v-18h34M256 72h-34v30h-30M248 120h-30"/>
+</g>'''
+    return f'''{piso(160, 100, 13)}
+{caja(p, 48, 38, 224, 100, 14)}
+{pistas}
+<g fill="{p['s3']}" opacity="0.8">
+  <circle cx="64" cy="66" r="5"/><circle cx="64" cy="118" r="5"/>
+  <circle cx="256" cy="72" r="5"/><circle cx="248" cy="120" r="5"/>
+</g>
+<rect x="136" y="80" width="48" height="18" rx="9" fill="{p['s2']}"/>
+<g fill="{p['ac']}">
+  <rect x="146" y="84" width="4" height="10"/><rect x="156" y="84" width="4" height="10"/>
+  <rect x="166" y="84" width="4" height="10"/>
+</g>
+{disco(p, 206, 62, 13, p['ac'])}
+<g stroke="{p['ac']}" stroke-width="3" stroke-linecap="round" opacity="0.5">
+  <path d="M206 42v-8M224 50l6-6M188 50l-6-6"/>
+</g>'''
+
+
+@motivo("mecanica")
+def _(p):
+    def engranaje(cx, cy, r, dientes, cara):
+        import math as _m
+        d = ""
+        for i in range(dientes):
+            a = 2 * _m.pi * i / dientes
+            x, y = cx + (r + 9) * _m.cos(a), cy + (r + 9) * _m.sin(a)
+            d += (f'<rect x="{x - 7:.1f}" y="{y - 7:.1f}" width="14" height="14" rx="3"'
+                  f' transform="rotate({_m.degrees(a):.0f} {x:.1f} {y:.1f})" fill="{cara}"/>')
+        return (d + f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{cara}"/>'
+                + f'<circle cx="{cx}" cy="{cy}" r="{r * 0.36:.0f}" fill="{p["bg1"]}" opacity="0.55"/>')
+    return f'''{piso(150, 96, 13)}
+<g transform="translate(0 5)" opacity="0.9">{engranaje(104, 84, 40, 8, p['s2'])}</g>
+{engranaje(104, 80, 40, 8, p['s1'])}
+<g transform="translate(0 5)" opacity="0.9">{engranaje(182, 122, 26, 7, p['s2'])}</g>
+{engranaje(182, 118, 26, 7, p['s3'])}
+<g transform="rotate(38 244 76)">
+  <rect x="236" y="44" width="16" height="72" rx="7" fill="{p['s2']}"/>
+  <path d="M230 20h10v12h8V20h10v22a16 16 0 0 1-12 15v9h-4v-9a16 16 0 0 1-12-15z" fill="{p['ac']}"/>
+</g>'''
+
+
+@motivo("dibujo-tecnico")
+def _(p):
+    return f'''{piso(160, 100, 13)}
+{caja(p, 46, 26, 180, 120, 10, p['s3'])}
+<g stroke="{p['s2']}" stroke-width="2" fill="none" opacity="0.35">
+  <rect x="58" y="38" width="156" height="96" rx="4"/>
+</g>
+<circle cx="120" cy="84" r="32" fill="none" stroke="{p['s2']}" stroke-width="5"/>
+<g stroke="{p['ac']}" stroke-width="2.5" fill="none" stroke-linecap="round">
+  <path d="M120 84h32M88 120h64M88 114v12M152 114v12"/>
+</g>
+<g stroke="{p['s2']}" stroke-width="2" opacity="0.5" stroke-dasharray="6 5">
+  <path d="M120 44v80M80 84h80"/>
+</g>
+<path d="M196 48l74 74h-74z" fill="{p['s2']}" transform="translate(0 5)"/>
+<path d="M196 48l74 74h-74z" fill="{p['s1']}" opacity="0.92"/>
+<path d="M208 84l34 34h-34z" fill="{p['bg1']}" opacity="0.5"/>'''
+
+
+@motivo("agropecuaria")
+def _(p):
+    surcos = "".join(
+        f'<path d="M{34 + i * 6} 152q{126 - i * 4} -{14 + i * 4} {252 - i * 12} 0"'
+        f' fill="none" stroke="{p["s2"]}" stroke-width="5" opacity="{0.55 - i * 0.12:.2f}"/>'
+        for i in range(3)
+    )
+    return f'''{piso(160, 104, 12)}
+{surcos}
+{disco(p, 254, 42, 20, p['ac'])}
+<path d="M160 136V74" stroke="{p['s2']}" stroke-width="9" stroke-linecap="round"/>
+<path d="M158 134V72" stroke="{p['s1']}" stroke-width="7" stroke-linecap="round"/>
+<path d="M158 90c-34 0-52-18-54-44 30-4 52 12 54 44z" fill="{p['s2']}" transform="translate(0 5)"/>
+<path d="M158 90c-34 0-52-18-54-44 30-4 52 12 54 44z" fill="{p['s1']}"/>
+<path d="M158 72c4-32 24-46 52-44-2 28-20 44-52 44z" fill="{p['s2']}" transform="translate(0 5)"/>
+<path d="M158 72c4-32 24-46 52-44-2 28-20 44-52 44z" fill="{p['s3']}"/>
+<g fill="{p['s3']}" opacity="0.5"><circle cx="64" cy="58" r="5"/><circle cx="82" cy="40" r="3.5"/></g>'''
+
+
+@motivo("fotografia")
+def _(p):
+    return f'''{piso(160, 98, 13)}
+<path d="M118 44h52l10 16h50a18 18 0 0 1 18 18v56a18 18 0 0 1-18 18H90a18 18 0 0 1-18-18V78a18 18 0 0 1 18-18h18z"
+      fill="{p['s2']}" transform="translate(0 5)"/>
+<path d="M118 44h52l10 16h50a18 18 0 0 1 18 18v56a18 18 0 0 1-18 18H90a18 18 0 0 1-18-18V78a18 18 0 0 1 18-18h18z"
+      fill="{p['s1']}"/>
+{brillo(72, 60, 176, 36, 18)}
+{disco(p, 160, 104, 36, p['s2'])}
+{disco(p, 160, 102, 27, p['s3'])}
+{disco(p, 160, 102, 14, p['bg1'])}
+<path d="M146 92a20 20 0 0 1 16-8" fill="none" stroke="#fff" stroke-width="5"
+      stroke-linecap="round" opacity="0.4"/>
+<rect x="212" y="74" width="20" height="10" rx="5" fill="{p['ac']}"/>'''
+
+
+@motivo("cine")
+def _(p):
+    dientes = "".join(
+        f'<path d="M{60 + i * 32} 30l{26} -8 10 20-26 8z" fill="{p["s3"]}"/>' for i in range(6)
+    )
+    return f'''{piso(160, 100, 13)}
+<rect x="52" y="52" width="216" height="94" rx="12" fill="{p['s2']}" transform="translate(0 5)"/>
+<rect x="52" y="52" width="216" height="94" rx="12" fill="{p['s1']}"/>
+{brillo(52, 52, 216, 44, 12)}
+<g transform="rotate(-12 160 40)">
+  <rect x="52" y="22" width="216" height="30" rx="7" fill="{p['s2']}"/>
+  {dientes}
+</g>
+<g fill="{p['s3']}" opacity="0.45">
+  <rect x="72" y="78" width="80" height="8" rx="4"/>
+  <rect x="72" y="98" width="110" height="8" rx="4"/>
+  <rect x="72" y="118" width="64" height="8" rx="4"/>
+</g>
+<path d="M214 84l26 16-26 16z" fill="{p['ac']}"/>'''
+
+
+@motivo("salud-nutricion")
+def _(p):
+    # Sin los cubiertos el plato con manchas se parecía demasiado a la
+    # paleta de artística. Con tenedor y cuchara ya es una comida.
+    return f'''{piso(156, 98, 13)}
+<g fill="{p['s3']}">
+  <path d="M60 54h6v30h6V54h6v30h6V54h6v34a14 14 0 0 1-10 13v39a5 5 0 0 1-10 0v-39a14 14 0 0 1-10-13z"/>
+  <path d="M254 54c10 0 16 12 16 26s-6 20-11 22v34a5 5 0 0 1-10 0v-34c-5-2-11-8-11-22s6-26 16-26z"/>
+</g>
+<ellipse cx="160" cy="104" rx="76" ry="42" fill="{p['s2']}"/>
+<ellipse cx="160" cy="100" rx="76" ry="42" fill="{p['s1']}"/>
+<ellipse cx="160" cy="98" rx="58" ry="31" fill="{p['bg1']}" opacity="0.3"/>
+{disco(p, 136, 92, 19, p['ac'])}
+<path d="M136 73v-7" stroke="{p['s3']}" stroke-width="4" stroke-linecap="round"/>
+<path d="M172 108c-14 0-24-8-24-18 16-4 26 4 24 18z" fill="{p['s3']}"/>
+<path d="M178 92c0-13 8-21 20-20-1 14-8 20-20 20z" fill="{p['s3']}" opacity="0.85"/>
+<g fill="{p['ac']}" opacity="0.9">
+  <circle cx="186" cy="110" r="5"/><circle cx="198" cy="102" r="4"/><circle cx="176" cy="116" r="3.5"/>
+</g>'''
+
+
+
+@motivo("primeros-auxilios")
+def _(p):
+    cruz = "M148 76h24v22h22v24h-22v22h-24v-22h-22V98h22z"
+    return f'''{piso(160, 94, 13)}
+<path d="M128 42h64v18h-64z" fill="{p['s2']}"/>
+<path d="M128 38h64a8 8 0 0 1 8 8v14h-80V46a8 8 0 0 1 8-8z" fill="{p['s3']}"/>
+{caja(p, 68, 60, 184, 88, 14)}
+<rect x="68" y="98" width="184" height="10" fill="{p['s2']}" opacity="0.3"/>
+<path d="{cruz}" fill="{p['s2']}" transform="translate(0 4)"/>
+<path d="{cruz}" fill="{p['ac']}"/>
+<rect x="150" y="54" width="20" height="12" rx="4" fill="{p['s2']}"/>'''
+
+
+
+@motivo("catedra-afrocolombiana")
+def _(p):
+    rombos = "".join(
+        f'<path d="M{106 + i * 22} 96l11 -11 11 11-11 11z" fill="{p["ac"]}" opacity="0.9"/>'
+        for i in range(5)
+    )
+    tensores = "".join(
+        f'<path d="M{104 + i * 28} 74l{6} 52" stroke="{p["s3"]}" stroke-width="3.5"'
+        f' stroke-linecap="round" opacity="0.6"/>' for i in range(5)
+    )
+    return f'''{piso(160, 86, 13)}
+<path d="M100 72h120l-14 74H114z" fill="{p['s2']}" transform="translate(0 5)"/>
+<path d="M100 72h120l-14 74H114z" fill="{p['s1']}"/>
+{tensores}
+{rombos}
+<ellipse cx="160" cy="72" rx="60" ry="17" fill="{p['s2']}"/>
+<ellipse cx="160" cy="69" rx="60" ry="17" fill="{p['s3']}"/>
+<ellipse cx="160" cy="69" rx="46" ry="12" fill="{p['bg1']}" opacity="0.2"/>
+<g stroke="{p['ac']}" stroke-width="5" stroke-linecap="round" opacity="0.8">
+  <path d="M250 40l-16 20M262 60l-22 10"/>
+</g>'''
+
+
+@motivo("proyecto-de-vida")
+def _(p):
+    return f'''{piso(160, 104, 13)}
+<path d="M28 150q44-16 68-40t64-30 60-26 72-10" fill="none" stroke="{p['s2']}" stroke-width="18"
+      stroke-linecap="round"/>
+<path d="M28 148q44-16 68-40t64-30 60-26 72-10" fill="none" stroke="{p['s1']}" stroke-width="13"
+      stroke-linecap="round"/>
+<path d="M28 148q44-16 68-40t64-30 60-26 72-10" fill="none" stroke="{p['s3']}" stroke-width="4"
+      stroke-linecap="round" stroke-dasharray="3 16" opacity="0.8"/>
+{disco(p, 96, 108, 11, p['s3'])}
+{disco(p, 160, 78, 11, p['s3'])}
+<path d="M240 42v70" stroke="{p['s2']}" stroke-width="8" stroke-linecap="round"/>
+<path d="M240 42h46l-12 16 12 16h-46z" fill="{p['ac']}"/>'''
+
+
+@motivo("orientacion-escolar")
+def _(p):
+    return f'''{piso(160, 104, 13)}
+{persona(p, 92, 148, 86, p['s1'])}
+{persona(p, 228, 148, 86, p['s3'])}
+<path d="M120 70q40-28 80 0" fill="none" stroke="{p['s2']}" stroke-width="4"
+      stroke-linecap="round" stroke-dasharray="2 10" opacity="0.8"/>
+<path d="M160 50c9-11 27-4 22 11-4 11-22 20-22 20s-18-9-22-20c-5-15 13-22 22-11z" fill="{p['ac']}"/>'''
+
+
+@motivo("pruebas-saber")
+def _(p):
+    filas = ""
+    for f_ in range(4):
+        y = 54 + f_ * 24
+        for c in range(4):
+            x = 76 + c * 26
+            lleno = (c == (f_ + 1) % 4)
+            filas += (f'<circle cx="{x}" cy="{y}" r="9" fill="{p["ac"] if lleno else p["s2"]}"'
+                      f' opacity="{1 if lleno else 0.5}"/>')
+    return f'''{piso(150, 100, 13)}
+{caja(p, 48, 28, 148, 120, 12, p['s3'])}
+{filas}
+<g fill="{p['s2']}" opacity="0.4">
+  <rect x="160" y="48" width="24" height="6" rx="3"/><rect x="160" y="72" width="24" height="6" rx="3"/>
+  <rect x="160" y="96" width="24" height="6" rx="3"/><rect x="160" y="120" width="24" height="6" rx="3"/>
+</g>
+<g transform="rotate(34 236 92)">
+  <rect x="226" y="24" width="20" height="92" rx="5" fill="{p['s1']}"/>
+  <rect x="226" y="24" width="9" height="92" fill="{p['s3']}" opacity="0.35"/>
+  <path d="M226 116h20l-10 24z" fill="{p['s3']}"/>
+  <path d="M231 132h10l-5 8z" fill="{p['bg1']}"/>
+</g>'''
+
+
+@motivo("ajedrez")
+def _(p):
+    casillas = "".join(
+        f'<rect x="{66 + c * 24}" y="{128 + f_ * 10}" width="24" height="10"'
+        f' fill="{p["s3"] if (c + f_) % 2 else p["s2"]}" opacity="0.9"/>'
+        for f_ in range(2) for c in range(8)
+    )
+    return f'''{piso(160, 104, 12)}
+{casillas}
+<path d="M196 128h-40l6-22h28z" fill="{p['s2']}"/>
+<path d="M194 106h-36l-8-16h52z" fill="{p['s1']}"/>
+<path d="M186 90h-20l-4-32h28z" fill="{p['s1']}"/>
+<path d="M190 58h-28l-6-12h40z" fill="{p['s3']}"/>
+<path d="M172 46V22M164 32h16" stroke="{p['ac']}" stroke-width="7" stroke-linecap="round"/>
+<path d="M132 128h-32l5-16h22z" fill="{p['s2']}"/>
+<path d="M130 112h-28l-4-10h36z" fill="{p['s3']}"/>
+<path d="M126 102h-20l-3-16h26z" fill="{p['s3']}"/>
+{disco(p, 116, 78, 14, p['s3'])}'''
+
+
 
 # --- catalogo ----------------------------------------------------------
 # (id, nombre visible, area, familia, palabras clave para la preseleccion)
@@ -1038,10 +1359,13 @@ CATALOGO = [
      ["programacion", "programar", "codigo", "python", "javascript", "algoritmo", "software", "scratch"]),
     ("pensamiento-computacional", "Pensamiento computacional", "Tecnología e Informática", "tecnologia",
      ["pensamiento computacional", "logica", "diagrama", "flujo", "problemas"]),
-    ("robotica", "Robótica y electrónica", "Tecnología e Informática", "tecnologia",
-     ["robotica", "robot", "electronica", "circuito", "arduino", "sensor", "protoboard"]),
+    # Las palabras de electrónica se le pasaron a la portada propia que
+    # nació el 02/12/2026: con claves iguales ganaba esta por ir antes en
+    # la lista, y la de electrónica no se habría usado nunca.
+    ("robotica", "Robótica", "Tecnología e Informática", "tecnologia",
+     ["robotica", "robot", "sensor", "motor paso a paso", "mbot"]),
     ("datos", "Datos y hojas de cálculo", "Tecnología e Informática", "tecnologia",
-     ["datos", "hojas de calculo", "hoja de calculo", "excel", "base de datos", "tabla", "grafico"]),
+     ["datos", "hojas de calculo", "hoja de calculo", "excel", "tabla", "grafico"]),
     ("inteligencia-artificial", "Inteligencia artificial", "Tecnología e Informática", "tecnologia",
      ["inteligencia artificial", "ia", "machine learning", "chatbot", "modelo"]),
     ("redes", "Redes e internet", "Tecnología e Informática", "tecnologia",
@@ -1054,6 +1378,15 @@ CATALOGO = [
      ["diseno", "creacion digital", "imagen", "video", "edicion", "multimedia", "foto"]),
     ("informatica-general", "Informática general", "Tecnología e Informática", "tecnologia",
      ["informatica", "tecnologia", "computacion", "tic"]),
+    ("ciberseguridad", "Ciberseguridad", "Tecnología e Informática", "tecnologia",
+     ["ciberseguridad", "seguridad informatica", "hacker", "contrasena", "privacidad",
+      "antivirus"]),
+    ("bases-de-datos", "Bases de datos", "Tecnología e Informática", "tecnologia",
+     ["base de datos", "bases de datos", "sql", "mysql", "consultas sql"]),
+    ("videojuegos", "Videojuegos", "Tecnología e Informática", "tecnologia",
+     ["videojuego", "videojuegos", "gamificacion", "unity", "godot"]),
+    ("modelado-3d", "Modelado e impresión 3D", "Tecnología e Informática", "tecnologia",
+     ["modelado 3d", "impresion 3d", "modelado", "tinkercad", "blender", "3d"]),
 
     ("ciencias-naturales", "Ciencias naturales", "Ciencias", "ciencias",
      ["ciencias naturales", "naturales", "ecosistema", "ser vivo"]),
@@ -1077,6 +1410,15 @@ CATALOGO = [
     ("estadistica", "Estadística y probabilidad", "Matemáticas", "matematicas",
      ["estadistica", "probabilidad", "muestra", "promedio", "grafica"]),
 
+    ("electronica", "Electrónica y circuitos", "Técnica y Oficios", "tecnologia",
+     ["electronica", "circuito", "arduino", "protoboard", "electricidad"]),
+    ("mecanica", "Mecánica", "Técnica y Oficios", "cuerpo",
+     ["mecanica", "motor", "automotriz", "taller mecanico"]),
+    ("dibujo-tecnico", "Dibujo técnico", "Técnica y Oficios", "matematicas",
+     ["dibujo tecnico", "planos", "isometrico", "acotado", "escuadra"]),
+    ("agropecuaria", "Agropecuaria", "Técnica y Oficios", "ciencias",
+     ["agropecuaria", "agricultura", "huerta", "cultivo", "granja", "agro"]),
+
     ("ciencias-sociales", "Ciencias sociales", "Sociales y Humanidades", "sociales",
      ["ciencias sociales", "sociales", "sociedad", "cultura", "poblacion"]),
     ("historia", "Historia", "Sociales y Humanidades", "sociales",
@@ -1089,6 +1431,9 @@ CATALOGO = [
      ["economia", "economicas", "finanzas", "mercado", "dinero", "contabilidad"]),
     ("emprendimiento", "Emprendimiento", "Sociales y Humanidades", "sociales",
      ["emprendimiento", "emprender", "negocio", "empresa", "proyecto productivo"]),
+    ("catedra-afrocolombiana", "Cátedra afrocolombiana", "Sociales y Humanidades", "sociales",
+     ["afrocolombiana", "estudios afrocolombianos", "afrocolombianidad", "etnoeducacion",
+      "afro"]),
 
     ("filosofia", "Filosofía", "Ética, Filosofía y Religión", "humanas",
      ["filosofia", "pensamiento", "logica filosofica", "etica filosofica"]),
@@ -1098,6 +1443,10 @@ CATALOGO = [
      ["religion", "religiosa", "espiritual", "fe", "biblia"]),
     ("catedra-de-paz", "Cátedra de la paz", "Ética, Filosofía y Religión", "humanas",
      ["catedra de la paz", "paz", "convivencia escolar", "derechos humanos", "conflicto"]),
+    ("proyecto-de-vida", "Proyecto de vida", "Ética, Filosofía y Religión", "humanas",
+     ["proyecto de vida", "metas", "vocacional"]),
+    ("orientacion-escolar", "Orientación escolar", "Ética, Filosofía y Religión", "humanas",
+     ["orientacion escolar", "psicoorientacion", "escuela de padres", "acompanamiento"]),
 
     ("castellano", "Castellano", "Lenguaje", "lenguaje",
      ["castellano", "espanol", "lengua", "gramatica", "ortografia", "escritura"]),
@@ -1122,9 +1471,21 @@ CATALOGO = [
      ["educacion fisica", "fisica y deporte", "ejercicio", "cuerpo", "salud"]),
     ("deportes", "Deportes", "Arte y Cuerpo", "cuerpo",
      ["deporte", "deportes", "futbol", "baloncesto", "atletismo", "torneo"]),
+    ("fotografia", "Fotografía", "Arte y Cuerpo", "arte",
+     ["fotografia", "camara", "fotografico", "retrato"]),
+    ("cine", "Cine y audiovisual", "Arte y Cuerpo", "arte",
+     ["cine", "audiovisual", "cortometraje", "pelicula", "animacion"]),
+    ("salud-nutricion", "Salud y nutrición", "Arte y Cuerpo", "cuerpo",
+     ["nutricion", "alimentacion", "salud y nutricion", "habitos saludables"]),
+    ("primeros-auxilios", "Primeros auxilios", "Arte y Cuerpo", "cuerpo",
+     ["primeros auxilios", "botiquin", "emergencia", "rcp"]),
 
     ("proyecto", "Proyecto de aula", "General", "humanas",
      ["proyecto", "taller", "integrador"]),
+    ("pruebas-saber", "Pruebas Saber", "General", "humanas",
+     ["pruebas saber", "icfes", "saber 11", "simulacro", "preicfes"]),
+    ("ajedrez", "Ajedrez", "General", "sociales",
+     ["ajedrez", "estrategia"]),
     ("general", "General", "General", "tecnologia",
      []),
 ]
@@ -1176,11 +1537,13 @@ def emitir_catalogo_ts(destino=None):
  *
  * **Por qué SVG propios y no fotos ni imágenes generadas.** El docente pidió
  * una biblioteca grande que cubriera todas las áreas del colegio, no solo
- * tecnología. Dibujadas comparten lienzo, paleta y lenguaje, así que 43
+ * tecnología. Dibujadas comparten lienzo, luz y lenguaje, así que 60
  * portadas distintas se ven de la misma familia — que es justo lo que hace
  * que una plataforma parezca un producto y no una carpeta compartida. Pesan
- * 52 KB **las 43 juntas**, se sirven por el CDN sin pasar por Storage, y no
- * dependen de ninguna clave ni de ningún servicio externo.
+ * 171 KB **las 60 juntas**, se sirven por el CDN sin pasar por Storage, y no
+ * dependen de ninguna clave ni de ningún servicio externo. El 02/12/2026 se
+ * pasó de 43 a 60 con los temas que faltaban para un colegio colombiano:
+ * la media técnica, el bienestar escolar y las pruebas Saber.
  *
  * El docente que no quede a gusto sigue teniendo la subida de su propia
  * imagen, que ya existía desde US07.

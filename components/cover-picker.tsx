@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  * con props en un efecto — que además sería el error de eslint con el que
  * este proyecto ya tropezó cuatro veces.
  *
- * La galería va dentro de un `<details>` y no de un diálogo: son 43
+ * La galería va dentro de un `<details>` y no de un diálogo: son 60
  * portadas, y abrir una ventana encima de otra ventana (el formulario ya
  * vive en una) es más confuso que desplegar una sección.
  */
