@@ -109,6 +109,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 23. **Una prueba de accion usa `toMatchObject` y no `toEqual`** para un error: el resultado trae
     ademas `valores`, y `toEqual` exige la forma exacta.
 
+## Lo construido tiene que ser alcanzable
+
+24. **Un control que no se renderiza no es una funcion: es codigo muerto con pruebas** (03/12/2026).
+    `EnrollGroupDialog` estaba importado en la pagina del curso y nunca puesto en pantalla, asi que
+    "matricular un salon completo" no existia aunque la accion estuviera construida, autorizada y
+    probada. Es la cuarta vez con la misma forma —los reportes que nadie leia, la ficha del catalogo
+    sin sello, "Asignar estudiantes"—. Al terminar una historia, **abrir la pantalla y llegar al
+    control desde el navegador**; que la prueba pase no dice que haya camino. Conviene ademas
+    limpiar los avisos de `no-unused-vars` y subirlos a error: es lo unico que lo atrapa solo.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el

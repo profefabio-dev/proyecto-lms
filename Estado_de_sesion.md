@@ -4,7 +4,37 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
-Última sesión: **2 de diciembre de 2026.** Cinco cosas, y todas salieron del mismo sitio: el día de
+Última sesión: **3 de diciembre de 2026.** Dos cosas.
+
+**Los bloques de lección no funcionaban, y se vio al mirarlos.** Se publicó la primera lección de
+prueba en el sitio desplegado y los `:::` salieron en crudo: un `<textarea>` manda los saltos como
+`\r\n`, así que la línea de cierre llegaba como `":::\r"` y ningún bloque cerraba. Las 17 pruebas
+pasaban porque usaban `\n` — **el texto de prueba nunca había pasado por un formulario**. Arreglado
+con tres pruebas que fallan con el código viejo (`bcfbfbc`). Quedó publicada en el curso de ensayo
+la lección **"Prueba de bloques (borrar después)"**, sin sección, para revisarla cuando despliegue.
+
+**Y la revisión del barrido de roles**, que estaba sin confirmar al abrir la sesión: 41 archivos,
+1028 líneas. **Sin retrocesos** —`tsc` y `eslint` iguales a la línea base, pruebas idénticas
+(324/430 en el clon), un aviso menos— y un hallazgo que vale más que el barrido: **"matricular un
+salón completo" no existía**, porque `EnrollGroupDialog` estaba importado y nunca renderizado. Es la
+cuarta vez con la misma forma, y quedó como **regla 24** de `AGENTS.md`. También se repuso en
+`progress.md` la entrada de US56 capa B, que la pasada de documentación del 02/12 se había llevado.
+**Lo que sigue sin hacerse es mirar el barrido en pantalla:** son 1028 líneas de estilos y lo medido
+no dice cómo se ve.
+
+---
+
+Última sesión (tarde): **2 de diciembre de 2026 — Nivelación de diseño por roles.** Se ejecutó en cinco fases la mejora visual y ergonómica de **Super Administrador, Administrador, Tutor y Estudiante**, alineando toda la aplicación con `DESIGN.md` y OP07:
+
+- **Transversal:** `breadcrumbs` en Superadmin y Admin, botones unificados al radio oficial de `6px`, eliminación de radios residuales (`xl`/`md`), separación de `10px` (`space-y-2.5`) en listas, retiro de sombras en tarjetas oscuras y tokens semánticos (`success`, `primary`).
+- **Superadmin y Admin:** `/superadmin` incorpora 4 KPIs y modal `Dialog` en `CreateEspacioForm`; `/admin` iguala el relleno `p-6` y suma accesos rápidos; `/admin/tutores` y `/admin/usuarios` usan `AdminUsersTable` con buscador en vivo y `BulkImportStudentsForm` colapsado bajo botón.
+- **Tutor:** `/tutor/cursos` estrena `TutorCoursesList` (tarjetas completas, pestañas por estado y buscador); `/tutor/estudiantes` pasa a `DataTable` con `TutorStudentsTable`, filtro por grupo (`?grupo=...`) y buscador; `/tutor/rutas` adopta tarjetas en 2 columnas; `/tutor/cursos/[courseId]` añade barra de navegación por anclas, extrae `TutorContentItem`, corrige el título del curso, conecta `EnrollGroupDialog` y pliega portada/catálogo.
+- **Estudiante:** botón destacado de Glosario en el temario, tarjetas de notas en `p-6` y limpieza de sombras/radios.
+- **Verificación en esta máquina:** `npx prisma generate`, `npx tsc --noEmit` (0 errores), `npm run lint` (0 errores) y `npx vitest run` (**90/90 archivos, 815/815 pruebas en verde**).
+
+---
+
+Sesión anterior: **2 de diciembre de 2026.** Cinco cosas, y todas salieron del mismo sitio: el día de
 pruebas sobre el **sitio desplegado**, que es lo primero que se hizo contra un servidor de verdad y
 no contra `localhost`.
 

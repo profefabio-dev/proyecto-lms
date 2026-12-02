@@ -2,7 +2,142 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-02 — **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-03 — **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## Revisión del barrido de roles — 03/12/2026
+
+> El texto de la sección siguiente es de quien hizo el barrido y se conserva tal cual. Esto es lo
+> que salió de revisarlo, medido aparte.
+
+**No hay retrocesos.** Se midió la línea base en el clon de la nube sobre `bcfbfbc` y después con
+los 41 archivos del barrido aplicados encima: `tsc` **0 errores** en los dos casos, `eslint`
+**0 errores** en los dos, y las pruebas **exactamente iguales — 324 fallan y 430 pasan**, que son
+los fallos conocidos del clon sin cliente de Prisma. Los avisos de `eslint` bajaron de 21 a 20.
+Quien hizo el barrido corrió además la suite completa en la máquina del docente, con el cliente
+generado: **815/815 en verde**, que es una comprobación más fuerte que la del clon.
+
+**Las dos trampas de siempre, evitadas.** Los tres componentes cliente nuevos filtran con `useMemo`
+y no con un efecto, así que no repiten el `setState` dentro de `useEffect` que rompió el lint tres
+veces; y no hay ningún `Map` sin tipar llegando a JSX. Las **ocho anclas** de la barra de navegación
+nueva resuelven a un `id` que existe, y no hay ids repetidos.
+
+**Lo único que toca datos, revisado con cuidado:** las dos consultas nuevas de `grupos` están
+acotadas por `espacioId` **y con la guarda del nulo** —`/tutor/estudiantes` sale antes si el tutor
+no tiene espacio y `/tutor/cursos/[courseId]` usa un ternario—, que es justo lo que evita que un
+`where: { espacioId: null }` devuelva los grupos sin espacio. Y `matricularGrupoEnCurso`, la acción
+que el barrido conectó, ya exigía ser el dueño del curso o administrador del mismo espacio, y ya
+tenía pruebas.
+
+### El hallazgo que vale más que el barrido
+
+**"Matricular un salón completo" no existía.** La acción estaba construida, autorizada y probada, y
+`EnrollGroupDialog` estaba **importado en la página del curso y nunca renderizado** — una
+importación muerta que `eslint` solo marcaba como aviso entre otros veinte. Desde el navegador no
+había ninguna forma de llegar a esa función.
+
+Es la **cuarta vez** con la misma forma: los reportes de curso que nadie leía (27/11), la ficha del
+catálogo que no exigía el sello (28/11) y "Asignar estudiantes", que el docente no encontraba
+(OP08). Las tres primeras dejaron escrito que *ocultar un control no es una restricción*; esta es el
+espejo: **un control que no se renderiza no es una función, es código muerto con pruebas.** Vale la
+pena limpiar los 20 avisos de variables sin usar y **subir `@typescript-eslint/no-unused-vars` de
+aviso a error**, que es lo único que lo habría atrapado solo.
+
+**Y un error de verdad corregido de paso:** la página de un curso titulaba su sección *"Módulos y
+Lecciones **de la Ruta**"*.
+
+**De lo construido el 02/12 solo se tocaron los radios** (`rounded-xl` → `rounded-2xl` en el bloque
+de pregunta y en el "inténtalo", `rounded-md` → 6px en el código en línea de `markdown-content`).
+Los bloques de lección quedaron intactos.
+
+### Los dos límites de esta revisión
+
+**Uno:** el barrido son **1028 líneas, casi todas de clases de estilo**. Lo medido dice que no rompió
+nada que se pueda medir; **no dice que se vea bien**, y eso solo se sabe mirándolo.
+
+**Dos:** la pasada se llevó por delante la entrada de US56 capa B de este mismo archivo, escrita
+unas horas antes. Se repuso abajo. Cuando dos pasadas documentan el mismo día, **releer el documento
+antes de escribirlo** es la única forma de no perder la entrada de la otra.
+
+## Nivelación de diseño en todos los roles (02/12/2026)
+
+Auditoría y ejecución en cinco fases sobre las pantallas de los cuatro roles (`SUPERADMIN`, `ADMINISTRADOR`, `TUTOR`, `ESTUDIANTE`) para alinear la plataforma con `DESIGN.md` y el patrón de OP07:
+
+1. **Consistencia transversal (`DESIGN.md` + `AppShell`):**
+   - Añadidas `breadcrumbs` en todas las páginas de Super Administrador y Administrador (`/superadmin`, `/admin`, `/admin/tutores`, `/admin/usuarios`).
+   - Eliminados los `rounded-2xl` forzados sobre botones (`buttonVariants` fija `6px`) y los radios residuales (`rounded-xl`/`rounded-md`) en bloques interactivos y formularios de contenido.
+   - Aplicada la separación de `10px` (`space-y-2.5`) entre filas de listas, retiradas las sombras decorativas (`shadow-xs`/`shadow-md`) en tarjetas de trabajo oscuro y unificados los tokens semánticos (`success`, `primary`).
+
+2. **Super Administrador y Administrador:**
+   - **`/superadmin`:** 4 tarjetas KPI de resumen (espacios activos, tutores, estudiantes, cursos y moderación) calculadas sin consultas extra, y `CreateEspacioForm` movido a ventana modal (`Dialog`) en `PageHeader` (OP07).
+   - **`/admin`:** KPIs ajustados a `p-6`, accesos directos en la cabecera y limpieza de sombras.
+   - **`/admin/tutores` y `/admin/usuarios`:** tabla compartida `AdminUsersTable` (`components/admin-users-table.tsx`) con buscador en vivo por nombre o correo, y `BulkImportStudentsForm` colapsado por defecto detrás de botón (OP07).
+
+3. **Tutor:**
+   - **`/tutor/cursos`:** nuevo componente cliente `TutorCoursesList` (`components/tutor-courses-list.tsx`) con tarjetas completas (portada por omisión, estado legible, descripción, conteo de alumnos y lecciones), pestañas de filtro (*Todos*, *Publicados*, *Borradores*, *Archivados*) y buscador en vivo.
+   - **`/tutor/estudiantes`:** migrada a `DataTable` con `TutorStudentsTable` (`components/tutor-students-table.tsx`), píldoras de filtro por grupo escolar (`?grupo=...`) y buscador rápido por nombre o correo.
+   - **`/tutor/rutas`:** convertida a rejilla de 2 columnas coherente con la vista del Estudiante.
+   - **`/tutor/cursos/[courseId]`:** barra rápida de navegación por anclas, extracción de `TutorContentItem` (`components/tutor-content-item.tsx`) para eliminar el bloque duplicado de lección, corrección del título *"Módulos y Lecciones del Curso"*, eliminación del botón duplicado de seguimiento, conexión de `EnrollGroupDialog` para matricular grupos escolares completos, y configuración de portada/catálogo plegada por defecto (OP07).
+
+4. **Estudiante:**
+   - Acceso destacado al **Glosario** como botón en la cabecera de `/estudiante/cursos/[courseId]`, tarjetas de notas en `p-6` (`/estudiante/notas`), y limpieza de radios de botones y sombras en `/estudiante`, `/estudiante/rutas` y `/estudiante/buscar`.
+
+5. **Verificación:**
+   - `npx prisma generate` · `npx tsc --noEmit` (0 errores) · `npm run lint` (0 errores) · `npx vitest run` (**90 / 90 archivos, 815 / 815 pruebas en verde**).
+
+## US56 capa B — la lección que se hace (02/12/2026)
+
+> **Esta sección se repuso el 03/12/2026.** Se había escrito el 02/12 y no quedó en el archivo: dos
+> pasadas de documentación sobre `progress.md` el mismo día, hechas desde copias distintas, y la
+> última en escribir se llevó la entrada de la otra. **Antes de escribir en un documento compartido
+> hay que releerlo**, no editar la copia que se tenía en la mano.
+
+La capa A dejó la lección bien compuesta, pero seguía siendo un documento que se lee de corrido. Lo
+que el docente pidió el 27/11 era otra cosa: *"se requiere algo más interactivo, moderno, fresco y
+lúdico"*. Un estudiante de 12 años no abandona una lección porque la tipografía esté mal; la
+abandona porque en diez minutos no hizo nada.
+
+### Se escribe, no se programa
+
+La decisión de fondo fue **no** hacer un editor visual de bloques. Sería otra herramienta que el
+docente tendría que aprender, otra pantalla que mantener y otro formato guardado. Los bloques se
+escriben **dentro del mismo texto**, con una marca parecida a la cerca de código que Markdown ya
+tiene, y la chuleta va plegada bajo el campo, en crear y en editar:
+
+- **`::: pregunta`** — se responde sin salir de la lección, con la explicación que el docente quiera
+  dar. **No se guarda ni se califica**, y eso es justamente lo que permite que la respuesta correcta
+  viaje en el texto. En un quiz (US40) eso sería un fallo de seguridad; acá es un alto en el camino
+  para comprobarse a uno mismo. Si algún día quisiera calificarse, dejaría de poder vivir en el
+  texto. Quedó escrito en el archivo, porque de lejos parece una contradicción con la regla de
+  `OpcionesQuiz`.
+- **`::: intentalo`** — el reto, y la solución plegada en un `<details>`. Que el estudiante **tenga
+  que decidir abrirla** es la diferencia entre resolver algo y leer la respuesta de pasada. Funciona
+  con JavaScript apagado.
+- **`::: dato`** — el aparte corto que corta una lección larga, en el oro de las insignias
+  (`duo-gold`). No se inventó un token de color nuevo: los acentos de la plataforma son los que son.
+
+### Lo que de verdad se probó
+
+No que un bloque bien escrito funcione —eso sale a la primera—, sino que **uno mal escrito no se
+coma la lección**. `partirEnBloques` devuelve texto ante la duda: un bloque **sin cerrar**, con un
+nombre que no existe, sin opción correcta o con una sola opción se dibuja tal cual lo escribió el
+docente, marcas incluidas. Olvidar tres dos puntos tiene que costar un bloque feo, nunca media
+lección en blanco.
+
+**Una lección sin bloques sale idéntica a antes**, así que ninguna de las que ya existen cambió. Y
+los bloques se dibujan también en la vista del Tutor: si solo se vieran del lado del estudiante, el
+docente publicaría a ciegas.
+
+### Y el defecto que apareció al mirarlo en producción (03/12/2026)
+
+**Ningún bloque funcionaba.** Se publicó la primera lección de prueba en el sitio desplegado y los
+`:::` salieron en crudo. La causa: un `<textarea>` manda los saltos de línea como **`\r\n`** —lo dice
+el estándar de HTML—, así que la línea de cierre llegaba como `":::\r"`, que no es `":::"`, y ningún
+bloque cerraba. **Las 17 pruebas pasaban porque usaban `\n`: el texto de prueba nunca había pasado
+por un formulario de verdad.** Se normalizan los saltos antes de partir el texto, con tres pruebas
+nuevas que fallan con el código viejo.
+
+Falta la **capa C** (lo lúdico), que sigue pendiente de decidir si se activa por curso o por grado:
+lo que engancha en 6.º estorba en 11.º.
 
 ## Ningún formulario vuelve a borrar lo escrito (02/12/2026)
 
