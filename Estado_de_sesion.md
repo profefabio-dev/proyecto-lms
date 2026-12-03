@@ -4,7 +4,34 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
-Última sesión: **3 de diciembre de 2026.** Cuatro cosas.
+Última sesión: **3 de diciembre de 2026, cierre.** Dos cosas, y la primera es la que importa.
+
+**El despliegue de US51 falló y crear un curso quedó roto en producción.** Se encontró probando, no
+mirando: en el paso C.4 la plataforma respondió *"No se pudo crear el curso"*. La migración **sí**
+había corrido —`codigo` quedó `NOT NULL`— pero la compilación de ese mismo commit falló en Vercel a
+los 37 segundos, así que producción siguió sirviendo el commit anterior, que no manda `codigo`.
+Cuatro errores de TypeScript, todos en **scripts de siembra** que crean cursos: se actualizó la
+aplicación al hacer la columna obligatoria y no ellos. **Aquí compilaban limpios** porque
+`prisma generate` no corre en el contenedor y `prisma` queda sin tipos. Arreglado y desplegado
+(`269b5ec`), con `lib/codigo-en-cada-curso.test.ts`, que lee el **texto del código fuente** y falla
+si aparece un `courses.create` sin envolver — comprobado: sin el arreglo señala los mismos cuatro
+sitios que marcó Vercel. Quedó como **regla 25** de `AGENTS.md`, junto con la otra mitad: **después
+de cada push, mirar que el despliegue haya quedado verde.** Una migración aplicada más un build en
+rojo no dejan las cosas como estaban, las dejan rotas.
+
+**Y el recorrido B.5–E.1 corrido entero en producción, con las dos sesiones a la vez.** Los nueve
+pasos pasaron: entregar, responder la evaluación (5.0, y `esCorrecta` no viaja al navegador),
+asociarse a la ruta, "Mis notas", calificar con nota y comentario, seguimiento, el estudiante dentro
+de la ruta, y la inscripción automática al agregar un curso. **US51 quedó vista en producción**:
+código `D7PC-R7RB` —aleatorio de verdad, no derivado del id— con su botón "Cambiar el código".
+Cuatro hallazgos anotados en `Checklist_Validacion_Manual.md`, y uno es historia nueva: **US60 —
+sacar a un estudiante de un curso**, que no existe aunque el aviso de US51 afirme que sí. Quedó
+archivado el curso **"ZZ Prueba tecnica C4 (borrar)"**, vacío: desde la pantalla un curso no se
+puede borrar, solo archivar.
+
+---
+
+Sesión anterior: **3 de diciembre de 2026.** Cuatro cosas.
 
 **Los bloques de lección no funcionaban, y se vio al mirarlos.** Se publicó la primera lección de
 prueba en el sitio desplegado y los `:::` salieron en crudo: un `<textarea>` manda los saltos como
@@ -306,37 +333,16 @@ Confirmar con `git log --oneline -1` antes de tocar nada.
 
 ## Estado del repositorio al cerrar
 
-- **Seis commits locales sin subir**, todos del 25/11: `2c8e663` (script del ensayo), `e66ea88`
-  (US50), `19761ad` (documentación de US50/US51 y el script), `bc75430` (US52), `c87234e` (US53) y
-  `8ce3780` (US42 y `npm run verificar`). El último **subido** sigue siendo `421b342`.
-- **Encima de eso quedan sin confirmar el rediseño de Antigravity y la revisión del 26/11**: catorce
-  archivos modificados y diez nuevos (`components/course-class-code-card.tsx`,
-  `course-sections-accordion.tsx`, `join-course-dialog.tsx`, `landing-courses-catalog.tsx`,
-  `lesson-player-shell.tsx`, `student-courses-list.tsx`, `student-sidebar-todo.tsx`,
-  `lib/actions/join-course-by-code.ts`, `lib/course-code.ts` y `lib/course-code.test.ts`), más las
-  tres pruebas actualizadas y los tres documentos (`Backlog.md`, `progress.md`, `DESIGN.md`).
-  **Va en un solo commit**, aunque sea grande: las dos correcciones y el endurecimiento de US51 están
-  *dentro* de los mismos archivos que trajo el rediseño, así que separarlos obligaría a confirmar por
-  trozos. El mensaje debe decir las dos cosas — lo que llegó y lo que hubo que arreglarle. Entran las
-  dos correcciones, las tres pruebas actualizadas, el
-  endurecimiento de US51 (`join-course-by-code.ts` y `.test.ts` nuevo, `course-code.ts` y su prueba),
-  el buscador por código (`app/estudiante/buscar/page.tsx` y su prueba, `components/join-by-code-result.tsx`
-  nuevo, `components/join-course-dialog.tsx`), la limpieza de `lib/novedades.ts` con su prueba y
-  `app/estudiante/page.tsx`, los cuatro documentos
-  (`Backlog.md`, `progress.md`, `DESIGN.md`, `Estado_de_sesion.md`) y el `AGENTS.md` nuevo.
-- **Sin confirmar al cerrar el 27/11:** los diecisiete archivos de US54 — la migración y el modelo,
-  `lib/glosario.ts` y su prueba, las dos acciones con sus pruebas, `components/glossary-list.tsx` y
-  `create-glossary-term-form.tsx`, la pantalla del glosario, los enlaces en el temario, en
-  `lesson-curriculum.tsx` y en el reproductor, la sección del curso del tutor, y las dos pruebas de
-  pantalla actualizadas — más `Backlog.md`, `progress.md` y este archivo.
-- **Migraciones sin confirmar que estén aplicadas:** `20261123040000_add_curso_compartible`,
-  `20261124040000_add_curso_verificado`, `20261125040000_add_espacio_origen_estudiante`,
-  `20261125050000_add_ventana_y_tipo_entrega`, `20261125060000_add_anuncios` y
-  `20261127040000_add_glosario` y `20261128040000_add_licencia_compartir` — **nueve**, contando
-  las dos de Antigravity (`add_reportes_curso` y `add_grupos`). Siempre
-  con `npx prisma migrate deploy` + `npx prisma generate`, nunca `migrate dev`.
+- **Todo subido.** Último commit: `12ceaaf` (documentación del recorrido y US60), encima de
+  `269b5ec` (el arreglo de los scripts de siembra) y `6e5d7ec` (US51). **El árbol está limpio** y el
+  despliegue de Vercel quedó **verde**.
+- **La migración `20261203040000_add_codigo_curso` está aplicada en producción.** Confirmado de la
+  peor manera: el build viejo fallaba contra ella.
+- **Queda en producción el curso "ZZ Prueba tecnica C4 (borrar)"**, archivado, vacío, con la
+  estudiante de prueba inscrita. Y la lección **"Prueba de bloques (borrar después)"** en el curso de
+  ensayo. Las dos esperan que el docente diga cuándo.
 - **`bulk-import-students.test.ts` hay que correrlo en su máquina**: no corre en el clon de la nube
-  porque `xlsx` está bloqueado ahí, y US50 le cambió la detección de duplicados.
+  porque `xlsx` está bloqueado ahí.
 - **Dos scripts siguen sin seguimiento en git** (`scripts/listar-estudiantes.ts` y
   `scripts/borrar-carga-excel.ts`, de septiembre). No llevan nombres embebidos, así que subirlos es
   seguro, pero no están en `.gitignore`: hay que decidir commit explícito o ignorarlos.
@@ -346,18 +352,25 @@ Confirmar con `git log --oneline -1` antes de tocar nada.
 
 ## Mañana se arranca por aquí
 
-**1. Una sola pasada por el navegador, con tres cosas para mirar**, y las tres llevan días
-esperando: el **barrido de diseño** (1028 líneas de estilos que nadie ha visto), los **bloques de
-lección** en la lección de prueba del curso de ensayo, y el **botón de cambiar el código** de US51.
-Nada de esto se puede medir desde la nube; solo se sabe mirándolo.
+**1. El bloque G, que es lo único que falta del recorrido** y **necesita que el docente inicie
+sesión como Super Administrador**: los controles sobre el curso compartido, marcarlo verificado
+—debe aparecer primero, con el sello, y en el filtro "Solo verificados"— y sacarlo del catálogo,
+comprobando que pide confirmación, que pierde el sello y que el curso, sus estudiantes y sus notas
+del autor quedan intactos. El montaje ya está hecho (`scripts/tutor-de-prueba.ts --crear`). El
+camino montado es el **navegador interno de Claude** para una sesión y su Chrome para la otra.
 
-**2. Terminar el día de pruebas**, que **necesita que el docente inicie sesión**: faltan **B.5–B.8**
-y **E.1** (lado del estudiante), **C.1–C.4** (de vuelta como Tutor) y el **G** de Super
-Administrador. El camino montado es el **navegador interno de Claude** para el estudiante y su
-Chrome para el Tutor, así no hay que cerrar ninguna de las dos sesiones. Del lado del Tutor **ya
-está todo verificado**: la actividad abierta con 0 entregas, la evaluación publicada, y la ruta
-buena para B.7 es **"Crear con tecnología"** (3 cursos, 0 estudiantes). **US51 agrega dos pasos**:
-copiar el código, entrar con él, y comprobar que al restablecerlo el anterior deja de servir.
+**2. Los cuatro hallazgos del recorrido**, en orden de lo que más molesta:
+
+- **US60 — sacar a un estudiante de un curso.** No existe, y el aviso de US51 dice que sí. Lo que
+  hay que decidir al construirla: qué pasa con las entregas y las notas (lo sensato es conservarlas
+  y decirlo antes de confirmar), y que retirarlo de un curso que llegó por una ruta no lo desasocie
+  de la ruta sin avisar.
+- **Los dos promedios de Seguimiento:** 92% arriba (solo actividades) y 96% en la planilla (con la
+  evaluación). El estudiante ve 96%, así que el número grande del docente es el que no coincide.
+  Hay que decidir cuál es el bueno, no emparejarlos a ciegas.
+- **El botón "Asociarme a esta ruta" se desborda de su tarjeta** a ~780px y lo tapa la tarjeta
+  vecina: en dos tercios del botón el clic no llega.
+- **El aviso "Curso agregado…" no se limpia** al quitar un curso de la ruta.
 
 **3. Las dos de seguridad que siguen esperando:** pasar las seis variables de Vercel de *Config* a
 *Secret*, y **rotar la contraseña de la base** en Supabase, que quedó visible en una captura.
@@ -372,10 +385,9 @@ si se activa por curso o por grado).
 
 1. **El recorrido de prueba, que es lo más atrasado.** `Checklist_Validacion_Manual.md` tiene dos
    bloques abiertos:
-   - Del addendum del 20/11 faltan **B.7** (asociarse a una ruta como estudiante), **C.3** y **C.4**
-     (la ruta desde el lado del tutor) y **E.1**. El bloque D ya no hace falta: quedó automatizado en
-     15 pruebas. Para B.7, quitar antes al estudiante de uno de los cursos de la ruta, porque la
-     siembra ya lo inscribe en todos y si no la prueba no demuestra nada.
+   - Del addendum del 20/11 **ya no falta nada**: B.5–B.8, C.1–C.4 y E.1 se corrieron en
+     producción el 03/12/2026 y pasaron los nueve. El bloque D tampoco hace falta: quedó
+     automatizado en 15 pruebas.
    - El addendum del 24/11 (**bloques F y G**, diez pasos) cubre US47, US48 y US49, ninguna vista en
      navegador. **El montaje ya está hecho:** `npx tsx scripts/tutor-de-prueba.ts --crear` deja el
      segundo Tutor, el curso compartido sin sello, el curso sin compartir para el 404 y un
@@ -394,11 +406,10 @@ si se activa por curso o por grado).
    **requisito antes de abrir el catálogo a docentes de fuera** y necesita migración; y **US55 +
    US56** juntas, que comparten el problema del papel — la capa A de US56 (tipografía editorial) es
    la base del PDF de US55.
-3. **Cerrar la columna `codigo` de US51 antes de abrir la plataforma a otros docentes.** El
-   endurecimiento del 26/11 quitó lo urgente, pero el código sigue derivándose del id del curso y por
-   eso **no se puede revocar**: si se filtra, la única salida es rehacer el curso. Lo que falta es una
-   columna `codigo` propia —aleatoria, única, indexada— y un botón de "restablecer código" para el
-   Tutor, como en Google Classroom y Moodle. Necesita migración; está escrito en la fila de US51.
+3. **US60 — sacar a un estudiante de un curso**, encontrada el 03/12 probando C.4. Hoy
+   "Alumnos Matriculados" los lista y no deja retirar a ninguno, mientras el aviso de US51 le dice
+   al docente que sí se puede. Es `Must` y son 3 puntos. (La columna `codigo` de US51, que estaba
+   en este punto, **se cerró el 03/12**.)
 4. **Lo que queda chico de las historias recientes**, todo anotado: enlazar los términos del
    glosario automáticamente dentro del texto de una lección (se evaluó y se dejó de lado: sustituir
    texto en Markdown ya renderizado rompe los bloques de código); editar el **tipo de entrega** de
