@@ -40,6 +40,25 @@ recorre `lib/`, `app/` y `scripts/` y falla si encuentra un `courses.create` que
 exactamente los cuatro sitios que marcó Vercel. Queda como regla 25 de `AGENTS.md`, junto con la
 otra mitad de la lección: **después de cada push, mirar que el despliegue haya quedado verde.**
 
+## El recorrido B.5–E.1, corrido en producción (03/12/2026)
+
+Entregar una actividad, responder una evaluación, asociarse a una ruta, ver las notas; del lado del
+docente calificar con nota y comentario, el seguimiento, el estudiante dentro de la ruta y la
+inscripción automática al agregar un curso. **Los nueve pasos pasaron**, con dos sesiones a la vez.
+
+Además del despliegue roto de arriba, dejó cuatro cosas anotadas en
+`Checklist_Validacion_Manual.md` y una historia nueva en el backlog:
+
+- **US60 — sacar a un estudiante de un curso.** No existe. "Alumnos Matriculados" los lista y no
+  deja retirar a ninguno, y el aviso de US51 le dice al docente justo lo contrario.
+- **Dos promedios distintos del mismo estudiante en Seguimiento:** 92% arriba (solo actividades) y
+  96% en la planilla (con la evaluación). El estudiante ve 96%, así que el número grande del
+  docente es el que no coincide.
+- **"Asociarme a esta ruta" se desborda de su tarjeta** a ~780px de ancho y queda tapado por la
+  tarjeta vecina: en esa franja el clic no llega.
+- **Aviso viejo que no se va:** después de quitar un curso de una ruta sigue el "Curso agregado…"
+  de la acción anterior.
+
 ## US51 — el código de clase que se puede cambiar (03/12/2026)
 
 Era **la deuda de seguridad más vieja sin cerrar**, anotada desde el 26/11. El código de clase se

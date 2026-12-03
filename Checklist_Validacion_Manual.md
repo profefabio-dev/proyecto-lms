@@ -166,22 +166,22 @@ npm run dev
       lección, marcando cada una en verde, y al terminar la última volver al temario con el 100 %.
 - [ ] **B.4** Vuelve a "Mis cursos" y pulsa **"Reanudar clase"**: debe entrar directo a la lección
       pendiente, no a la portada del curso.
-- [ ] **B.5** Entrega la actividad de A.1 (texto, archivo o los dos) (US37).
-- [ ] **B.6** Responde la evaluación de A.2 y comprueba que el resultado sale al instante (US41).
-- [ ] **B.7** En **Rutas**, asóciate a la ruta de A.5 (US44). Sus cursos deben aparecer enseguida en
+- [x] **B.5** Entrega la actividad de A.1 (texto, archivo o los dos) (US37).
+- [x] **B.6** Responde la evaluación de A.2 y comprueba que el resultado sale al instante (US41).
+- [x] **B.7** En **Rutas**, asóciate a la ruta de A.5 (US44). Sus cursos deben aparecer enseguida en
       "Mis cursos", y la ruta debe mostrar su avance y un botón que lleve a la lección exacta.
-- [ ] **B.8** Entra a **Mis notas** (US46). Debe estar el resultado de la evaluación de B.6; la
+- [x] **B.8** Entra a **Mis notas** (US46). Debe estar el resultado de la evaluación de B.6; la
       actividad aparecerá cuando la califiques en C.1.
 
 ### De vuelta como Tutor
 
-- [ ] **C.1** Califica la entrega de B.5 con nota y comentario (US38). Comprueba que ves también la
+- [x] **C.1** Califica la entrega de B.5 con nota y comentario (US38). Comprueba que ves también la
       lista de **quienes no han entregado**.
-- [ ] **C.2** Entra a **Seguimiento** del curso (US39): el estudiante debe aparecer con su avance,
+- [x] **C.2** Entra a **Seguimiento** del curso (US39): el estudiante debe aparecer con su avance,
       su entrega y su promedio.
-- [ ] **C.3** En la ruta de A.5, comprueba que el estudiante aparece en "Quién está recorriendo la
+- [x] **C.3** En la ruta de A.5, comprueba que el estudiante aparece en "Quién está recorriendo la
       ruta" con su porcentaje.
-- [ ] **C.4** Agrega **un curso publicado más** a esa ruta. Como el estudiante ya estaba asociado,
+- [x] **C.4** Agrega **un curso publicado más** a esa ruta. Como el estudiante ya estaba asociado,
       debe quedar inscrito en ese curso automáticamente (compruébalo desde su sesión).
 
 ### Pruebas de seguridad — **ya no hace falta hacerlas a mano (23/11/2026)**
@@ -203,11 +203,46 @@ npm run dev
 
 ### Como Estudiante, de nuevo
 
-- [ ] **E.1** Vuelve a **Mis notas**: ahora deben estar las dos calificaciones, con el comentario del
+- [x] **E.1** Vuelve a **Mis notas**: ahora deben estar las dos calificaciones, con el comentario del
       profesor y el promedio general en escala 1.0–5.0.
 
 **Al terminar**, anota en `progress.md` qué pasó con cada punto y actualiza el `Estado` de US36-US41 y
 US43-US46 en `Backlog.md` (de "Pendiente de validación en navegador real" a validado, con la fecha).
+
+
+## Resultado del recorrido B.5–E.1 (03/12/2026)
+
+Corrido en producción con dos sesiones a la vez: el docente como Tutor y una cuenta de estudiante
+de prueba. **Los nueve pasos pasaron.** Lo que apareció por el camino:
+
+### Lo grave, ya arreglado
+
+- **Crear un curso estaba roto en producción.** La migración de US51 había corrido, pero la
+  compilación de ese commit falló en Vercel, así que producción seguía en el commit anterior, que
+  no manda `codigo`. Se encontró en C.4. Arreglado y desplegado el mismo día; el detalle está en
+  `progress.md` y la lección en la regla 25 de `AGENTS.md`.
+
+### Lo que queda anotado
+
+1. **No hay forma de sacar a un estudiante de un curso.** "Alumnos Matriculados" los lista y no
+   ofrece ningún control para retirarlos. Importa doble porque el aviso de US51 le dice al docente
+   justamente lo contrario: *"para sacar a alguien ya existe la lista de inscritos del curso"*.
+   O se construye el control, o ese texto está mintiendo.
+2. **Seguimiento muestra dos promedios distintos del mismo estudiante en la misma pantalla.**
+   Arriba, y en "Promedio del curso", **92%** —solo actividades—; en la planilla de abajo, **96%**
+   —actividades y evaluaciones—. El estudiante ve 96% en "Mis notas", así que el número grande que
+   mira el docente es el que no coincide con el del estudiante.
+3. **El botón "Asociarme a esta ruta" se sale de su tarjeta** en pantallas de ~780px de ancho: lo
+   tapa la tarjeta vecina y en esos dos tercios el clic no llega al botón. Pasa en el ancho típico
+   de una tableta o una ventana a media pantalla.
+4. **Mensaje viejo que no se va.** Después de **quitar** un curso de una ruta sigue en pantalla el
+   aviso verde "Curso agregado. Se inscribió a 1 estudiante…" de la acción anterior.
+5. **Un curso archivado le sigue apareciendo al estudiante** en "Mis cursos", con la etiqueta
+   "Finalizado" pero contando dentro de "En Curso". Puede ser a propósito —un curso que terminó no
+   se le esconde a quien lo cursó— pero entonces la cuenta debería ser coherente.
+
+Queda en producción el curso **"ZZ Prueba tecnica C4 (borrar)"**, archivado y vacío, que se creó
+para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falta un script.
 
 ## Addendum (24/11/2026) — Compartir material entre docentes (US47-US49)
 
