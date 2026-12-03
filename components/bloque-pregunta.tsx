@@ -73,13 +73,20 @@ export function BloquePregunta({
         {opciones.map((opcion, indice) => {
           const elegida = elegidas.includes(indice);
           const revelada = comprobada && (elegida || opcion.correcta);
+          // A, B, C… como en el quiz: la insignia de letra es la que lleva
+          // el estado. El control nativo se queda (teclado y lector de
+          // pantalla lo necesitan) pero no se dibuja: en fondo oscuro un
+          // radio nativo se pinta como un círculo claro y las tres opciones
+          // parecían ya marcadas antes de tocar nada.
+          const letra = String.fromCharCode(65 + indice);
 
           return (
             <label
               key={`${opcion.texto}-${indice}`}
               className={cn(
-                "flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-sm transition-colors",
-                "border-border/80 bg-card hover:border-primary/50",
+                "group flex min-h-12 cursor-pointer items-center gap-3.5 rounded-2xl border p-3.5 text-sm transition-colors",
+                "border-border/70 bg-card/40 text-foreground",
+                !comprobada && "hover:border-border hover:bg-muted/40",
                 elegida && !comprobada && "border-primary bg-primary/10",
                 revelada && opcion.correcta && "border-success/60 bg-success/10",
                 revelada && !opcion.correcta && "border-destructive/50 bg-destructive/10",
@@ -89,24 +96,40 @@ export function BloquePregunta({
               <input
                 type={variasCorrectas ? "checkbox" : "radio"}
                 name={`pregunta-${enunciado.slice(0, 24)}`}
-                className="mt-0.5 size-5 accent-primary"
+                className="peer sr-only"
                 checked={elegida}
                 disabled={comprobada}
                 onChange={() => alternar(indice)}
               />
-              <span className="flex-1 text-foreground">{opcion.texto}</span>
-              {revelada && (
-                <span aria-hidden="true">
-                  {opcion.correcta ? (
-                    <Check className="size-5 text-success" />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "flex size-7 shrink-0 items-center justify-center rounded-2xl border font-mono text-xs font-bold transition-colors",
+                  "border-border/80 bg-muted/30 text-muted-foreground",
+                  "peer-focus-visible:ring-2 peer-focus-visible:ring-ring/60",
+                  !comprobada && "group-hover:border-primary/40 group-hover:text-foreground",
+                  elegida && !comprobada && "border-primary bg-primary text-primary-foreground",
+                  revelada && opcion.correcta && "border-success bg-success text-white",
+                  revelada &&
+                    !opcion.correcta &&
+                    "border-destructive bg-destructive text-white"
+                )}
+              >
+                {revelada ? (
+                  opcion.correcta ? (
+                    <Check className="size-4" />
                   ) : (
-                    <X className="size-5 text-destructive" />
-                  )}
-                </span>
-              )}
+                    <X className="size-4" />
+                  )
+                ) : (
+                  letra
+                )}
+              </span>
+              <span className="flex-1">{opcion.texto}</span>
             </label>
           );
         })}
+
       </fieldset>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
