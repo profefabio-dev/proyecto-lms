@@ -17,6 +17,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     courses: {
       findMany: vi.fn(),
+      findFirst: vi.fn(),
     },
     contents: {
       findMany: vi.fn(),
@@ -157,15 +158,19 @@ describe("BuscarPage (US17)", () => {
       (prisma.contents.findMany as any).mockResolvedValue([]);
     });
 
-    it("busca el curso por el comienzo de su id, solo entre los PUBLICADOS", async () => {
-      (prisma.courses.findMany as any).mockResolvedValueOnce([CURSO]).mockResolvedValueOnce([]);
+    it("busca el curso por su código exacto, solo entre los PUBLICADOS", async () => {
+      // US51 (03/12/2026): el código es una columna con índice único, así
+      // que esto es una igualdad y no un `startsWith` sobre el id. Antes
+      // había que traerse los candidatos y confirmar en memoria.
+      (prisma.courses.findFirst as any).mockResolvedValue(CURSO);
+      (prisma.courses.findMany as any).mockResolvedValue([]);
 
       await BuscarPage(buildSearchParams("C8E1-4B2D"));
 
-      expect(prisma.courses.findMany).toHaveBeenNthCalledWith(1, {
+      expect(prisma.courses.findFirst).toHaveBeenCalledWith({
         where: {
           estado: "PUBLICADO",
-          id: { startsWith: "c8e14b2d", mode: "insensitive" },
+          codigo: { equals: "c8e14b2d", mode: "insensitive" },
         },
         select: {
           id: true,
@@ -193,12 +198,15 @@ describe("BuscarPage (US17)", () => {
     it("sigue haciendo además la búsqueda normal con el código como texto", async () => {
       // Un código podría aparecer escrito en el título de una lección; no se
       // pierde nada por buscarlo también.
+      (prisma.courses.findFirst as any).mockResolvedValue(null);
       (prisma.courses.findMany as any).mockResolvedValue([]);
 
       await BuscarPage(buildSearchParams("C8E1-4B2D"));
 
-      expect(prisma.courses.findMany).toHaveBeenCalledTimes(2);
-      expect((prisma.courses.findMany as any).mock.calls[1][0].where).toHaveProperty("inscritos");
+      // La consulta por código ya no es un `findMany`, así que la única que
+      // queda es la búsqueda de texto entre los cursos del estudiante.
+      expect(prisma.courses.findMany).toHaveBeenCalledTimes(1);
+      expect((prisma.courses.findMany as any).mock.calls[0][0].where).toHaveProperty("inscritos");
     });
   });
 });

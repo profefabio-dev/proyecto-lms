@@ -4,7 +4,40 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
-Última sesión: **3 de diciembre de 2026.** Dos cosas.
+Última sesión: **3 de diciembre de 2026.** Cuatro cosas.
+
+**Los bloques de lección no funcionaban, y se vio al mirarlos.** Se publicó la primera lección de
+prueba en el sitio desplegado y los `:::` salieron en crudo: un `<textarea>` manda los saltos como
+`\r\n`, así que la línea de cierre llegaba como `":::\r"` y ningún bloque cerraba. Las 17 pruebas
+pasaban porque usaban `\n` — **el texto de prueba nunca había pasado por un formulario**. Arreglado
+(`bcfbfbc`) con tres pruebas que fallan con el código viejo. Quedó publicada en el curso de ensayo
+la lección **"Prueba de bloques (borrar después)"**, sin sección.
+
+**La revisión del barrido de roles**, que estaba sin confirmar al abrir la sesión: 41 archivos,
+1028 líneas, casi todas de estilos. **Sin retrocesos** —`tsc` y `eslint` iguales a la línea base,
+pruebas idénticas, un aviso menos— y un hallazgo que vale más que el barrido: **"matricular un salón
+completo" no existía**, porque `EnrollGroupDialog` estaba importado y nunca renderizado. Cuarta vez
+con la misma forma; quedó como **regla 24** de `AGENTS.md`. También se repuso en `progress.md` la
+entrada de US56 capa B, que la pasada de documentación del 02/12 se había llevado.
+
+**Y se cerró esa puerta:** se quitaron las 19 importaciones sin usar y **`no-unused-vars` pasó de
+aviso a error**, con `^_` para lo que no se usa a propósito. Se comprobó que la regla muerde. De
+ahora en adelante una importación que sobra rompe el CI.
+
+**US51, la deuda de seguridad más vieja, cerrada.** El código de clase deja de derivarse del id del
+curso —y por eso no se podía revocar— y pasa a ser **columna propia, aleatoria, única e indexada**,
+con botón de restablecer. La migración rellena los cursos existentes con el código que ya tenían.
+Buscar por código es ahora igualdad contra el índice en vez de recorrer todos los publicados, y
+`esFormaDeCodigo` mira el alfabeto: *"robotica"* ya no se consulta como si fuera un código.
+27 pruebas nuevas; **sin un solo fallo nuevo** comparando nombres de pruebas, no totales.
+
+**Sin confirmar al cerrar:** los 18 archivos de US51, con su migración. La migración **va antes del
+push** (`npx prisma migrate deploy` + `generate`): si sube el código primero, producción consulta
+una columna que allá no existe.
+
+---
+
+Sesión anterior: **3 de diciembre de 2026, primera parte.** Dos cosas.
 
 **Los bloques de lección no funcionaban, y se vio al mirarlos.** Se publicó la primera lección de
 prueba en el sitio desplegado y los `:::` salieron en crudo: un `<textarea>` manda los saltos como
@@ -313,30 +346,25 @@ Confirmar con `git log --oneline -1` antes de tocar nada.
 
 ## Mañana se arranca por aquí
 
-**1. Mirar los bloques de US56-B en pantalla.** Es lo único construido ayer que **nadie ha visto
-dibujado**: el entorno de nube no puede compilar la app porque no puede generar el cliente de
-Prisma. Editar una lección de prueba, pegar el ejemplo de la chuleta que está bajo el campo, y
-abrirla como estudiante. Lo que hay que mirar: que la pregunta se pueda responder y reintentar, que
-la solución del "inténtalo" esté plegada, y que el dato en oro no se confunda con la tarjeta de
-consejo de una cita.
+**1. Una sola pasada por el navegador, con tres cosas para mirar**, y las tres llevan días
+esperando: el **barrido de diseño** (1028 líneas de estilos que nadie ha visto), los **bloques de
+lección** en la lección de prueba del curso de ensayo, y el **botón de cambiar el código** de US51.
+Nada de esto se puede medir desde la nube; solo se sabe mirándolo.
 
-**2. Terminar el día de pruebas, que es lo que más falta hace.** Quedan **B.5–B.8** y **E.1** (lado
-del estudiante), **C.1–C.4** (de vuelta como Tutor) y el **G** de Super Administrador. **Necesita
-que el docente inicie sesión**: las contraseñas las escribe él. El camino que se dejó montado es
-abrir el **navegador interno de Claude** —sesión aparte de su Chrome— con la cuenta del estudiante,
-y dejar el Tutor en Chrome; así no hay que cerrar ninguna de las dos. Del lado del Tutor **ya está
-todo listo y verificado**: la actividad abierta con 0 entregas, la evaluación publicada, y la ruta
-buena para B.7 es **"Crear con tecnología"** (3 cursos, 0 estudiantes) porque la otra ya tiene un
-estudiante asociado.
+**2. Terminar el día de pruebas**, que **necesita que el docente inicie sesión**: faltan **B.5–B.8**
+y **E.1** (lado del estudiante), **C.1–C.4** (de vuelta como Tutor) y el **G** de Super
+Administrador. El camino montado es el **navegador interno de Claude** para el estudiante y su
+Chrome para el Tutor, así no hay que cerrar ninguna de las dos sesiones. Del lado del Tutor **ya
+está todo verificado**: la actividad abierta con 0 entregas, la evaluación publicada, y la ruta
+buena para B.7 es **"Crear con tecnología"** (3 cursos, 0 estudiantes). **US51 agrega dos pasos**:
+copiar el código, entrar con él, y comprobar que al restablecerlo el anterior deja de servir.
 
-**3. Las dos de seguridad, que siguen esperando:** pasar las seis variables de Vercel de *Config* a
-*Secret*, y **rotar la contraseña de la base** en Supabase (Settings → Database → Reset database
-password), actualizando después `.env.local` y Vercel. La contraseña quedó visible en una captura.
+**3. Las dos de seguridad que siguen esperando:** pasar las seis variables de Vercel de *Config* a
+*Secret*, y **rotar la contraseña de la base** en Supabase, que quedó visible en una captura.
 
-Si en vez de probar se prefiere construir, lo que sigue en orden de valor: **US55** (plantilla de
-secciones y PDF, que comparte el problema del papel con la capa A de US56), **la capa C de US56**
-(lo lúdico, pendiente de decidir si se activa por curso o por grado) o **la columna `codigo` rotable
-de US51**, que es la deuda de seguridad más vieja sin cerrar.
+Si se prefiere construir en vez de probar: **US55** (plantilla de secciones y PDF, que comparte el
+problema del papel con la capa A de US56) o la **capa C de US56** (lo lúdico, pendiente de decidir
+si se activa por curso o por grado).
 
 ---
 

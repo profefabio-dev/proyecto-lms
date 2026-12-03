@@ -28,19 +28,19 @@ function cursoOriginal(): CursoOriginal {
 
 describe("datosDelCursoCopiado (US47)", () => {
   it("la copia nace en BORRADOR aunque el original esté publicado", () => {
-    expect(datosDelCursoCopiado(cursoOriginal(), "tutor-2").estado).toBe("BORRADOR");
+    expect(datosDelCursoCopiado(cursoOriginal(), "tutor-2", "NUEVO123").estado).toBe("BORRADOR");
   });
 
   it("la copia no nace compartida: volver a compartirla es decisión del adoptante", () => {
-    expect(datosDelCursoCopiado(cursoOriginal(), "tutor-2").compartible).toBe(false);
+    expect(datosDelCursoCopiado(cursoOriginal(), "tutor-2", "NUEVO123").compartible).toBe(false);
   });
 
   it("la copia pertenece a quien la adopta, no al autor", () => {
-    expect(datosDelCursoCopiado(cursoOriginal(), "tutor-2").tutorId).toBe("tutor-2");
+    expect(datosDelCursoCopiado(cursoOriginal(), "tutor-2", "NUEVO123").tutorId).toBe("tutor-2");
   });
 
   it("guarda de dónde salió y el crédito del autor", () => {
-    const copia = datosDelCursoCopiado(cursoOriginal(), "tutor-2");
+    const copia = datosDelCursoCopiado(cursoOriginal(), "tutor-2", "NUEVO123");
 
     expect(copia.origenCursoId).toBe("curso-original");
     expect(copia.origenAutor).toBe("Ana Ríos");
@@ -49,7 +49,7 @@ describe("datosDelCursoCopiado (US47)", () => {
   it("NUNCA arrastra inscripciones, entregas, notas ni intentos", () => {
     // La regla que esta historia no puede romper: eso es de los
     // estudiantes del otro docente.
-    const copia = datosDelCursoCopiado(cursoOriginal(), "tutor-2") as Record<string, unknown>;
+    const copia = datosDelCursoCopiado(cursoOriginal(), "tutor-2", "NUEVO123") as Record<string, unknown>;
 
     for (const campo of ["inscritos", "entregas", "notas", "intentos", "contentViews"]) {
       expect(copia).not.toHaveProperty(campo);
@@ -190,5 +190,13 @@ describe("datosDelQuizCopiado (US47)", () => {
 
   it("no arrastra los intentos de los estudiantes del autor", () => {
     expect(datosDelQuizCopiado(quiz, "nueva-1")).not.toHaveProperty("intentos");
+  });
+
+  it("la copia estrena código propio y no hereda el del original", () => {
+    // Heredarlo dejaría a los estudiantes del autor entrando al curso del
+    // que lo adoptó, con el mismo código en dos cursos distintos.
+    const copia = datosDelCursoCopiado(cursoOriginal(), "tutor-2", "NUEVO123");
+
+    expect(copia.codigo).toBe("NUEVO123");
   });
 });

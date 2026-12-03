@@ -93,8 +93,16 @@ export function creditoDelAutor(tutor: { nombre: string; apellido: string }): st
  * antes de que sus estudiantes lo vean. Y nace con `compartible: false` —
  * compartir de nuevo una copia es una decisión suya, no algo heredado.
  */
-export function datosDelCursoCopiado(original: CursoOriginal, tutorIdDestino: string) {
+export function datosDelCursoCopiado(
+  original: CursoOriginal,
+  tutorIdDestino: string,
+  codigo: string
+) {
   return {
+    // US51 (03/12/2026): **la copia estrena código propio.** Heredar el del
+    // original dejaría a los estudiantes del autor entrando al curso del
+    // que lo adoptó, y al revés.
+    codigo,
     titulo: original.titulo,
     descripcion: original.descripcion,
     imagen: original.imagen,

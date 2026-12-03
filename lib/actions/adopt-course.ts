@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { conCodigoLibre } from "@/lib/codigo-unico";
 import { copiarDocumentoEnStorage, eliminarDocumentoDeStorage } from "@/lib/supabase/storage";
 import {
   datosDelCursoCopiado,
@@ -134,9 +135,15 @@ export async function adoptarCurso(
 
   try {
     nuevoCursoId = await prisma.$transaction(async (tx) => {
-      const copia = await tx.courses.create({
-        data: datosDelCursoCopiado(original as unknown as CursoOriginal, usuarioActual.id),
-      });
+      const copia = await conCodigoLibre(async (codigo) =>
+        tx.courses.create({
+          data: datosDelCursoCopiado(
+            original as unknown as CursoOriginal,
+            usuarioActual.id,
+            codigo
+          ),
+        })
+      );
 
       const { datos, posicionPorIdViejo } = seccionesCopiadas(original.secciones);
 

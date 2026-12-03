@@ -15,7 +15,6 @@ import {
   esFormaDeCodigo,
   filtroPorCodigoCurso,
   formatearCodigoCurso,
-  cursosQueCoinciden,
   normalizarCodigoCurso,
 } from "@/lib/course-code";
 import { AppShell } from "@/components/app-shell";
@@ -73,8 +72,10 @@ export default async function BuscarPage({
   let cursoDelCodigo: CursoDelCodigo | null = null;
 
   if (codigoBuscado !== null) {
-    const candidatos: CursoDelCodigo[] = await prisma.courses.findMany({
-      where: { estado: "PUBLICADO", id: filtroPorCodigoCurso(codigoBuscado) },
+    // US51 (03/12/2026): igualdad exacta contra la columna `codigo`, que
+    // tiene índice único — el índice ya garantiza que hay cero o uno.
+    cursoDelCodigo = await prisma.courses.findFirst({
+      where: { estado: "PUBLICADO", codigo: filtroPorCodigoCurso(codigoBuscado) },
       select: {
         id: true,
         titulo: true,
@@ -83,11 +84,6 @@ export default async function BuscarPage({
         inscritos: { where: { userId: usuarioActual.id }, select: { id: true } },
       },
     });
-
-    // Igual que la acción: coincidencia exacta y única. Si dos cursos
-    // coincidieran, no se muestra ninguno en vez de mostrar el que sea.
-    const exactos = cursosQueCoinciden(candidatos, codigoBuscado);
-    cursoDelCodigo = exactos.length === 1 ? exactos[0] : null;
   }
 
   // US17: la búsqueda solo mira los cursos donde el estudiante está inscrito
@@ -180,7 +176,7 @@ export default async function BuscarPage({
               descripcion: cursoDelCodigo.descripcion,
               autor: `${cursoDelCodigo.tutor.nombre} ${cursoDelCodigo.tutor.apellido}`,
             }}
-            codigo={formatearCodigoCurso(cursoDelCodigo.id)}
+            codigo={formatearCodigoCurso(codigoBuscado ?? "")}
             yaInscrito={cursoDelCodigo.inscritos.length > 0}
           />
         )}

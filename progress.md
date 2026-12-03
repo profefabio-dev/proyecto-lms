@@ -2,7 +2,67 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-03 — **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-03 — **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## US51 — el código de clase que se puede cambiar (03/12/2026)
+
+Era **la deuda de seguridad más vieja sin cerrar**, anotada desde el 26/11. El código de clase se
+derivaba del id del curso: los primeros ocho caracteres de su UUID. Cómodo —todos los cursos tenían
+código desde el primer día, sin columna ni migración— y con una consecuencia que no se puede dejar
+en producción con menores de edad: **no se podía revocar**. Si se filtraba al grupo de WhatsApp de
+otro colegio, el docente no tenía ninguna salida salvo rehacer el curso entero. Google Classroom
+permite restablecerlo y Moodle cambiar la clave de inscripción **precisamente porque esto pasa**.
+
+### La columna, y la migración que no le cambia el código a nadie
+
+`Courses.codigo`: aleatorio, único, indexado. La migración **rellena los cursos que ya existen con
+el código que ya tenían** —los ocho caracteres de siempre— en vez de darles uno nuevo. Una migración
+no le cambia el código por la espalda a un docente que ya lo proyectó en clase; cambiarlo es una
+decisión suya, y para eso está el botón.
+
+Los códigos nuevos salen de un alfabeto **sin `O`, `I` ni `L`**: el código se proyecta en el salón y
+se copia a mano, y una O que es un cero es un estudiante que no entra y un docente que no entiende
+por qué. Se generan con `crypto.getRandomValues` y no con `Math.random()` — un código adivinable es
+una puerta a un curso con menores dentro.
+
+### Restablecer no desinscribe a nadie, y se dice antes
+
+El botón pregunta antes, y lo que dice importa: **el código viejo deja de funcionar en ese
+instante**, y quien ya esté inscrito sigue dentro. Son dos problemas distintos y mezclarlos sería
+una sorpresa muy cara — *"cambié el código y perdí a mi grupo"*. Para sacar a alguien ya existe la
+lista de inscritos.
+
+### Tres cosas que se arreglaron solas al tener columna
+
+- **Buscar por código es una igualdad exacta contra un índice.** Antes había que traerse **todos**
+  los cursos publicados de la plataforma y filtrarlos en memoria, porque un prefijo de un id no se
+  puede indexar. Con cien cursos daba igual; con mil era una página lenta.
+- **`esFormaDeCodigo` mira el alfabeto y no solo el largo.** Contar ocho caracteres daba por código
+  cualquier palabra de ocho letras: *"robotica"* se iba a la base a buscarse. Las vocales que el
+  alfabeto no tiene —la o, la i— son justamente las que casi ninguna palabra del español esquiva.
+  Lo encontró una prueba que escribí mal: la afirmación era la correcta y el código era el que
+  estaba flojo.
+- **Un curso adoptado estrena código propio.** Heredar el del original habría dejado a los
+  estudiantes del autor entrando al curso del que lo adoptó.
+
+### El reintento, y por qué no se consulta antes
+
+`conCodigoLibre` reintenta cuando el índice único rechaza un código. **No** consulta si el código
+existe antes de escribirlo: mirar y después escribir deja una rendija entre las dos cosas, y dos
+cursos creados a la vez pueden ver "libre" el mismo código. Quien decide es el índice. Si se agotan
+los cinco intentos, el error sale: un curso sin código o con uno repetido sería peor que un fallo
+que el docente ve.
+
+Reconoce la colisión **por la forma del error** (`code === "P2002"` y `target` con `codigo`) y no
+con `instanceof Prisma.PrismaClientKnownRequestError`, porque esa clase vive en el cliente generado
+y ataría el archivo —y sus pruebas— a tener `prisma generate` corrido.
+
+### Verificación
+
+27 pruebas nuevas entre `course-code` y `codigo-unico`, `tsc` y `eslint` limpios, y la suite **sin
+un solo fallo nuevo** contra la línea base, comparando los nombres de las pruebas que fallan y no
+solo el total: las dos que se rompieron eran del buscador y afirmaban el `startsWith` sobre el id,
+que es justo lo que esta historia vino a quitar.
 
 ## Revisión del barrido de roles — 03/12/2026
 

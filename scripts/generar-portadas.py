@@ -1379,8 +1379,13 @@ CATALOGO = [
     ("informatica-general", "Informática general", "Tecnología e Informática", "tecnologia",
      ["informatica", "tecnologia", "computacion", "tic"]),
     ("ciberseguridad", "Ciberseguridad", "Tecnología e Informática", "tecnologia",
-     ["ciberseguridad", "seguridad informatica", "hacker", "contrasena", "privacidad",
-      "antivirus"]),
+     # "seguridad en internet" y "seguridad digital" se agregaron el
+     # 03/12/2026: un curso llamado "Ciudadania digital y seguridad en
+     # internet" proponia la balanza de etica y valores, porque "ciudadania"
+     # era la unica clave que coincidia. Las dos son mas largas, asi que
+     # ganan.
+     ["ciberseguridad", "seguridad en internet", "seguridad informatica", "seguridad digital",
+      "hacker", "contrasena", "privacidad", "antivirus"]),
     ("bases-de-datos", "Bases de datos", "Tecnología e Informática", "tecnologia",
      ["base de datos", "bases de datos", "sql", "mysql", "consultas sql"]),
     ("videojuegos", "Videojuegos", "Tecnología e Informática", "tecnologia",

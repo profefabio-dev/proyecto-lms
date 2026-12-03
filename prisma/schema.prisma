@@ -150,6 +150,12 @@ model Espacios {
 
 model Courses {
   id          String      @id @default(uuid())
+  // US51 (03/12/2026): el código de clase, aleatorio y **reemplazable**.
+  // Antes se derivaba del id del curso, así que no se podía revocar: si se
+  // filtraba, la única salida era rehacer el curso. Único e indexado para
+  // poder buscarlo por igualdad exacta. Los cursos anteriores a la
+  // migración conservan el código que ya tenían — ver el `.sql`.
+  codigo      String      @unique
   titulo      String
   descripcion String
   imagen      String?

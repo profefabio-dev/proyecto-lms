@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { conCodigoLibre } from "@/lib/codigo-unico";
 import { esPortadaDeBiblioteca, rutaDePortada } from "@/lib/portadas";
 import {
   esTipoImagenPermitido,
@@ -103,15 +104,20 @@ export async function crearCurso(
   }
 
   try {
-    const curso = await prisma.courses.create({
-      data: {
-        titulo: parsed.data.titulo,
-        descripcion: parsed.data.descripcion,
-        imagen,
-        estado: parsed.data.estado,
-        tutorId: usuarioActual.id,
-      },
-    });
+    // US51 (03/12/2026): el código de clase ya no sale del id, así que hay
+    // que pedirle uno libre a la base. Ver `lib/codigo-unico.ts`.
+    const curso = await conCodigoLibre(async (codigo) =>
+      prisma.courses.create({
+        data: {
+          titulo: parsed.data.titulo,
+          descripcion: parsed.data.descripcion,
+          imagen,
+          estado: parsed.data.estado,
+          tutorId: usuarioActual.id,
+          codigo,
+        },
+      })
+    );
 
     revalidatePath("/tutor/cursos");
 

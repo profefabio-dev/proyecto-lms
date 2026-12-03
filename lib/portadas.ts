@@ -47,7 +47,7 @@ export const PORTADAS: readonly Portada[] = [
   { id: "hardware", nombre: "Hardware y mantenimiento", area: "Tecnología e Informática", claves: ["hardware", "mantenimiento", "computador", "partes", "ensamble"] },
   { id: "diseno-digital", nombre: "Diseño y creación digital", area: "Tecnología e Informática", claves: ["diseno", "creacion digital", "imagen", "video", "edicion", "multimedia", "foto"] },
   { id: "informatica-general", nombre: "Informática general", area: "Tecnología e Informática", claves: ["informatica", "tecnologia", "computacion", "tic"] },
-  { id: "ciberseguridad", nombre: "Ciberseguridad", area: "Tecnología e Informática", claves: ["ciberseguridad", "seguridad informatica", "hacker", "contrasena", "privacidad", "antivirus"] },
+  { id: "ciberseguridad", nombre: "Ciberseguridad", area: "Tecnología e Informática", claves: ["ciberseguridad", "seguridad en internet", "seguridad informatica", "seguridad digital", "hacker", "contrasena", "privacidad", "antivirus"] },
   { id: "bases-de-datos", nombre: "Bases de datos", area: "Tecnología e Informática", claves: ["base de datos", "bases de datos", "sql", "mysql", "consultas sql"] },
   { id: "videojuegos", nombre: "Videojuegos", area: "Tecnología e Informática", claves: ["videojuego", "videojuegos", "gamificacion", "unity", "godot"] },
   { id: "modelado-3d", nombre: "Modelado e impresión 3D", area: "Tecnología e Informática", claves: ["modelado 3d", "impresion 3d", "modelado", "tinkercad", "blender", "3d"] },

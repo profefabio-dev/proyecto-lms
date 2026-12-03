@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import {
   LARGO_CODIGO_CURSO,
-  cursosQueCoinciden,
   filtroPorCodigoCurso,
   normalizarCodigoCurso,
 } from "@/lib/course-code";
@@ -116,10 +115,14 @@ export async function unirseACursoConCodigo(
     tutor: { espacioId: string | null };
   };
 
-  const cursosCandidatos: CursoCandidato[] = await prisma.courses.findMany({
+  // US51 (03/12/2026): el código es una columna con índice único, así que
+  // esto es una igualdad exacta y devuelve cero cursos o uno. Antes había
+  // que traerse todos los cursos publicados y filtrarlos en memoria, porque
+  // el código era un prefijo del id y un prefijo no se indexa.
+  const coincidencias: CursoCandidato[] = await prisma.courses.findMany({
     where: {
       estado: EstadoCurso.PUBLICADO,
-      id: filtroPorCodigoCurso(codigoLimpio),
+      codigo: filtroPorCodigoCurso(codigoLimpio),
     },
     select: {
       id: true,
@@ -127,8 +130,6 @@ export async function unirseACursoConCodigo(
       tutor: { select: { espacioId: true } },
     },
   });
-
-  const coincidencias = cursosQueCoinciden(cursosCandidatos, codigoLimpio);
 
   if (coincidencias.length === 0) {
     return {

@@ -712,7 +712,11 @@ export default async function CursoDetallePage({
           </div>
 
           {/* US51: CÓDIGO DE CLASE PARA AUTO-INSCRIPCIÓN */}
-          <CourseClassCodeCard courseId={curso.id} tituloCurso={curso.titulo} />
+          <CourseClassCodeCard
+            courseId={curso.id}
+            codigoCurso={curso.codigo}
+            tituloCurso={curso.titulo}
+          />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Asignar nuevos estudiantes */}
