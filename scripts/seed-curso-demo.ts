@@ -29,6 +29,7 @@
 import { randomUUID } from "node:crypto";
 import { Rol, TipoContenido, EstadoSeccion, EstadoCurso } from "@prisma/client";
 import { prisma } from "../lib/prisma";
+import { conCodigoLibre } from "../lib/codigo-unico";
 import { supabaseAdmin } from "../lib/supabase/admin";
 import { createSyncedUser } from "../lib/supabase/sync-user";
 import { generarPasswordTemporal } from "../lib/auth/generar-password-temporal";
@@ -178,16 +179,21 @@ async function main() {
   }
 
   // 3. El curso.
-  const curso = await prisma.courses.create({
-    data: {
-      titulo: TITULO_CURSO,
-      descripcion:
-        "Curso sembrado automáticamente para recorrer la plataforma completa: contenido de los tres tipos, secciones, una actividad evaluable y una evaluación automática.",
-      imagen: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800",
-      tutorId: tutor.id,
-      estado: EstadoCurso.PUBLICADO,
-    },
-  });
+  // US51 (03/12/2026): el codigo de clase ya no sale del id; hay que
+  // pedirle uno libre a la base. Ver `lib/codigo-unico.ts`.
+  const curso = await conCodigoLibre(async (codigo) =>
+    prisma.courses.create({
+      data: {
+        titulo: TITULO_CURSO,
+        descripcion:
+          "Curso sembrado automáticamente para recorrer la plataforma completa: contenido de los tres tipos, secciones, una actividad evaluable y una evaluación automática.",
+        imagen: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800",
+        tutorId: tutor.id,
+        estado: EstadoCurso.PUBLICADO,
+        codigo,
+      },
+    })
+  );
 
   await prisma.courseUsers.createMany({
     data: estudiantes.map((estudiante) => ({ courseId: curso.id, userId: estudiante.id })),

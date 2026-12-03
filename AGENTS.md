@@ -120,6 +120,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     **`no-unused-vars` es error y no aviso**, asi que una importacion que sobra rompe el CI; para
     decir "no se usa a proposito" se antepone `_` al nombre.
 
+25. **Lo que TypeScript no ve aqui, lo ve Vercel —y para entonces ya es tarde** (03/12/2026).
+    `prisma generate` no corre en el contenedor, asi que `prisma` queda sin tipos y un
+    `create` al que le falta una columna obligatoria **compila limpio aqui y rompe la
+    compilacion en Vercel**. Paso con US51: `codigo` quedo `NOT NULL` en la base, tres
+    scripts de siembra se fueron sin el, el despliegue fallo, produccion se quedo en el
+    commit anterior y **crear un curso dejo de funcionar** durante una hora. Dos
+    consecuencias: al agregar una columna obligatoria, **buscar en todo el repo cada sitio
+    que crea esa tabla** —scripts de siembra incluidos, aunque no sean parte de la
+    aplicacion—, y dejar una prueba que lea el texto del codigo fuente, no los tipos
+    (`lib/codigo-en-cada-curso.test.ts` es el modelo). Y despues de cada push,
+    **mirar que el despliegue haya quedado verde**: un build rojo con la migracion ya
+    corrida deja produccion rota sin que nadie avise.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el

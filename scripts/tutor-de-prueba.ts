@@ -54,6 +54,7 @@ import { createSyncedUser, resetSyncedUserPassword } from "../lib/supabase/sync-
 import { generarPasswordTemporal } from "../lib/auth/generar-password-temporal";
 import { componerCodigo } from "../lib/code-content";
 import { faltaParaCompartir, mensajeDeRequisitos } from "../lib/course-shareable";
+import { conCodigoLibre } from "../lib/codigo-unico";
 
 const args = process.argv.slice(2);
 const crear = args.includes("--crear");
@@ -322,19 +323,24 @@ async function crearTodo() {
   if (compartido) {
     console.log(`El curso "${CURSO_COMPARTIDO}" ya existía, lo dejo como está.`);
   } else {
-    compartido = await prisma.courses.create({
-      data: {
-        titulo: CURSO_COMPARTIDO,
-        descripcion: DESCRIPCION_COMPARTIDO,
-        imagen: PORTADA,
-        tutorId: tutor.id,
-        estado: EstadoCurso.PUBLICADO,
-        // Se comparte desde el principio, pero **sin verificar**: poner el
-        // sello es el paso G.2 del recorrido.
-        compartible: true,
-        verificado: false,
-      },
-    });
+    // US51 (03/12/2026): el codigo de clase ya no sale del id; hay que
+    // pedirle uno libre a la base. Ver `lib/codigo-unico.ts`.
+    compartido = await conCodigoLibre(async (codigo) =>
+      prisma.courses.create({
+        data: {
+          titulo: CURSO_COMPARTIDO,
+          descripcion: DESCRIPCION_COMPARTIDO,
+          imagen: PORTADA,
+          tutorId: tutor.id,
+          estado: EstadoCurso.PUBLICADO,
+          // Se comparte desde el principio, pero **sin verificar**: poner el
+          // sello es el paso G.2 del recorrido.
+          compartible: true,
+          verificado: false,
+          codigo,
+        },
+      })
+    );
 
     const secciones = [];
     for (const [indice, titulo] of ["Antes de armar nada", "Manos a la obra"].entries()) {
@@ -555,19 +561,22 @@ async function crearTodo() {
   if (privado) {
     console.log(`El curso "${CURSO_PRIVADO}" ya existía.`);
   } else {
-    privado = await prisma.courses.create({
-      data: {
-        titulo: CURSO_PRIVADO,
-        descripcion:
-          "Curso publicado para los estudiantes de este tutor, pero que su autor nunca " +
-          "marcó como compartible. Existe solo para comprobar que conocer su id no " +
-          "alcanza para verlo desde el catálogo.",
-        imagen: PORTADA,
-        tutorId: tutor.id,
-        estado: EstadoCurso.PUBLICADO,
-        compartible: false,
-      },
-    });
+    privado = await conCodigoLibre(async (codigo) =>
+      prisma.courses.create({
+        data: {
+          titulo: CURSO_PRIVADO,
+          descripcion:
+            "Curso publicado para los estudiantes de este tutor, pero que su autor nunca " +
+            "marcó como compartible. Existe solo para comprobar que conocer su id no " +
+            "alcanza para verlo desde el catálogo.",
+          imagen: PORTADA,
+          tutorId: tutor.id,
+          estado: EstadoCurso.PUBLICADO,
+          compartible: false,
+          codigo,
+        },
+      })
+    );
     console.log(`Curso sin compartir creado: "${CURSO_PRIVADO}"`);
   }
 

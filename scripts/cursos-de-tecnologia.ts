@@ -32,6 +32,7 @@ import { prisma } from "../lib/prisma";
 import { supabaseAdmin } from "../lib/supabase/admin";
 import { BUCKET_DOCUMENTOS } from "../lib/supabase/storage";
 import { componerCodigo } from "../lib/code-content";
+import { conCodigoLibre } from "../lib/codigo-unico";
 
 const args = process.argv.slice(2);
 const borrar = args.includes("--borrar");
@@ -1418,15 +1419,20 @@ async function crearCursos() {
       continue;
     }
 
-    const curso = await prisma.courses.create({
-      data: {
-        titulo: definicion.titulo,
-        descripcion: definicion.descripcion,
-        imagen: definicion.imagen,
-        tutorId: tutor.id,
-        estado: EstadoCurso.PUBLICADO,
-      },
-    });
+    // US51 (03/12/2026): el codigo de clase ya no sale del id; hay que
+    // pedirle uno libre a la base. Ver `lib/codigo-unico.ts`.
+    const curso = await conCodigoLibre(async (codigo) =>
+      prisma.courses.create({
+        data: {
+          titulo: definicion.titulo,
+          descripcion: definicion.descripcion,
+          imagen: definicion.imagen,
+          tutorId: tutor.id,
+          estado: EstadoCurso.PUBLICADO,
+          codigo,
+        },
+      })
+    );
 
     const secciones = [];
     for (const [indice, s] of definicion.secciones.entries()) {

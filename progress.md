@@ -2,7 +2,43 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-03 — **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-03 — **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## Arreglo urgente — el despliegue de US51 falló y crear un curso quedó roto (03/12/2026)
+
+Se encontró **probando en producción**, en el paso C.4 del recorrido manual: al crear un curso de
+prueba, la plataforma respondió *"No se pudo crear el curso. Intenta de nuevo."* El registro de
+Vercel lo dijo con todas las letras: `Null constraint violation on the fields: (codigo)`.
+
+### Qué pasó, en orden
+
+1. La migración de US51 **sí corrió** contra la base de producción: `Courses.codigo` quedó
+   `NOT NULL`.
+2. La compilación de ese mismo commit en Vercel **falló** a los 37 segundos: cuatro errores de
+   TypeScript, todos iguales, todos en scripts de siembra que crean cursos sin `codigo`
+   (`cursos-de-tecnologia.ts`, `seed-curso-demo.ts` y dos sitios de `tutor-de-prueba.ts`).
+3. Producción se quedó sirviendo el commit anterior, que **no manda `codigo`** — contra una base
+   que ahora lo exige. Resultado: **ningún docente podía crear un curso**, y el mensaje de error no
+   decía por qué.
+
+El punto 3 es lo importante y es el que hay que recordar: una migración aplicada más un despliegue
+en rojo no dejan las cosas *como estaban*, las dejan **rotas**.
+
+### Por qué no se vio antes de subirlo
+
+`prisma generate` no corre en el contenedor donde se escribe el código —el proxy bloquea las
+descargas de Prisma—, así que `prisma` queda sin tipos y **un `create` al que le falta una columna
+obligatoria compila limpio ahí**. Quien se da cuenta es Vercel, que sí genera el cliente, y para
+entonces el commit ya está en `main`.
+
+### El arreglo, y la prueba que evita la repetición
+
+Los cuatro sitios pasan por `conCodigoLibre`, igual que la aplicación. Y se agregó
+`lib/codigo-en-cada-curso.test.ts`, que **lee el texto del código fuente** en vez de los tipos:
+recorre `lib/`, `app/` y `scripts/` y falla si encuentra un `courses.create` que no esté envuelto en
+`conCodigoLibre`. Es tosca a propósito; se comprobó que con los scripts sin arreglar señala
+exactamente los cuatro sitios que marcó Vercel. Queda como regla 25 de `AGENTS.md`, junto con la
+otra mitad de la lección: **después de cada push, mirar que el despliegue haya quedado verde.**
 
 ## US51 — el código de clase que se puede cambiar (03/12/2026)
 
