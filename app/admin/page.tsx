@@ -83,37 +83,56 @@ export default async function AdminPage() {
   ];
 
   return (
-    <AppShell usuario={usuarioActual}>
+    <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Panel" }]}>
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* Banner de bienvenida (mismo estilo que el panel del Tutor) */}
         <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <div className="relative z-10 space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="text-xs font-semibold uppercase tracking-wider">
-                Administrador
-              </Badge>
-              <span className="flex items-center gap-1 text-xs font-medium text-primary">
-                <Sparkles className="size-3.5" aria-hidden="true" /> Gestión de tu espacio
-              </span>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-xl space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="outline" className="text-xs font-semibold uppercase tracking-wider">
+                  Administrador
+                </Badge>
+                <span className="flex items-center gap-1 text-xs font-medium text-primary">
+                  <Sparkles className="size-3.5" aria-hidden="true" /> Gestión de tu espacio
+                </span>
+              </div>
+              <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+                Panel de Administrador
+              </h1>
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Hola, {usuarioActual.nombre}. Desde aquí supervisas a los tutores y a los usuarios de
+                tu espacio y consultas el estado general de los cursos.
+              </p>
             </div>
-            <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-              Panel de Administrador
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Hola, {usuarioActual.nombre}. Desde aquí supervisas a los tutores y a los usuarios de
-              tu espacio y consultas el estado general de los cursos.
-            </p>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <Link
+                href="/admin/tutores"
+                className={cn(buttonVariants({ size: "default" }), "gap-1.5 font-semibold")}
+              >
+                <UserCog className="size-4" aria-hidden="true" />
+                Gestionar tutores
+              </Link>
+              <Link
+                href="/admin/usuarios"
+                className={cn(buttonVariants({ variant: "outline", size: "default" }), "gap-1.5 font-semibold")}
+              >
+                <Users className="size-4 text-primary" aria-hidden="true" />
+                Ver usuarios
+              </Link>
+            </div>
           </div>
         </div>
 
-        <section aria-label="Indicadores generales" className="space-y-3">
-          <h2 className="font-heading text-lg font-bold text-foreground">Resumen de tu espacio</h2>
+        <section aria-label="Indicadores generales" className="space-y-4">
+          <h2 className="font-heading text-xl font-bold text-foreground">Resumen de tu espacio</h2>
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
             {indicadores.map((indicador) => {
               const Icono = indicador.icon;
               return (
-                <Card key={indicador.etiqueta} className="rounded-2xl border border-border/80 py-0 shadow-xs">
-                  <CardContent className="flex flex-col gap-3 p-4">
+                <Card key={indicador.etiqueta} className="rounded-2xl border border-border/80 py-0">
+                  <CardContent className="flex flex-col gap-3 p-6">
                     <div
                       className={cn(
                         "flex size-10 items-center justify-center rounded-2xl",
@@ -136,9 +155,9 @@ export default async function AdminPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-heading text-lg font-bold text-foreground">Herramientas del Administrador</h2>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
+          <h2 className="font-heading text-xl font-bold text-foreground">Herramientas del Administrador</h2>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-6">
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5">
                   <span className="flex size-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -159,7 +178,7 @@ export default async function AdminPage() {
               </Link>
             </div>
 
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-6">
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5">
                   <span className="flex size-9 items-center justify-center rounded-2xl bg-success-soft text-success">

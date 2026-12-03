@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Route, Users, BookOpen, ChevronRight } from "lucide-react";
+import { Route, Users, BookOpen, ArrowRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { CreateRutaForm } from "@/components/create-ruta-form";
@@ -59,55 +59,60 @@ export default async function RutasTutorPage() {
               message="Todavía no has creado ninguna ruta. Una ruta es una secuencia de tus cursos: por ejemplo informática básica, luego ofimática, luego robótica."
             />
           ) : (
-            <ul className="space-y-3">
+            <div className="grid gap-6 sm:grid-cols-2">
               {rutas.map((ruta) => (
-                <li key={ruta.id}>
-                  <Link
-                    href={`/tutor/rutas/${ruta.id}`}
-                    className="group flex items-center gap-4 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
-                  >
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                      <Route className="size-6" aria-hidden="true" />
-                    </span>
-
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">
-                          {ruta.titulo}
-                        </h3>
-                        <Badge
-                          variant={ruta.estado === "PUBLICADA" ? "success" : "warning"}
-                          className="font-semibold"
-                        >
-                          {ruta.estado === "PUBLICADA" ? "Publicada" : "Borrador"}
-                        </Badge>
-                      </div>
-
-                      <p className="line-clamp-1 text-sm text-muted-foreground">
-                        {ruta.descripcion}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-medium text-muted-foreground">
-                        <span className="flex items-center gap-1.5">
-                          <BookOpen className="size-3.5 text-muted-foreground" />
-                          {ruta._count.cursos} {ruta._count.cursos === 1 ? "curso" : "cursos"}
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          <Users className="size-3.5 text-muted-foreground" />
-                          {ruta._count.inscritos}{" "}
-                          {ruta._count.inscritos === 1 ? "estudiante" : "estudiantes"}
-                        </span>
-                      </div>
+                <Link
+                  key={ruta.id}
+                  href={`/tutor/rutas/${ruta.id}`}
+                  className="group flex flex-col justify-between space-y-4 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                        <Route className="size-5" aria-hidden="true" />
+                      </span>
+                      <Badge
+                        variant={ruta.estado === "PUBLICADA" ? "success" : "warning"}
+                        className="font-semibold"
+                      >
+                        {ruta.estado === "PUBLICADA" ? "Publicada" : "Borrador"}
+                      </Badge>
                     </div>
 
-                    <ChevronRight
-                      className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
+                    <div className="space-y-1">
+                      <h3 className="font-heading text-lg font-bold text-foreground transition-colors group-hover:text-primary line-clamp-1">
+                        {ruta.titulo}
+                      </h3>
+                      <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                        {ruta.descripcion}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs font-medium text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-4">
+                      <span className="flex items-center gap-1.5">
+                        <BookOpen className="size-3.5" aria-hidden="true" />
+                        {ruta._count.cursos} {ruta._count.cursos === 1 ? "curso" : "cursos"}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Users className="size-3.5" aria-hidden="true" />
+                        {ruta._count.inscritos}{" "}
+                        {ruta._count.inscritos === 1 ? "estudiante" : "estudiantes"}
+                      </span>
+                    </div>
+
+                    <span className="flex items-center gap-1 font-semibold text-primary">
+                      Administrar
+                      <ArrowRight
+                        className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                </Link>
               ))}
-            </ul>
+            </div>
           )}
         </section>
       </main>

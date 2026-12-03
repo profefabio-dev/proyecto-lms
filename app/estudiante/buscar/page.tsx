@@ -121,7 +121,7 @@ export default async function BuscarPage({
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Búsqueda" }]}>
       <main className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* CABECERA Y BUSCADOR */}
-        <div className="space-y-6 rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs">
+        <div className="space-y-6 rounded-2xl border border-border/80 bg-card p-6 sm:p-8">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="flex size-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -149,7 +149,7 @@ export default async function BuscarPage({
                 aria-label="Buscar en mis cursos"
               />
             </div>
-            <Button type="submit" size="lg" className="rounded-2xl font-bold px-6">
+            <Button type="submit" size="lg" className="font-bold px-6">
               Buscar
             </Button>
           </form>
@@ -245,7 +245,7 @@ export default async function BuscarPage({
                     <Link
                       key={curso.id}
                       href={`/estudiante/cursos/${curso.id}`}
-                      className="group flex items-center justify-between p-6 rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:bg-muted/30 transition-all shadow-xs"
+                      className="group flex items-center justify-between p-6 rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:bg-muted/30 transition-colors"
                     >
                       <div className="min-w-0 pr-3">
                         <p className="font-heading text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">
@@ -269,7 +269,7 @@ export default async function BuscarPage({
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="font-heading text-lg font-bold text-foreground flex items-center gap-2">
-                    <FileText className="size-4 text-emerald-500" />
+                    <FileText className="size-4 text-primary" />
                     Lecciones y Materiales
                   </h2>
                   <Badge variant="outline" className="text-xs font-semibold">
@@ -282,7 +282,7 @@ export default async function BuscarPage({
                     <li key={contenido.id}>
                       <Link
                         href={`/estudiante/cursos/${contenido.courseId}/lecciones/${contenido.id}`}
-                        className="group flex items-center justify-between p-3.5 rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:bg-muted/30 transition-all shadow-xs"
+                        className="group flex items-center justify-between p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:bg-muted/30 transition-colors"
                       >
                         <div className="min-w-0 pr-3 space-y-0.5">
                           <p className="font-heading text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">

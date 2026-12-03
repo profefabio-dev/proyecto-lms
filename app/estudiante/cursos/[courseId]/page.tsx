@@ -5,10 +5,8 @@ import {
   Inbox,
   ArrowLeft,
   ArrowRight,
-  Calendar,
   ClipboardList,
   ListChecks,
-  Lock,
   BookOpen,
   GraduationCap,
   PlayCircle,
@@ -257,12 +255,27 @@ export default async function CursoEstudiantePage({
                 Volver a Mis Cursos
               </Link>
 
-              <Badge
-                variant={progreso === 100 ? "success" : "default"}
-                className="text-xs font-semibold"
-              >
-                {progreso}% completado
-              </Badge>
+              <div className="flex flex-wrap items-center gap-2">
+                {curso._count.glosario > 0 && (
+                  <Link
+                    href={`/estudiante/cursos/${curso.id}/glosario`}
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "min-h-11 gap-1.5 font-semibold"
+                    )}
+                  >
+                    <BookA className="size-4 text-primary" aria-hidden="true" />
+                    Glosario ({curso._count.glosario})
+                  </Link>
+                )}
+
+                <Badge
+                  variant={progreso === 100 ? "success" : "default"}
+                  className="text-xs font-semibold"
+                >
+                  {progreso}% completado
+                </Badge>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -352,7 +365,7 @@ export default async function CursoEstudiantePage({
 
         {/* CONTINUAR / COMENZAR — US43 */}
         {leccionParaContinuar && (
-          <div className="rounded-2xl border border-primary/30 bg-card p-6 shadow-md transition-colors hover:border-primary/60">
+          <div className="rounded-2xl border border-primary/30 bg-card p-6 transition-colors hover:border-primary/60">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex-1 space-y-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold tracking-wide text-primary uppercase">
@@ -416,7 +429,7 @@ export default async function CursoEstudiantePage({
 
             {/* CONTENIDO SIN SECCIÓN */}
             {leccionesSueltas.length > 0 && (
-              <div className="space-y-4 rounded-2xl border border-border/80 bg-card/60 p-6 shadow-xs sm:p-6">
+              <div className="space-y-4 rounded-2xl border border-border/80 bg-card/60 p-6">
                 <div className="flex items-center gap-2.5">
                   <span className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                     <BookOpen className="size-4" />
@@ -426,7 +439,7 @@ export default async function CursoEstudiantePage({
                   </span>
                 </div>
 
-                <ul className="space-y-2">
+                <ul className="space-y-2.5">
                   {leccionesSueltas.map((leccion) => (
                     <LessonRow
                       key={leccion.id}
@@ -539,7 +552,7 @@ export default async function CursoEstudiantePage({
               <h2 className="font-heading text-xl font-bold text-foreground">Evaluaciones</h2>
             </div>
 
-            <ul className="space-y-3">
+            <ul className="space-y-2.5">
               {curso.quizzes.map((quiz) => {
                 const mejor = quiz.intentos[0] ?? null;
 

@@ -116,8 +116,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     "matricular un salon completo" no existia aunque la accion estuviera construida, autorizada y
     probada. Es la cuarta vez con la misma forma —los reportes que nadie leia, la ficha del catalogo
     sin sello, "Asignar estudiantes"—. Al terminar una historia, **abrir la pantalla y llegar al
-    control desde el navegador**; que la prueba pase no dice que haya camino. Conviene ademas
-    limpiar los avisos de `no-unused-vars` y subirlos a error: es lo unico que lo atrapa solo.
+    control desde el navegador**; que la prueba pase no dice que haya camino. Desde el 03/12/2026
+    **`no-unused-vars` es error y no aviso**, asi que una importacion que sobra rompe el CI; para
+    decir "no se usa a proposito" se antepone `_` al nombre.
 
 ## Documentación
 

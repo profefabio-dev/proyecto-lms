@@ -14,7 +14,7 @@ export function DataTable({
   anchoMinimo?: string;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border/80 bg-card shadow-xs">
+    <div className="overflow-x-auto rounded-2xl border border-border/80 bg-card">
       <table className="w-full border-collapse text-sm" style={{ minWidth: anchoMinimo }}>
         {children}
       </table>

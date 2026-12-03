@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, KeyRound, QrCode } from "lucide-react";
+import { Copy, Check, KeyRound } from "lucide-react";
 import { formatearCodigoCurso } from "@/lib/course-code";
 
 export function CourseClassCodeCard({
@@ -27,7 +27,7 @@ export function CourseClassCodeCard({
   };
 
   return (
-    <div className="rounded-2xl border border-primary/30 bg-card p-6 shadow-xs space-y-3">
+    <div className="rounded-2xl border border-primary/30 bg-card p-6 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="flex size-7 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -41,13 +41,13 @@ export function CourseClassCodeCard({
         <button
           type="button"
           onClick={copiarAlPortapapeles}
-          className="inline-flex items-center gap-1.5 rounded-2xl border border-border/80 bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors shadow-2xs"
+          className="inline-flex items-center gap-1.5 rounded-[6px] border border-border/80 bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
           title="Copiar código al portapapeles"
         >
           {copiado ? (
             <>
-              <Check className="size-3.5 text-emerald-500" />
-              <span className="text-emerald-500 font-bold">¡Copiado!</span>
+              <Check className="size-3.5 text-success" />
+              <span className="text-success font-bold">¡Copiado!</span>
             </>
           ) : (
             <>

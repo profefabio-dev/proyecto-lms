@@ -55,7 +55,7 @@ export function CourseCard({
       className="group/course-card block rounded-2xl outline-none animate-in fade-in slide-in-from-bottom-4 fill-mode-both focus-visible:ring-3 focus-visible:ring-ring/50"
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms`, animationDuration: "400ms" }}
     >
-      <Card className="h-full overflow-hidden rounded-2xl py-0 border border-border/80 shadow-xs transition-all duration-300 group-hover/course-card:-translate-y-1.5 group-hover/course-card:border-primary/40 group-hover/course-card:shadow-lg">
+      <Card className="h-full overflow-hidden rounded-2xl py-0 border border-border/80 transition-all duration-300 group-hover/course-card:-translate-y-1 group-hover/course-card:border-primary/40">
         {/* Encabezado visual con imagen o degradado temático */}
         <div className="relative overflow-hidden aspect-video w-full">
           {imagen ? (

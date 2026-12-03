@@ -5,12 +5,10 @@ import {
   Flame,
   Search,
   Trophy,
-  ArrowRight,
   Sparkles,
   CheckCircle2,
   PlayCircle,
   BarChart3,
-  GraduationCap,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
@@ -264,7 +262,7 @@ export default async function EstudiantePage() {
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Mis cursos" }]}>
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* BANNER DE BIENVENIDA Y RACHA */}
-        <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs">
+        <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2">
@@ -313,7 +311,10 @@ export default async function EstudiantePage() {
 
               <Link
                 href="/estudiante/buscar"
-                className="inline-flex h-11 items-center gap-2 rounded-2xl border border-border/80 bg-card px-4 text-xs font-semibold text-foreground transition-all hover:bg-muted hover:border-primary/40 shadow-xs"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "default" }),
+                  "min-h-11 gap-2 px-4 text-xs font-semibold"
+                )}
               >
                 <Search className="size-4 text-muted-foreground" />
                 Buscar
@@ -325,7 +326,7 @@ export default async function EstudiantePage() {
         {/* RESUMEN DE MÉTRICAS RÁPIDAS (KPIs) */}
         {totalCursos > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-xs flex items-center gap-3.5">
+            <div className="rounded-2xl border border-border/70 bg-card p-6 flex items-center gap-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <BookOpen className="size-5" />
               </div>
@@ -337,19 +338,19 @@ export default async function EstudiantePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-xs flex items-center gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20">
+            <div className="rounded-2xl border border-border/70 bg-card p-6 flex items-center gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-success-soft text-success">
                 <Trophy className="size-5" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium">Completados</p>
-                <p className="font-heading text-xl font-bold text-emerald-500">
+                <p className="font-heading text-xl font-bold text-success">
                   {cursosCompletados} de {totalCursos}
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-xs flex items-center gap-3.5">
+            <div className="rounded-2xl border border-border/70 bg-card p-6 flex items-center gap-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <CheckCircle2 className="size-5" />
               </div>
@@ -359,7 +360,7 @@ export default async function EstudiantePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-xs flex items-center gap-3.5">
+            <div className="rounded-2xl border border-border/70 bg-card p-6 flex items-center gap-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <BarChart3 className="size-5" />
               </div>
@@ -377,7 +378,7 @@ export default async function EstudiantePage() {
           <section className="lg:col-span-8 space-y-8">
             {/* TARJETA DESTACADA: "CONTINUAR APRENDIENDO" (Estilo Platzi) */}
             {cursoEnProgreso && (
-              <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-card p-6 shadow-md transition-all hover:border-primary/60">
+              <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-card p-6 transition-colors hover:border-primary/60">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                   <div className="space-y-3 flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -424,7 +425,7 @@ export default async function EstudiantePage() {
                       href={cursoEnProgreso.hrefContinuar}
                       className={cn(
                         buttonVariants({ size: "lg" }),
-                        "h-12 px-6 rounded-2xl font-bold shadow-sm gap-2 w-full sm:w-auto"
+                        "min-h-12 px-6 font-bold gap-2 w-full sm:w-auto"
                       )}
                     >
                       <PlayCircle className="size-5 fill-current" />

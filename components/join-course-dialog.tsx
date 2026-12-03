@@ -3,7 +3,7 @@
 import { useState, useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Plus, ArrowRight, CheckCircle2, X } from "lucide-react";
-import { unirseACursoConCodigo, type ResultadoUnirseCurso } from "@/lib/actions/join-course-by-code";
+import { unirseACursoConCodigo } from "@/lib/actions/join-course-by-code";
 import { esFormaDeCodigo } from "@/lib/course-code";
 import { Button } from "@/components/ui/button";
 

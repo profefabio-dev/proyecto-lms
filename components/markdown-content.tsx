@@ -187,7 +187,7 @@ export function MarkdownContent({
               <code className="font-mono text-sm text-foreground" {...props} />
             ) : (
               <code
-                className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-primary"
+                className="rounded-[6px] bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-primary"
                 {...props}
               />
             );

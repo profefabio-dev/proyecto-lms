@@ -232,9 +232,9 @@ export default async function RutaEstudiantePage({
                   {/* Nodo de la línea temporal */}
                   <div
                     className={cn(
-                      "absolute -left-6 sm:-left-8 top-5 flex size-6 sm:size-7 -translate-x-1/2 items-center justify-center rounded-full text-xs font-bold transition-all shadow-xs z-10",
+                      "absolute -left-6 sm:-left-8 top-5 flex size-6 sm:size-7 -translate-x-1/2 items-center justify-center rounded-full text-xs font-bold transition-all z-10",
                       completado
-                        ? "bg-emerald-500 text-white ring-4 ring-emerald-500/15"
+                        ? "bg-success text-primary-foreground ring-4 ring-success/20"
                         : esSiguiente
                           ? "bg-primary text-primary-foreground ring-4 ring-primary/20 animate-pulse"
                           : "bg-muted text-muted-foreground border border-border"
@@ -246,11 +246,11 @@ export default async function RutaEstudiantePage({
                   {/* Tarjeta del curso */}
                   <div
                     className={cn(
-                      "rounded-2xl border p-5 sm:p-6 transition-all duration-200 bg-card shadow-xs",
+                      "rounded-2xl border p-5 sm:p-6 transition-all duration-200 bg-card",
                       completado
-                        ? "border-emerald-500/30 hover:border-emerald-500/50"
+                        ? "border-success-border hover:border-success/60"
                         : esSiguiente
-                          ? "border-primary/50 shadow-md ring-1 ring-primary/20"
+                          ? "border-primary/60 ring-1 ring-primary/20"
                           : "border-border/80 hover:border-border"
                     )}
                   >
@@ -296,7 +296,7 @@ export default async function RutaEstudiantePage({
                               ? "Sin lecciones"
                               : `${paso.vistas} de ${paso.total} lecciones`}
                           </span>
-                          <span className={completado ? "text-emerald-500" : "text-primary"}>
+                          <span className={completado ? "text-success" : "text-primary"}>
                             {paso.progreso}%
                           </span>
                         </div>
@@ -318,7 +318,7 @@ export default async function RutaEstudiantePage({
                               variant: esSiguiente ? "default" : completado ? "outline" : "secondary",
                               size: "default",
                             }),
-                            "gap-2 font-bold rounded-2xl shrink-0"
+                            "gap-2 font-bold shrink-0"
                           )}
                         >
                           {completado ? "Repasar" : paso.vistas > 0 ? "Continuar" : "Empezar"}

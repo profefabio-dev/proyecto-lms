@@ -133,7 +133,7 @@ export default async function RutasEstudiantePage() {
               {misRutas.map((ruta) => (
                 <div
                   key={ruta.id}
-                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-primary/30 bg-card p-6 shadow-xs transition-all hover:border-primary/60 hover:shadow-md"
+                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-primary/30 bg-card p-6 transition-colors hover:border-primary/60"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-3">
@@ -185,7 +185,7 @@ export default async function RutasEstudiantePage() {
                         href={`/estudiante/rutas/${ruta.id}`}
                         className={cn(
                           buttonVariants({ size: "sm" }),
-                          "gap-1.5 font-bold rounded-2xl text-xs"
+                          "gap-1.5 font-bold text-xs"
                         )}
                       >
                         Continuar
@@ -218,7 +218,7 @@ export default async function RutasEstudiantePage() {
               {porEmpezar.map((ruta) => (
                 <div
                   key={ruta.id}
-                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center gap-2.5">

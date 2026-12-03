@@ -140,7 +140,7 @@ export function TakeQuizForm({
               type="button"
               variant="outline"
               onClick={() => window.location.reload()}
-              className="rounded-2xl font-semibold min-h-11 gap-2"
+              className="font-semibold min-h-11 gap-2"
             >
               <RotateCcw className="size-4" />
               Nuevo intento
@@ -149,7 +149,7 @@ export function TakeQuizForm({
             {courseId && (
               <Link
                 href={`/estudiante/cursos/${courseId}`}
-                className={cn(buttonVariants(), "rounded-2xl font-semibold min-h-11 gap-2")}
+                className={cn(buttonVariants(), "font-semibold min-h-11 gap-2")}
               >
                 <ArrowLeft className="size-4" />
                 Volver al curso

@@ -6,8 +6,6 @@ import {
   Bot,
   CheckCircle2,
   Code2,
-  Compass,
-  Cpu,
   Database,
   FileCheck2,
   Flame,
@@ -15,8 +13,6 @@ import {
   Laptop,
   Layers,
   Lightbulb,
-  Rocket,
-  Search,
   Sparkles,
   Users,
   Zap,
@@ -160,7 +156,7 @@ export default async function Home() {
             {usuarioAutenticado ? (
               <Link
                 href="/dashboard"
-                className={cn(buttonVariants(), "gap-2 font-medium min-h-10 touch:min-h-11 rounded-2xl")}
+                className={cn(buttonVariants(), "gap-2 font-medium min-h-10 touch:min-h-11")}
               >
                 Ir a mi Panel
                 <ArrowRight className="h-4 w-4" />
@@ -331,7 +327,7 @@ export default async function Home() {
                         </div>
                         <Link
                           href="/login"
-                          className={cn(buttonVariants({ size: "xs" }), "rounded-2xl text-xs font-semibold")}
+                          className={cn(buttonVariants({ size: "xs" }), "text-xs font-semibold")}
                         >
                           Continuar
                         </Link>

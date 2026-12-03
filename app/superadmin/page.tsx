@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Building2, Flag, Inbox } from "lucide-react";
+import { BookOpen, Building2, Flag, GraduationCap, Inbox, UserCog } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { Rol } from "@prisma/client";
@@ -154,75 +154,138 @@ export default async function SuperAdminPage() {
     },
   });
 
+  const espaciosActivos = espaciosConDetalle.filter((e) => e.estado === "ACTIVO").length;
+  const totalTutores = espaciosConDetalle.reduce((acc, e) => acc + e.cantidadTutores, 0);
+  const totalEstudiantes = espaciosConDetalle.reduce((acc, e) => acc + e.cantidadEstudiantes, 0);
+  const totalCursos = espaciosConDetalle.reduce((acc, e) => acc + e.cantidadCursos, 0);
+  const pendientesModeracion = porRevisar.length + cursosReportados.length;
+
   return (
-    <AppShell usuario={usuarioActual}>
+    <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Espacios" }]}>
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <PageHeader
           titulo="Espacios de docentes"
           descripcion="Cada espacio agrupa a un docente (o institución) con sus propios Administradores, Tutores y cursos, aislados del resto."
           icono={Building2}
           insignia={`${espaciosConDetalle.length} ${espaciosConDetalle.length === 1 ? "espacio" : "espacios"}`}
+          accion={<CreateEspacioForm />}
         />
 
-        <CreateEspacioForm />
+        <section aria-label="Resumen de la plataforma" className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-6">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <Building2 className="size-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Espacios activos</p>
+              <p className="font-heading text-xl font-bold text-foreground">
+                {espaciosActivos} de {espaciosConDetalle.length}
+              </p>
+            </div>
+          </div>
 
-        <DataTable anchoMinimo="48rem">
-          <thead>
-            <tr className="border-b border-border/60 bg-muted/40">
-              <Th primera>Nombre</Th>
-              <Th>Administrador</Th>
-              <Th>Tutores</Th>
-              <Th>Estudiantes</Th>
-              <Th>Cursos</Th>
-              <Th>Estado</Th>
-              <Th ultima>Acciones</Th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/50">
-            {espaciosConDetalle.length === 0 && (
-              <tr>
-                <Td colSpan={7} className="py-8 text-center text-muted-foreground">
-                  No hay espacios registrados todavía.
-                </Td>
+          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-6">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <UserCog className="size-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Tutores</p>
+              <p className="font-heading text-xl font-bold text-foreground">{totalTutores}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-6">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-success-soft text-success">
+              <GraduationCap className="size-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Estudiantes</p>
+              <p className="font-heading text-xl font-bold text-foreground">{totalEstudiantes}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-6">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <BookOpen className="size-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Cursos / Moderación</p>
+              <p className="font-heading text-xl font-bold text-foreground">
+                {totalCursos}{" "}
+                <span className="text-xs font-normal text-muted-foreground">
+                  ({pendientesModeracion} pend.)
+                </span>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Building2 className="size-5 text-primary" aria-hidden="true" />
+            <h2 className="font-heading text-xl font-bold text-foreground">
+              Espacios registrados
+            </h2>
+          </div>
+
+          <DataTable anchoMinimo="48rem">
+            <thead>
+              <tr className="border-b border-border/60 bg-muted/40">
+                <Th primera>Nombre</Th>
+                <Th>Administrador</Th>
+                <Th>Tutores</Th>
+                <Th>Estudiantes</Th>
+                <Th>Cursos</Th>
+                <Th>Estado</Th>
+                <Th ultima>Acciones</Th>
               </tr>
-            )}
-            {espaciosConDetalle.map((espacio) => (
-              <tr key={espacio.id} className="transition-colors hover:bg-muted/30">
-                <Td primera className="min-w-[10rem] font-medium text-foreground">
-                  {espacio.nombre}
-                </Td>
-                <Td>
-                  {espacio.administradorPrincipal ? (
-                    `${espacio.administradorPrincipal.nombre} ${espacio.administradorPrincipal.apellido}`
-                  ) : (
-                    <span className="text-muted-foreground">Sin administrador</span>
-                  )}
-                </Td>
-                <Td>{espacio.cantidadTutores}</Td>
-                <Td>{espacio.cantidadEstudiantes}</Td>
-                <Td>{espacio.cantidadCursos}</Td>
-                <Td>
-                  <Badge
-                    variant={espacio.estado === "ACTIVO" ? "success" : "secondary"}
-                    className="text-xs font-semibold"
-                  >
-                    {etiquetaEstado(espacio.estado)}
-                  </Badge>
-                </Td>
-                <Td ultima>
-                  <div className="flex flex-col items-start gap-2">
-                    <ToggleEspacioStatusForm espacioId={espacio.id} estadoActual={espacio.estado} />
-                    {espacio.administradorPrincipal && (
-                      <ResetEspacioAdminPasswordForm
-                        administradorId={espacio.administradorPrincipal.id}
-                      />
+            </thead>
+            <tbody className="divide-y divide-border/50">
+              {espaciosConDetalle.length === 0 && (
+                <tr>
+                  <Td colSpan={7} className="py-8 text-center text-muted-foreground">
+                    No hay espacios registrados todavía.
+                  </Td>
+                </tr>
+              )}
+              {espaciosConDetalle.map((espacio) => (
+                <tr key={espacio.id} className="transition-colors hover:bg-muted/30">
+                  <Td primera className="min-w-[10rem] font-medium text-foreground">
+                    {espacio.nombre}
+                  </Td>
+                  <Td>
+                    {espacio.administradorPrincipal ? (
+                      `${espacio.administradorPrincipal.nombre} ${espacio.administradorPrincipal.apellido}`
+                    ) : (
+                      <span className="text-muted-foreground">Sin administrador</span>
                     )}
-                  </div>
-                </Td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+                  </Td>
+                  <Td>{espacio.cantidadTutores}</Td>
+                  <Td>{espacio.cantidadEstudiantes}</Td>
+                  <Td>{espacio.cantidadCursos}</Td>
+                  <Td>
+                    <Badge
+                      variant={espacio.estado === "ACTIVO" ? "success" : "secondary"}
+                      className="text-xs font-semibold"
+                    >
+                      {etiquetaEstado(espacio.estado)}
+                    </Badge>
+                  </Td>
+                  <Td ultima>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ToggleEspacioStatusForm espacioId={espacio.id} estadoActual={espacio.estado} />
+                      {espacio.administradorPrincipal && (
+                        <ResetEspacioAdminPasswordForm
+                          administradorId={espacio.administradorPrincipal.id}
+                        />
+                      )}
+                    </div>
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        </section>
 
         {/* POR REVISAR — US49 (28/11/2026). Desde hoy nada entra al catálogo
             sin pasar por acá: el catálogo es el producto, y lo que circula

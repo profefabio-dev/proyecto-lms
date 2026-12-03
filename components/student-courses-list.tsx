@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { BookOpen, Search, Sparkles } from "lucide-react";
+import { BookOpen, Search } from "lucide-react";
 import { CourseCard } from "@/components/course-card";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state";
 import { JoinCourseDialog } from "@/components/join-course-dialog";
 

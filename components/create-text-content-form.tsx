@@ -83,7 +83,7 @@ export function CreateTextContentForm({ courseId }: { courseId: string }) {
             {/* US56-B: la chuleta va plegada. Es larga, y el docente que ya
                 sabe la sintaxis no tiene por qué ver quince renglones cada
                 vez que publica un texto. */}
-            <details className="rounded-xl border border-border/70 bg-muted/20">
+            <details className="rounded-2xl border border-border/70 bg-muted/20">
               <summary className="flex min-h-11 cursor-pointer items-center px-3 text-xs text-muted-foreground">
                 Admite Markdown, y tres bloques para que la lección se haga y no solo se lea
               </summary>

@@ -56,12 +56,12 @@ export function LessonCurriculum({
   terminosDelGlosario?: number;
 }) {
   return (
-    <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
+    <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-6">
       {/* Resumen de avance */}
       <div className="flex items-center gap-4">
         <div
           className={cn(
-            "flex size-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold shadow-xs",
+            "flex size-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold",
             progreso === 100 ? "bg-success text-background" : "bg-primary text-primary-foreground"
           )}
           aria-hidden="true"

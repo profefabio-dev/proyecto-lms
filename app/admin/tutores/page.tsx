@@ -3,14 +3,9 @@ import { UserCog, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { CreateTutorForm } from "@/components/create-tutor-form";
-import { EditEmailForm } from "@/components/edit-email-form";
-import { EditUserNameForm } from "@/components/edit-user-name-form";
-import { ResetPasswordForm } from "@/components/reset-password-form";
+import { AdminUsersTable } from "@/components/admin-users-table";
 import { AppShell } from "@/components/app-shell";
-import { DataTable, Td, Th } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
-import { etiquetaEstado } from "@/lib/etiquetas";
 import { Rol } from "@prisma/client";
 
 export default async function TutoresPage() {
@@ -47,7 +42,10 @@ export default async function TutoresPage() {
   });
 
   return (
-    <AppShell usuario={usuarioActual}>
+    <AppShell
+      usuario={usuarioActual}
+      breadcrumbs={[{ label: "Panel", href: "/admin" }, { label: "Tutores" }]}
+    >
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* El formulario de creación vive dentro de un diálogo que abre este
             botón (OP07), así la pantalla arranca mostrando los tutores y no un
@@ -66,52 +64,18 @@ export default async function TutoresPage() {
             <h2 className="font-heading text-xl font-bold text-foreground">Tutores registrados</h2>
           </div>
 
-          <DataTable>
-            <thead>
-              <tr className="border-b border-border/60 bg-muted/40">
-                <Th primera>Nombre</Th>
-                <Th>Email</Th>
-                <Th>Estado</Th>
-                <Th ultima>Acciones</Th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {tutores.length === 0 && (
-                <tr>
-                  <Td colSpan={4} className="py-8 text-center text-muted-foreground">
-                    Todavía no hay tutores registrados.
-                  </Td>
-                </tr>
-              )}
-              {tutores.map((tutor) => (
-                <tr key={tutor.id} className="transition-colors hover:bg-muted/30">
-                  <Td primera className="min-w-[10rem] font-medium text-foreground">
-                    {tutor.nombre} {tutor.apellido}
-                  </Td>
-                  <Td className="min-w-[13rem] break-all text-xs text-muted-foreground">{tutor.email}</Td>
-                  <Td>
-                    <Badge
-                      variant={tutor.estado === "ACTIVO" ? "success" : "secondary"}
-                      className="text-xs font-semibold"
-                    >
-                      {etiquetaEstado(tutor.estado)}
-                    </Badge>
-                  </Td>
-                  <Td ultima>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <EditUserNameForm
-                        usuarioId={tutor.id}
-                        nombreActual={tutor.nombre}
-                        apellidoActual={tutor.apellido}
-                      />
-                      <EditEmailForm usuarioId={tutor.id} emailActual={tutor.email} />
-                      <ResetPasswordForm usuarioId={tutor.id} />
-                    </div>
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
+          <AdminUsersTable
+            usuarios={tutores.map((t) => ({
+              id: t.id,
+              nombre: t.nombre,
+              apellido: t.apellido,
+              email: t.email,
+              rol: t.rol,
+              estado: t.estado,
+            }))}
+            mensajeVacio="Todavía no hay tutores registrados."
+            placeholderBusqueda="Buscar tutor por nombre o correo..."
+          />
         </section>
       </main>
     </AppShell>

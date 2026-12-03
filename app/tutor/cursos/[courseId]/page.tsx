@@ -8,6 +8,7 @@ import {
   Calendar,
   ClipboardList,
   Layers,
+  Megaphone,
   Plus,
   Settings2,
   Share2,
@@ -15,6 +16,7 @@ import {
   UserPlus,
   Users,
   Eye,
+  BookA,
 } from "lucide-react";
 import { ShareCourseForm } from "@/components/share-course-form";
 import { EnrollGroupDialog } from "@/components/enroll-group-dialog";
@@ -29,7 +31,6 @@ import { UploadDocumentForm } from "@/components/upload-document-form";
 import { CreateTextContentForm } from "@/components/create-text-content-form";
 import { CreateLinkContentForm } from "@/components/create-link-content-form";
 import { CreateCodeContentForm } from "@/components/create-code-content-form";
-import { ContentBody } from "@/components/content-body";
 import { CreateActivityForm } from "@/components/create-activity-form";
 import { CreateAnnouncementForm } from "@/components/create-announcement-form";
 import { AnnouncementList } from "@/components/announcement-list";
@@ -37,13 +38,11 @@ import { GlossaryList } from "@/components/glossary-list";
 import { CreateGlossaryTermForm } from "@/components/create-glossary-term-form";
 import { CreateQuizForm } from "@/components/create-quiz-form";
 import { DeleteEvaluacionForm } from "@/components/delete-evaluacion-form";
-import { ContentOrderControls } from "@/components/content-order-controls";
+import { TutorContentItem } from "@/components/tutor-content-item";
 import { SectionControls } from "@/components/section-controls";
 import { CreateSectionForm } from "@/components/create-section-form";
 import { RenameSectionForm } from "@/components/rename-section-form";
-import { SectionAssignSelect } from "@/components/section-assign-select";
 import { CourseStatusSelect } from "@/components/course-status-select";
-import { EditContentForm } from "@/components/edit-content-form";
 import { crearUrlDescarga } from "@/lib/supabase/storage";
 import { AppShell } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
@@ -173,6 +172,18 @@ export default async function CursoDetallePage({
     },
     orderBy: { nombre: "asc" },
   });
+
+  const gruposDelEspacio = usuarioActual.espacioId
+    ? await prisma.grupos.findMany({
+        where: { espacioId: usuarioActual.espacioId },
+        select: {
+          id: true,
+          nombre: true,
+          _count: { select: { estudiantes: true } },
+        },
+        orderBy: { nombre: "asc" },
+      })
+    : [];
 
   // URLs firmadas para descarga de documentos
   const contenidosConDocumentos = await Promise.all(
@@ -313,81 +324,61 @@ export default async function CursoDetallePage({
           )}
         </div>
 
-        {/* US51: CÓDIGO DE CLASE PARA AUTO-INSCRIPCIÓN */}
-        <CourseClassCodeCard courseId={curso.id} tituloCurso={curso.titulo} />
+        {/* NAVEGACIÓN RÁPIDA INTERNA */}
+        <nav
+          aria-label="Secciones de gestión del curso"
+          className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/80 bg-card p-3 text-xs font-semibold"
+        >
+          <a
+            href="#modulos"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border/70 bg-background px-3.5 py-1.5 text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <Layers className="size-3.5 text-primary" aria-hidden="true" />
+            Módulos y lecciones
+          </a>
+          <a
+            href="#publicar"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border/70 bg-background px-3.5 py-1.5 text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <Plus className="size-3.5 text-primary" aria-hidden="true" />
+            Publicar material
+          </a>
+          <a
+            href="#actividades"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border/70 bg-background px-3.5 py-1.5 text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <ClipboardList className="size-3.5 text-primary" aria-hidden="true" />
+            Actividades y evaluaciones
+          </a>
+          <a
+            href="#comunicacion"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border/70 bg-background px-3.5 py-1.5 text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <Megaphone className="size-3.5 text-primary" aria-hidden="true" />
+            Anuncios y glosario
+          </a>
+          <a
+            href="#estudiantes"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border/70 bg-background px-3.5 py-1.5 text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <GraduationCap className="size-3.5 text-primary" aria-hidden="true" />
+            Estudiantes ({curso.inscritos.length})
+          </a>
+          <a
+            href="#configuracion"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border/70 bg-background px-3.5 py-1.5 text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <Settings2 className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            Portada y catálogo
+          </a>
+        </nav>
 
-        {/* US58 (01/12/2026): la portada del curso. Hacía falta porque los
-            cursos sembrados llevan fotos enlazadas a Unsplash y no había
-            forma de cambiarlas sin volver a sembrar. */}
-        <section className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs sm:p-8">
-          <div className="space-y-1">
-            <h2 className="font-heading text-lg font-bold text-foreground">Portada del curso</h2>
-            <p className="text-sm text-muted-foreground">
-              Es la imagen que ven tus estudiantes en su panel y la que aparece en el catálogo.
-            </p>
-          </div>
-
-          <ChangeCoverForm
-            courseId={curso.id}
-            sugerida={
-              esPortadaDeBiblioteca(curso.imagen)
-                ? (curso.imagen ?? "general").replace("/portadas/", "").replace(".svg", "")
-                : sugerirPortada(curso.titulo, curso.descripcion ?? "")
-            }
-          />
-        </section>
-
-        {/* ANUNCIOS — US53 (25/11/2026). Lo que el docente le dice a su
-            grupo con sus propias palabras: las novedades de OP11 son
-            automáticas y no cubrían esto. */}
-        <div className="space-y-3">
-          <AnnouncementList
-            anuncios={curso.anuncios.map(
-              (anuncio: {
-                id: string;
-                titulo: string;
-                cuerpo: string;
-                createdAt: Date;
-                tutor: { nombre: string; apellido: string };
-              }) => ({
-                id: anuncio.id,
-                titulo: anuncio.titulo,
-                cuerpo: anuncio.cuerpo,
-                createdAt: anuncio.createdAt,
-                autor: `${anuncio.tutor.nombre} ${anuncio.tutor.apellido}`.trim(),
-              })
-            )}
-            puedeGestionar
-          />
-          <CreateAnnouncementForm courseId={curso.id} />
-        </div>
-
-        {/* GLOSARIO — US54 (27/11/2026). Los términos de la materia, que en
-            Tecnología son el contenido y no un adorno. El estudiante los
-            consulta desde su propia pantalla, enlazada desde el temario y
-            desde cada lección. */}
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-heading text-lg font-bold text-foreground">Glosario del curso</h2>
-            <CreateGlossaryTermForm courseId={curso.id} />
-          </div>
-          <GlossaryList terminos={curso.glosario} puedeGestionar />
-        </section>
-
-        {/* US47: compartir este curso con otros docentes. */}
-        <ShareCourseForm
-          courseId={curso.id}
-          compartible={curso.compartible}
-          verificado={curso.verificado}
-          adopciones={adopciones}
-        />
-
-        {/* ÁREA 1: CONTENIDO Y MÓDULOS DE LA RUTA */}
-        <section className="space-y-6">
+        {/* ÁREA 1: CONTENIDO Y MÓDULOS DEL CURSO */}
+        <section id="modulos" className="scroll-mt-6 space-y-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="font-heading text-2xl font-bold text-foreground">
-                Módulos y Lecciones de la Ruta
+                Módulos y Lecciones del Curso
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Organiza las lecciones en semanas o bloques temáticos. Puedes reordenar y editar
@@ -406,7 +397,7 @@ export default async function CursoDetallePage({
                 <details
                   key={seccion.id}
                   open
-                  className="group/seccion space-y-5 rounded-2xl border border-border/80 bg-card p-6 shadow-xs"
+                  className="group/seccion space-y-5 rounded-2xl border border-border/80 bg-card p-6"
                 >
                   <summary className="cursor-pointer flex flex-wrap items-center justify-between gap-3 text-lg font-bold select-none min-h-11 list-none [&::-webkit-details-marker]:hidden">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -458,61 +449,13 @@ export default async function CursoDetallePage({
                   ) : (
                     <ul className="space-y-4 pt-2">
                       {contenidos.map((contenido, indice) => (
-                        <li
+                        <TutorContentItem
                           key={contenido.id}
-                          className={`space-y-3 rounded-2xl border border-border/70 bg-background p-5 shadow-xs transition-opacity ${
-                            !contenido.visible ? "opacity-60" : ""
-                          }`}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-3">
-                            <h3 className="font-heading text-lg font-bold text-foreground">
-                              {contenido.titulo}
-                            </h3>
-                            <Badge variant="outline" className="text-xs font-mono">
-                              {contenido.tipo}
-                            </Badge>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-3">
-                            <ContentOrderControls
-                              contentId={contenido.id}
-                              esPrimero={indice === 0}
-                              esUltimo={indice === contenidos.length - 1}
-                              visible={contenido.visible}
-                            />
-                            <SectionAssignSelect
-                              contentId={contenido.id}
-                              seccionIdActual={contenido.seccionId}
-                              secciones={opcionesDeSeccion}
-                            />
-                          </div>
-
-                          <EditContentForm
-                            contentId={contenido.id}
-                            tipo={contenido.tipo}
-                            tituloActual={contenido.titulo}
-                            descripcionActual={contenido.descripcion}
-                            contenidoActual={contenido.contenido}
-                            nombreArchivoActual={contenido.documentosConUrl[0]?.nombre}
-                          />
-
-                          {contenido.descripcion && (
-                            <p className="text-sm text-muted-foreground leading-relaxed">
-                              {contenido.descripcion}
-                            </p>
-                          )}
-
-                          {/* US45: el cuerpo de cada tipo vive en un solo
-                              componente (`ContentBody`) — antes este switch
-                              estaba repetido cuatro veces entre las páginas
-                              del Tutor y del Estudiante. */}
-                          <ContentBody
-                            tipo={contenido.tipo}
-                            titulo={contenido.titulo}
-                            contenido={contenido.contenido}
-                            documentos={contenido.documentosConUrl}
-                          />
-                        </li>
+                          contenido={contenido}
+                          esPrimero={indice === 0}
+                          esUltimo={indice === contenidos.length - 1}
+                          secciones={opcionesDeSeccion}
+                        />
                       ))}
                     </ul>
                   )}
@@ -521,7 +464,7 @@ export default async function CursoDetallePage({
 
               {/* Contenido sin sección asignada */}
               {(contenidoSueltoTutor.length > 0 || curso.secciones.length === 0) && (
-                <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
+                <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-6">
                   {curso.secciones.length > 0 && (
                     <h3 className="font-heading text-lg font-bold text-foreground">
                       Lecciones sin sección asignada
@@ -535,61 +478,13 @@ export default async function CursoDetallePage({
                   ) : (
                     <ul className="space-y-4">
                       {contenidoSueltoTutor.map((contenido, indice) => (
-                        <li
+                        <TutorContentItem
                           key={contenido.id}
-                          className={`space-y-3 rounded-2xl border border-border/70 bg-background p-5 shadow-xs transition-opacity ${
-                            !contenido.visible ? "opacity-60" : ""
-                          }`}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-3">
-                            <h3 className="font-heading text-lg font-bold text-foreground">
-                              {contenido.titulo}
-                            </h3>
-                            <Badge variant="outline" className="text-xs font-mono">
-                              {contenido.tipo}
-                            </Badge>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-3">
-                            <ContentOrderControls
-                              contentId={contenido.id}
-                              esPrimero={indice === 0}
-                              esUltimo={indice === contenidoSueltoTutor.length - 1}
-                              visible={contenido.visible}
-                            />
-                            <SectionAssignSelect
-                              contentId={contenido.id}
-                              seccionIdActual={contenido.seccionId}
-                              secciones={opcionesDeSeccion}
-                            />
-                          </div>
-
-                          <EditContentForm
-                            contentId={contenido.id}
-                            tipo={contenido.tipo}
-                            tituloActual={contenido.titulo}
-                            descripcionActual={contenido.descripcion}
-                            contenidoActual={contenido.contenido}
-                            nombreArchivoActual={contenido.documentosConUrl[0]?.nombre}
-                          />
-
-                          {contenido.descripcion && (
-                            <p className="text-sm text-muted-foreground leading-relaxed">
-                              {contenido.descripcion}
-                            </p>
-                          )}
-
-                          {/* US45: el cuerpo de cada tipo vive en un solo
-                              componente (`ContentBody`) — antes este switch
-                              estaba repetido cuatro veces entre las páginas
-                              del Tutor y del Estudiante. */}
-                          <ContentBody
-                            tipo={contenido.tipo}
-                            titulo={contenido.titulo}
-                            contenido={contenido.contenido}
-                            documentos={contenido.documentosConUrl}
-                          />
-                        </li>
+                          contenido={contenido}
+                          esPrimero={indice === 0}
+                          esUltimo={indice === contenidoSueltoTutor.length - 1}
+                          secciones={opcionesDeSeccion}
+                        />
                       ))}
                     </ul>
                   )}
@@ -628,7 +523,7 @@ export default async function CursoDetallePage({
         </section>
 
         {/* ÁREA 2B: ACTIVIDADES EVALUABLES (19/11/2026) */}
-        <section className="space-y-4 pt-4 border-t border-border/60">
+        <section id="actividades" className="scroll-mt-6 space-y-4 pt-4 border-t border-border/60">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="font-heading text-2xl font-bold text-foreground">
@@ -640,13 +535,6 @@ export default async function CursoDetallePage({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href={`/tutor/cursos/${curso.id}/seguimiento`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-              >
-                <TrendingUp className="size-4 text-primary" aria-hidden="true" />
-                Ver seguimiento
-              </Link>
               <CreateQuizForm courseId={curso.id} secciones={curso.secciones} />
               <CreateActivityForm courseId={curso.id} secciones={curso.secciones} />
             </div>
@@ -658,7 +546,7 @@ export default async function CursoDetallePage({
               message="Aún no has creado actividades para este curso."
             />
           ) : (
-            <ul className="space-y-3">
+            <ul className="space-y-2.5">
               {/* OP08 (21/11/2026): la fila dejó de ser un único <Link> que
                   envolvía todo. El botón de eliminar es un formulario, y un
                   formulario dentro de un enlace no es HTML válido: cualquier
@@ -711,7 +599,7 @@ export default async function CursoDetallePage({
               <h3 className="font-heading text-base font-bold text-foreground">
                 Evaluaciones automáticas
               </h3>
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {curso.quizzes.map((quiz) => (
                   <li
                     key={quiz.id}
@@ -759,21 +647,76 @@ export default async function CursoDetallePage({
           )}
         </section>
 
+        {/* ANUNCIOS Y GLOSARIO — US53 y US54 */}
+        <section id="comunicacion" className="scroll-mt-6 space-y-6 border-t border-border/60 pt-4">
+          {/* ANUNCIOS — US53 (25/11/2026). Lo que el docente le dice a su
+              grupo con sus propias palabras: las novedades de OP11 son
+              automáticas y no cubrían esto. */}
+          <div className="space-y-3">
+            <AnnouncementList
+              anuncios={curso.anuncios.map(
+                (anuncio: {
+                  id: string;
+                  titulo: string;
+                  cuerpo: string;
+                  createdAt: Date;
+                  tutor: { nombre: string; apellido: string };
+                }) => ({
+                  id: anuncio.id,
+                  titulo: anuncio.titulo,
+                  cuerpo: anuncio.cuerpo,
+                  createdAt: anuncio.createdAt,
+                  autor: `${anuncio.tutor.nombre} ${anuncio.tutor.apellido}`.trim(),
+                })
+              )}
+              puedeGestionar
+            />
+            <CreateAnnouncementForm courseId={curso.id} />
+          </div>
+
+          {/* GLOSARIO — US54 (27/11/2026). Los términos de la materia, que en
+              Tecnología son el contenido y no un adorno. El estudiante los
+              consulta desde su propia pantalla, enlazada desde el temario y
+              desde cada lección. */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-foreground">
+                <BookA className="size-5 text-primary" aria-hidden="true" />
+                Glosario del curso
+              </h2>
+              <CreateGlossaryTermForm courseId={curso.id} />
+            </div>
+            <GlossaryList terminos={curso.glosario} puedeGestionar />
+          </div>
+        </section>
+
         {/* ÁREA 3: GESTIÓN DE ESTUDIANTES DEL CURSO */}
         <section id="estudiantes" className="scroll-mt-6 space-y-6 pt-4 border-t border-border/60">
-          <div>
-            <h2 className="font-heading text-2xl font-bold text-foreground">
-              Estudiantes del Curso
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Inscribe a nuevos alumnos o administra a los estudiantes ya matriculados en esta
-              asignatura.
-            </p>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="font-heading text-2xl font-bold text-foreground">
+                Estudiantes del Curso
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Inscribe a nuevos alumnos, matricula salones completos o comparte el código de clase.
+              </p>
+            </div>
+            <EnrollGroupDialog
+              courseId={curso.id}
+              grupos={gruposDelEspacio.map((g) => ({
+                id: g.id,
+                nombre: g.nombre,
+                totalEstudiantes: g._count.estudiantes,
+              }))}
+            />
           </div>
+
+          {/* US51: CÓDIGO DE CLASE PARA AUTO-INSCRIPCIÓN */}
+          <CourseClassCodeCard courseId={curso.id} tituloCurso={curso.titulo} />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Asignar nuevos estudiantes */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+            <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-4">
               <div className="flex items-center gap-2 text-primary">
                 <UserPlus className="size-5" />
                 <h3 className="font-heading text-lg font-bold text-foreground">
@@ -787,7 +730,7 @@ export default async function CursoDetallePage({
             </div>
 
             {/* Estudiantes inscritos actualmente */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+            <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-4">
               <div className="flex items-center gap-2 text-success">
                 <Users className="size-5" />
                 <h3 className="font-heading text-lg font-bold text-foreground">
@@ -813,6 +756,62 @@ export default async function CursoDetallePage({
               )}
             </div>
           </div>
+        </section>
+
+        {/* CONFIGURACIÓN SECUNDARIA: PORTADA Y CATÁLOGO (OP07 — plegada por defecto
+            para no empujar los módulos hacia abajo al abrir el curso) */}
+        <section id="configuracion" className="scroll-mt-6 space-y-6 border-t border-border/60 pt-4">
+          <details className="group/config rounded-2xl border border-border/80 bg-card p-6">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 select-none [&::-webkit-details-marker]:hidden">
+              <div className="space-y-0.5">
+                <h2 className="flex items-center gap-2 font-heading text-xl font-bold text-foreground">
+                  <Settings2 className="size-5 text-primary" aria-hidden="true" />
+                  Portada y publicación en el catálogo
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Cambia la ilustración de portada o comparte este curso con otros docentes.
+                </p>
+              </div>
+              <Badge variant="outline" className="text-xs font-semibold">
+                <span className="group-open/config:hidden">Abrir ajustes</span>
+                <span className="hidden group-open/config:inline">Ocultar ajustes</span>
+              </Badge>
+            </summary>
+
+            <div className="mt-6 space-y-6 border-t border-border/60 pt-6">
+              {/* US58 (01/12/2026): la portada del curso. Hacía falta porque los
+                  cursos sembrados llevan fotos enlazadas a Unsplash y no había
+                  forma de cambiarlas sin volver a sembrar. */}
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <h3 className="font-heading text-lg font-bold text-foreground">
+                    Portada del curso
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Es la imagen que ven tus estudiantes en su panel y la que aparece en el
+                    catálogo.
+                  </p>
+                </div>
+
+                <ChangeCoverForm
+                  courseId={curso.id}
+                  sugerida={
+                    esPortadaDeBiblioteca(curso.imagen)
+                      ? (curso.imagen ?? "general").replace("/portadas/", "").replace(".svg", "")
+                      : sugerirPortada(curso.titulo, curso.descripcion ?? "")
+                  }
+                />
+              </div>
+
+              {/* US47: compartir este curso con otros docentes. */}
+              <ShareCourseForm
+                courseId={curso.id}
+                compartible={curso.compartible}
+                verificado={curso.verificado}
+                adopciones={adopciones}
+              />
+            </div>
+          </details>
         </section>
       </main>
     </AppShell>

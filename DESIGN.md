@@ -203,15 +203,21 @@ separado.
 separa una etiqueta de su campo, donde 8px es lo correcto— así que se hace mirando pantalla por
 pantalla, con el recorrido en navegador.
 
+## Hecho el 02/12/2026 — nivelación de roles y consistencia visual
+
+Se auditó la plataforma completa por rol (`Superadmin`, `Administrador`, `Tutor`, `Estudiante`) para cerrar asimetrías frente a las reglas de este archivo y al patrón de OP07:
+
+- **Consistencia transversal:** se eliminaron los `rounded-2xl` forzados sobre botones (`6px` oficiales de `buttonVariants`), se llevaron los radios residuales (`rounded-xl`, `rounded-md`) a `rounded-2xl` (o `6px` en código en línea), se aplicó `10px` (`space-y-2.5`) entre filas de listas en pantallas de trabajo, se retiraron sombras decorativas (`shadow-xs`, `shadow-md`) de las tarjetas oscuras (Regla 4), se unificaron los tokens semánticos (`success`, `primary`) y se agregaron `breadcrumbs` en todas las pantallas de **Super Administrador** y **Administrador**.
+- **Super Administrador (`/superadmin`):** suma 4 tarjetas KPI de resumen (espacios activos, tutores, estudiantes, cursos y moderación) y pasa `CreateEspacioForm` a una ventana modal (`Dialog`) desde `PageHeader` (OP07).
+- **Administrador (`/admin`, `/admin/tutores`, `/admin/usuarios`):** `/admin` adopta `p-6` en KPIs y accesos directos en el banner; `/admin/tutores` y `/admin/usuarios` comparten `AdminUsersTable` con buscador en vivo por nombre o correo, y `BulkImportStudentsForm` arranca colapsado bajo botón para que los listados abran arriba (OP07).
+- **Tutor (`/tutor`, `/tutor/cursos`, `/tutor/cursos/[courseId]`, `/tutor/estudiantes`, `/tutor/rutas`):** `/tutor/cursos` estrena `TutorCoursesList` con portada por omisión, estado legible, descripción, conteos, pestañas por estado y buscador; `/tutor/estudiantes` pasa a `DataTable` con `TutorStudentsTable`, píldoras de filtro por grupo y buscador; `/tutor/rutas` pasa a rejilla de 2 columnas; y `/tutor/cursos/[courseId]` suma barra de navegación rápida por anclas, extrae `TutorContentItem`, corrige el título *"Módulos y Lecciones del Curso"*, conecta `EnrollGroupDialog` para matricular salones completos y pliega portada/catálogo por defecto (OP07).
+- **Estudiante (`/estudiante`, `/estudiante/cursos/[courseId]`, `/estudiante/rutas`, `/estudiante/notas`, `/estudiante/buscar`):** acceso destacado al **Glosario** como botón en la cabecera del curso, tarjetas de notas en `p-6` y limpieza de sombras/radios en botones.
+
 ## Pendiente (en orden)
 
-1. **Mirar el barrido en navegador.** Primero los 214 cambios de radio del 27/11 y ahora los 36
-   archivos del pase de aire: son clases, se verifican con los ojos y no con `tsc`. Ahora hay dónde
-   hacerlo bien — la plataforma está publicada en https://proyecto-lms-psi.vercel.app.
-2. **La separación entre filas de una lista**, que el pase de aire dejó sin tocar a propósito (ver
-   arriba).
-3. **La capa "para niños"** que el docente pidió — que **no** se hace con más colores en la interfaz
+1. **Mirar el barrido en navegador.** Verificar visualmente los cambios del 27/11, el pase de aire del 01/12 y la nivelación de roles del 02/12 en https://proyecto-lms-psi.vercel.app.
+2. **La capa "para niños"** que el docente pidió — que **no** se hace con más colores en la interfaz
    (eso era justo lo que había antes de OP09), sino con imágenes, momentos de premio y forma/voz.
-4. **La hoja de estilos para imprimir** (US55): el fondo oscuro en papel es una mancha de tinta, así
+3. **La hoja de estilos para imprimir** (US55): el fondo oscuro en papel es una mancha de tinta, así
    que el PDF del curso necesita su propia versión clara. Es el costo del tema oscuro que este
    archivo anota desde el 21/11, y ahora tiene historia propia.

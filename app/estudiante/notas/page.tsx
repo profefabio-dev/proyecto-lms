@@ -155,7 +155,7 @@ export default async function NotasEstudiantePage() {
         {promedioGeneral !== null && (
           <div className="flex flex-wrap items-center gap-6 rounded-2xl border border-border bg-card p-6">
             <div
-              className="flex size-20 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-xs"
+              className="flex size-20 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground"
               aria-hidden="true"
             >
               <span className="font-heading text-2xl font-extrabold leading-none">
@@ -193,7 +193,7 @@ export default async function NotasEstudiantePage() {
             {cursosConNotas.map((curso) => (
               <section
                 key={curso.courseId}
-                className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs sm:p-6"
+                className="space-y-4 rounded-2xl border border-border/80 bg-card p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -218,11 +218,11 @@ export default async function NotasEstudiantePage() {
                   )}
                 </div>
 
-                <ul className="space-y-3">
+                <ul className="space-y-2.5">
                   {curso.calificaciones.map((calificacion) => (
                     <li
                       key={calificacion.id}
-                      className="space-y-2 rounded-2xl border border-border/70 bg-background p-4"
+                      className="space-y-2 rounded-2xl border border-border/70 bg-background p-6"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 space-y-0.5">

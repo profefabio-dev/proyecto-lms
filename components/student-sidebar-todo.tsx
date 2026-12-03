@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  Calendar,
   Clock,
   CheckCircle2,
   Megaphone,
@@ -12,7 +11,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { notaSobreCinco } from "@/lib/grades";
 import { textoDePlazo } from "@/lib/novedades";
-import { cn } from "@/lib/utils";
 import { formatearFecha } from "@/lib/zona-horaria";
 
 export type TareaPendiente = {
@@ -57,7 +55,7 @@ export function StudentSidebarTodo({
   return (
     <aside className="space-y-6">
       {/* 1. SECCIÓN: POR HACER (Estilo Canvas To-Do) */}
-      <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
+      <div className="rounded-2xl border border-border/80 bg-card p-6">
         <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60">
           <div className="flex items-center gap-2">
             <div className="flex size-7 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -76,7 +74,7 @@ export function StudentSidebarTodo({
 
         {tareas.length === 0 ? (
           <div className="py-4 text-center space-y-1.5">
-            <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20">
+            <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-success-soft text-success">
               <CheckCircle2 className="size-5" />
             </div>
             <p className="text-xs font-semibold text-foreground">¡Todo al día!</p>
@@ -133,7 +131,7 @@ export function StudentSidebarTodo({
 
       {/* 2. SECCIÓN: AVISOS DEL PROFESOR (Anuncios recientes) */}
       {anuncios.length > 0 && (
-        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-6">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60">
             <div className="flex items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -146,7 +144,7 @@ export function StudentSidebarTodo({
             <span className="size-2 rounded-full bg-primary animate-pulse" />
           </div>
 
-          <ul className="space-y-3">
+          <ul className="space-y-2.5">
             {anuncios.slice(0, 3).map((anuncio) => (
               <li key={anuncio.id}>
                 <Link
@@ -172,10 +170,10 @@ export function StudentSidebarTodo({
 
       {/* 3. SECCIÓN: ÚLTIMAS CALIFICACIONES Y FEEDBACK */}
       {calificaciones.length > 0 && (
-        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
+        <div className="rounded-2xl border border-border/80 bg-card p-6">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60">
             <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20">
+              <div className="flex size-7 items-center justify-center rounded-2xl bg-success-soft text-success">
                 <Award className="size-4" />
               </div>
               <h3 className="font-heading text-sm font-bold text-foreground">
@@ -224,21 +222,21 @@ export function StudentSidebarTodo({
       )}
 
       {/* 4. ACCESOS DIRECTOS */}
-      <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 space-y-2">
+      <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 space-y-2.5">
         <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
           Accesos rápidos
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <Link
             href="/estudiante/notas"
-            className="flex items-center gap-2 rounded-2xl border border-border/80 bg-card p-2.5 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors shadow-xs"
+            className="flex items-center gap-2 rounded-2xl border border-border/80 bg-card p-2.5 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors"
           >
-            <Award className="size-4 text-emerald-500 shrink-0" />
+            <Award className="size-4 text-success shrink-0" />
             <span className="truncate">Mis Notas</span>
           </Link>
           <Link
             href="/estudiante/rutas"
-            className="flex items-center gap-2 rounded-2xl border border-border/80 bg-card p-2.5 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors shadow-xs"
+            className="flex items-center gap-2 rounded-2xl border border-border/80 bg-card p-2.5 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors"
           >
             <Sparkles className="size-4 text-primary shrink-0" />
             <span className="truncate">Rutas STEAM</span>

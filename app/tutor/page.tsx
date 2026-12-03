@@ -6,10 +6,8 @@ import {
   FileText,
   ArrowRight,
   Sparkles,
-  Layers,
   Users,
   CheckCircle2,
-  Clock,
   ClipboardCheck,
   Eye,
   TrendingUp,
@@ -123,7 +121,7 @@ export default async function TutorPage() {
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Panel del docente" }]}>
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* BANNER DE BIENVENIDA AL DOCENTE */}
-        <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs">
+        <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2">
@@ -148,14 +146,14 @@ export default async function TutorPage() {
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <Link
                 href="/tutor/cursos"
-                className={cn(buttonVariants({ size: "default" }), "gap-1.5 font-bold rounded-2xl shadow-xs")}
+                className={cn(buttonVariants({ size: "default" }), "gap-1.5 font-bold")}
               >
                 <Plus className="size-4" />
                 Nuevo Curso
               </Link>
               <Link
                 href="/tutor/rutas"
-                className={cn(buttonVariants({ variant: "outline", size: "default" }), "gap-1.5 font-semibold rounded-2xl")}
+                className={cn(buttonVariants({ variant: "outline", size: "default" }), "gap-1.5 font-semibold")}
               >
                 <Route className="size-4 text-primary" />
                 Rutas STEAM
@@ -166,7 +164,7 @@ export default async function TutorPage() {
 
         {/* RESUMEN DE INDICADORES (KPIs) */}
         <section aria-label="Indicadores generales" className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex items-center gap-3.5">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 flex items-center gap-3.5">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="size-5" />
             </div>
@@ -178,8 +176,8 @@ export default async function TutorPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex items-center gap-3.5">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 flex items-center gap-3.5">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-success-soft text-success">
               <GraduationCap className="size-5" />
             </div>
             <div>
@@ -190,7 +188,7 @@ export default async function TutorPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex items-center gap-3.5">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 flex items-center gap-3.5">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <FileText className="size-5" />
             </div>
@@ -200,12 +198,12 @@ export default async function TutorPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex items-center gap-3.5">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 flex items-center gap-3.5">
             <div className={cn(
               "flex size-11 shrink-0 items-center justify-center rounded-2xl font-bold",
               totalPendientes > 0
                 ? "bg-amber-500/15 text-amber-500"
-                : "bg-emerald-500/10 text-emerald-500"
+                : "bg-success-soft text-success"
             )}>
               <ClipboardCheck className="size-5" />
             </div>
@@ -213,7 +211,7 @@ export default async function TutorPage() {
               <p className="text-xs text-muted-foreground font-medium">Por calificar</p>
               <p className={cn(
                 "font-heading text-xl font-bold",
-                totalPendientes > 0 ? "text-amber-500" : "text-emerald-500"
+                totalPendientes > 0 ? "text-amber-500" : "text-success"
               )}>
                 {totalPendientes} {totalPendientes === 1 ? "entrega" : "entregas"}
               </p>
@@ -225,10 +223,10 @@ export default async function TutorPage() {
         {tutoresQueAdoptaron > 0 && (
           <section
             aria-label="Impacto comunitario"
-            className="rounded-2xl border border-primary/30 bg-primary/5 p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+            className="rounded-2xl border border-primary/30 bg-primary/5 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
           >
             <div className="flex items-center gap-3.5">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-xs">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
                 <Sparkles className="size-5" />
               </div>
               <div className="space-y-0.5">
@@ -250,7 +248,7 @@ export default async function TutorPage() {
             </div>
             <Link
               href="/tutor/catalogo"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs shrink-0 rounded-2xl font-semibold")}
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs shrink-0 font-semibold")}
             >
               Explorar catálogo
             </Link>
@@ -288,7 +286,7 @@ export default async function TutorPage() {
                 </p>
                 <Link
                   href="/tutor/cursos"
-                  className={cn(buttonVariants({ size: "sm" }), "font-bold rounded-2xl")}
+                  className={cn(buttonVariants({ size: "sm" }), "font-bold")}
                 >
                   Crear mi primer curso
                 </Link>
@@ -301,7 +299,7 @@ export default async function TutorPage() {
                   return (
                     <div
                       key={curso.id}
-                      className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card transition-colors hover:border-primary/40"
                     >
                       {/* US58 (01/12/2026): la portada. Esta pantalla era la
                           única que NO la mostraba, aunque el curso la tuviera:
@@ -370,7 +368,7 @@ export default async function TutorPage() {
                             href={`/tutor/cursos/${curso.id}`}
                             className={cn(
                               buttonVariants({ size: "xs" }),
-                              "gap-1 font-bold rounded-2xl text-xs"
+                              "gap-1 font-bold text-xs"
                             )}
                           >
                             Gestionar
@@ -388,7 +386,7 @@ export default async function TutorPage() {
           {/* COLUMNA DERECHA: POR CALIFICAR & ACCESOS RÁPIDOS (lg:col-span-4) */}
           <aside className="lg:col-span-4 space-y-6">
             {/* WIDGET 1: POR CALIFICAR (SpeedGrader estilo Canvas) */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-3">
+            <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-border/60">
                 <div className="flex items-center gap-2">
                   <div className="flex size-7 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500">
@@ -407,7 +405,7 @@ export default async function TutorPage() {
 
               {entregasPendientes.length === 0 ? (
                 <div className="py-5 text-center space-y-1.5">
-                  <div className="size-9 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
+                  <div className="size-9 rounded-full bg-success-soft text-success flex items-center justify-center mx-auto">
                     <CheckCircle2 className="size-5" />
                   </div>
                   <p className="text-xs font-semibold text-foreground">¡Todo calificado!</p>
@@ -456,13 +454,13 @@ export default async function TutorPage() {
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 Herramientas del Docente
               </p>
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <Link
                   href="/tutor/estudiantes"
-                  className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors shadow-2xs"
+                  className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors"
                 >
                   <span className="flex items-center gap-2">
-                    <Users className="size-4 text-emerald-500" />
+                    <Users className="size-4 text-success" />
                     Listado de Estudiantes
                   </span>
                   <ArrowRight className="size-3.5 text-muted-foreground" />
@@ -470,7 +468,7 @@ export default async function TutorPage() {
 
                 <Link
                   href="/tutor/rutas"
-                  className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors shadow-2xs"
+                  className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors"
                 >
                   <span className="flex items-center gap-2">
                     <Route className="size-4 text-primary" />
@@ -481,10 +479,10 @@ export default async function TutorPage() {
 
                 <Link
                   href="/tutor/catalogo"
-                  className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors shadow-2xs"
+                  className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors"
                 >
                   <span className="flex items-center gap-2">
-                    <Library className="size-4 text-indigo-400" />
+                    <Library className="size-4 text-primary" />
                     Catálogo de Cursos Compartidos
                   </span>
                   <ArrowRight className="size-3.5 text-muted-foreground" />

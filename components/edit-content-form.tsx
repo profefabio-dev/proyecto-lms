@@ -119,7 +119,7 @@ export function EditContentForm({
           {/* US56-B (02/12/2026): la misma chuleta de bloques que al crear,
               plegada. Editar es donde el docente va a agregarlos a las
               lecciones que ya tiene escritas. */}
-          <details className="rounded-xl border border-border/70 bg-muted/20">
+          <details className="rounded-2xl border border-border/70 bg-muted/20">
             <summary className="flex min-h-11 cursor-pointer items-center px-3 text-xs text-muted-foreground">
               Admite Markdown, y tres bloques para que la lección se haga y no solo se lea
             </summary>

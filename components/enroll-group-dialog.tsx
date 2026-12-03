@@ -33,7 +33,7 @@ export function EnrollGroupDialog({
     <Dialog open={abierto} onOpenChange={setAbierto}>
       <DialogTrigger
         render={
-          <Button type="button" variant="outline" size="sm" className="gap-1.5 font-semibold text-xs rounded-2xl">
+          <Button type="button" variant="outline" size="sm" className="gap-1.5 font-semibold text-xs">
             <Users className="size-3.5 text-primary" aria-hidden="true" />
             Matricular grupo escolar
           </Button>

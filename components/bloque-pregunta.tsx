@@ -78,7 +78,7 @@ export function BloquePregunta({
             <label
               key={`${opcion.texto}-${indice}`}
               className={cn(
-                "flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 text-sm transition-colors",
+                "flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-sm transition-colors",
                 "border-border/80 bg-card hover:border-primary/50",
                 elegida && !comprobada && "border-primary bg-primary/10",
                 revelada && opcion.correcta && "border-success/60 bg-success/10",

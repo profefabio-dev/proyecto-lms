@@ -91,7 +91,7 @@ function BloqueIntentalo({
       )}
 
       {solucion && (
-        <details className="group mt-4 rounded-xl border border-border/70 bg-muted/30">
+        <details className="group mt-4 rounded-2xl border border-border/70 bg-muted/30">
           <summary className="flex min-h-11 cursor-pointer list-none items-center px-4 py-2.5 text-sm font-medium text-foreground">
             <span className="group-open:hidden">Ver la solución</span>
             <span className="hidden group-open:inline">Ocultar la solución</span>

@@ -108,7 +108,7 @@ export function CourseSectionsAccordion({
               className={cn(
                 "rounded-2xl border transition-all duration-200 overflow-hidden bg-card/70",
                 seccion.esActual
-                  ? "border-primary/50 shadow-sm"
+                  ? "border-primary/50"
                   : "border-border/80 hover:border-border"
               )}
             >
@@ -124,7 +124,7 @@ export function CourseSectionsAccordion({
                     className={cn(
                       "flex size-9 shrink-0 items-center justify-center rounded-2xl font-bold transition-colors",
                       seccion.esActual
-                        ? "bg-primary text-primary-foreground shadow-xs"
+                        ? "bg-primary text-primary-foreground"
                         : "bg-primary/10 text-primary"
                     )}
                   >
@@ -181,7 +181,7 @@ export function CourseSectionsAccordion({
                       Esta sección todavía no tiene lecciones publicadas.
                     </p>
                   ) : (
-                    <ul className="space-y-2 mt-3">
+                    <ul className="space-y-2.5 mt-3">
                       {seccion.lecciones.map((leccion) => (
                         <LessonRow
                           key={leccion.id}

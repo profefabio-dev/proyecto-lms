@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { FileSpreadsheet, X } from "lucide-react";
 import {
   previsualizarCargaEstudiantes,
   confirmarCargaEstudiantes,
@@ -90,6 +91,7 @@ export function BulkImportStudentsForm({
 }: {
   cursos?: { id: string; titulo: string }[];
 }) {
+  const [abierto, setAbierto] = useState(false);
   const [previsualizacion, accionPrevisualizar, previsualizando] = useActionState(
     previsualizarCargaEstudiantes,
     null
@@ -495,12 +497,53 @@ export function BulkImportStudentsForm({
     );
   }
 
+  if (paso === "subir" && !abierto) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-6">
+        <div className="space-y-1">
+          <p className="font-heading text-sm font-bold text-foreground">
+            Carga masiva desde Excel o PDF
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Importa listados completos del colegio agrupados por grado en un solo paso.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setAbierto(true)}
+          className="gap-1.5 font-semibold"
+        >
+          <FileSpreadsheet className="size-4 text-primary" aria-hidden="true" />
+          Cargar archivo
+        </Button>
+      </div>
+    );
+  }
+
   return (
-    <form action={accionPrevisualizar} className="space-y-3 rounded-2xl border p-4">
-      <div className="space-y-1">
-        <label className="text-sm font-medium" htmlFor="bulk-import-file">
-          Cargar listado de estudiantes (Excel o PDF)
-        </label>
+    <form action={accionPrevisualizar} className="space-y-4 rounded-2xl border border-border/80 bg-card p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1">
+          <label className="text-sm font-semibold text-foreground" htmlFor="bulk-import-file">
+            Cargar listado de estudiantes (Excel o PDF)
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Se extraen solo nombre, apellido y grado/grupo — cualquier otra columna (número de
+            fila, foto, etc.) y el encabezado institucional del colegio se ignoran automáticamente.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => setAbierto(false)}
+          aria-label="Cerrar carga masiva"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </Button>
+      </div>
+      <div className="space-y-2">
         {/* Corrección de UX (16/09/2026): el `<input type="file">` sin
             estilo se veía como texto plano ("Seleccionar archivo / Ningún
             archivo seleccionado"), sin ningún indicio visual de que fuera
@@ -517,14 +560,15 @@ export function BulkImportStudentsForm({
           required
           className="block w-full cursor-pointer text-sm text-muted-foreground file:mr-3 file:cursor-pointer file:rounded-[6px] file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-foreground hover:file:bg-primary/80"
         />
-        <p className="text-xs text-muted-foreground">
-          Se extraen solo nombre, apellido y grado/grupo — cualquier otra columna (número de fila,
-          foto, etc.) y el encabezado institucional del colegio se ignoran automáticamente.
-        </p>
       </div>
-      <Button type="submit" disabled={previsualizando}>
-        {previsualizando ? "Leyendo archivo..." : "Ver vista previa"}
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button type="submit" disabled={previsualizando}>
+          {previsualizando ? "Leyendo archivo..." : "Ver vista previa"}
+        </Button>
+        <Button type="button" variant="outline" onClick={() => setAbierto(false)}>
+          Cancelar
+        </Button>
+      </div>
       {previsualizacion && !previsualizacion.success && (
         <p role="alert" className="text-sm text-destructive">
           {previsualizacion.error}

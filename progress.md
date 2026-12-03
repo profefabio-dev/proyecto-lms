@@ -49,6 +49,19 @@ Lecciones **de la Ruta**"*.
 de pregunta y en el "inténtalo", `rounded-md` → 6px en el código en línea de `markdown-content`).
 Los bloques de lección quedaron intactos.
 
+### Y se cerró la puerta (03/12/2026)
+
+La recomendación de arriba se ejecutó el mismo día: se quitaron las **19 importaciones sin usar**
+que quedaban —cinco de ellas en archivos que el barrido ya tocaba— y
+**`@typescript-eslint/no-unused-vars` pasó de aviso a error** en `eslint.config.mjs`, con
+`^_` como la forma de decir "esto no se usa a propósito" (`_bucket` en las pruebas de Storage,
+`_prevState` en cada Server Action).
+
+Se comprobó que la regla de verdad muerde: con una importación sobrante metida a mano, `eslint`
+falla con **1 error**; sin ella, **0 problemas**. Las pruebas siguen idénticas (324/430 en el clon)
+y `tsc` limpio. Desde ahora, **una importación que sobra rompe el CI**, que es lo único que habría
+señalado solo el diálogo de matricular grupos antes de que alguien lo notara mirando el código.
+
 ### Los dos límites de esta revisión
 
 **Uno:** el barrido son **1028 líneas, casi todas de clases de estilo**. Lo medido dice que no rompió
