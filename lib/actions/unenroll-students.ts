@@ -71,6 +71,10 @@ export async function desinscribirEstudiantes(
 
   let resultado: { count: number };
   try {
+    // US60 (03/12/2026): se borra únicamente la inscripción (`CourseUsers`),
+    // conservando `Entregas`, `IntentosQuiz`, `ContentViews` y su eventual
+    // asociación a rutas (`RutaUsuarios`), para no perder trabajo ni notas
+    // reales si alguien se retira por error o se vuelve a matricular.
     resultado = await prisma.courseUsers.deleteMany({
       where: { courseId, userId: { in: estudianteIds } },
     });
@@ -80,6 +84,11 @@ export async function desinscribirEstudiantes(
   }
 
   revalidatePath(`/tutor/cursos/${courseId}`);
+  revalidatePath(`/tutor/cursos/${courseId}/seguimiento`);
+  revalidatePath("/tutor/cursos");
+  revalidatePath("/estudiante");
+  revalidatePath("/estudiante/notas");
+  revalidatePath("/estudiante/rutas");
 
   return { success: true, quitados: resultado.count };
 }

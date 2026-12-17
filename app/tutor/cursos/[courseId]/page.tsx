@@ -112,6 +112,13 @@ export default async function CursoDetallePage({
           _count: { select: { preguntas: true, intentos: true } },
         },
       },
+      // US60: saber si el curso pertenece a alguna ruta para advertir al tutor
+      // que retirar a un estudiante del curso no lo desasocia de la ruta.
+      rutas: {
+        select: {
+          ruta: { select: { titulo: true } },
+        },
+      },
     },
   });
 
@@ -735,11 +742,17 @@ export default async function CursoDetallePage({
 
             {/* Estudiantes inscritos actualmente */}
             <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-4">
-              <div className="flex items-center gap-2 text-success">
-                <Users className="size-5" />
-                <h3 className="font-heading text-lg font-bold text-foreground">
-                  Alumnos Matriculados ({curso.inscritos.length})
-                </h3>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-success">
+                  <Users className="size-5" />
+                  <h3 className="font-heading text-lg font-bold text-foreground">
+                    Alumnos Matriculados ({curso.inscritos.length})
+                  </h3>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Usa Retirar en una fila o marca varios alumnos para sacarlos del curso. Sus
+                  entregas y notas se conservan.
+                </p>
               </div>
 
               {curso.inscritos.length === 0 ? (
@@ -750,6 +763,7 @@ export default async function CursoDetallePage({
               ) : (
                 <UnenrollStudentsForm
                   courseId={curso.id}
+                  titulosRutas={curso.rutas.map((fila) => fila.ruta.titulo)}
                   estudiantes={curso.inscritos.map((inscripcion) => ({
                     id: inscripcion.user.id,
                     nombre: inscripcion.user.nombre,

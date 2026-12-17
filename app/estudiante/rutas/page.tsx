@@ -129,11 +129,11 @@ export default async function RutasEstudiantePage() {
               message="Todavía no te has asociado a ninguna ruta. Mira abajo las rutas STEAM disponibles para comenzar."
             />
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-6 lg:grid-cols-2">
               {misRutas.map((ruta) => (
                 <div
                   key={ruta.id}
-                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-primary/30 bg-card p-6 transition-colors hover:border-primary/60"
+                  className="flex min-w-0 flex-col justify-between space-y-4 rounded-2xl border border-primary/30 bg-card p-6 transition-colors hover:border-primary/60"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-3">
@@ -214,11 +214,11 @@ export default async function RutasEstudiantePage() {
               message="No hay rutas nuevas por ahora. Tu docente las publica desde su panel."
             />
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-6 lg:grid-cols-2">
               {porEmpezar.map((ruta) => (
                 <div
                   key={ruta.id}
-                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
+                  className="flex min-w-0 flex-col justify-between space-y-4 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center gap-2.5">
@@ -246,7 +246,7 @@ export default async function RutasEstudiantePage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
                     <Link
                       href={`/estudiante/rutas/${ruta.id}`}
                       className={cn(

@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/empty-state";
 import {
   AddCourseToRutaForm,
   RemoveCourseFromRutaForm,
+  RutaCursosFeedbackProvider,
   ToggleRutaEstadoForm,
 } from "@/components/ruta-course-forms";
 import { filtrarContenidosAccesibles } from "@/lib/course-lessons";
@@ -214,72 +215,74 @@ export default async function RutaTutorPage({
         </div>
 
         {/* CURSOS DE LA RUTA */}
-        <section className="space-y-4">
-          <div>
-            <h2 className="font-heading text-xl font-bold text-foreground">El camino</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              El estudiante los recorre en este orden. Al agregar un curso publicado, los
-              estudiantes que ya venían en la ruta quedan inscritos en él automáticamente.
-            </p>
-          </div>
+        <RutaCursosFeedbackProvider>
+          <section className="space-y-4">
+            <div>
+              <h2 className="font-heading text-xl font-bold text-foreground">El camino</h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                El estudiante los recorre en este orden. Al agregar un curso publicado, los
+                estudiantes que ya venían en la ruta quedan inscritos en él automáticamente.
+              </p>
+            </div>
 
-          {ruta.cursos.length === 0 ? (
-            <EmptyState
-              icon={BookOpen}
-              message="Esta ruta todavía no tiene cursos. Agrega el primero abajo."
-            />
-          ) : (
-            <ol className="space-y-3">
-              {leccionesPorCurso.map((curso, posicion) => (
-                <li
-                  key={curso.courseId}
-                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/80 bg-card p-6"
-                >
-                  <span
-                    className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 font-heading text-base font-extrabold text-primary"
-                    aria-hidden="true"
+            {ruta.cursos.length === 0 ? (
+              <EmptyState
+                icon={BookOpen}
+                message="Esta ruta todavía no tiene cursos. Agrega el primero abajo."
+              />
+            ) : (
+              <ol className="space-y-3">
+                {leccionesPorCurso.map((curso, posicion) => (
+                  <li
+                    key={curso.courseId}
+                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/80 bg-card p-6"
                   >
-                    {posicion + 1}
-                  </span>
+                    <span
+                      className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 font-heading text-base font-extrabold text-primary"
+                      aria-hidden="true"
+                    >
+                      {posicion + 1}
+                    </span>
 
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Link
-                        href={`/tutor/cursos/${curso.courseId}`}
-                        className="font-heading text-base font-bold text-foreground transition-colors hover:text-primary"
-                      >
-                        {curso.titulo}
-                      </Link>
-                      {curso.estado !== "PUBLICADO" && (
-                        <Badge variant="warning" className="font-semibold">
-                          {curso.estado === "BORRADOR" ? "Borrador" : "Archivado"}
-                        </Badge>
-                      )}
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/tutor/cursos/${curso.courseId}`}
+                          className="font-heading text-base font-bold text-foreground transition-colors hover:text-primary"
+                        >
+                          {curso.titulo}
+                        </Link>
+                        {curso.estado !== "PUBLICADO" && (
+                          <Badge variant="warning" className="font-semibold">
+                            {curso.estado === "BORRADOR" ? "Borrador" : "Archivado"}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {curso.idsLecciones.length}{" "}
+                        {curso.idsLecciones.length === 1
+                          ? "lección disponible"
+                          : "lecciones disponibles"}
+                        {curso.estado !== "PUBLICADO" &&
+                          " · al no estar publicado, los estudiantes de la ruta no se inscriben en él"}
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {curso.idsLecciones.length}{" "}
-                      {curso.idsLecciones.length === 1
-                        ? "lección disponible"
-                        : "lecciones disponibles"}
-                      {curso.estado !== "PUBLICADO" &&
-                        " · al no estar publicado, los estudiantes de la ruta no se inscriben en él"}
-                    </p>
-                  </div>
 
-                  <RemoveCourseFromRutaForm
-                    rutaId={ruta.id}
-                    courseId={curso.courseId}
-                    tituloCurso={curso.titulo}
-                  />
-                </li>
-              ))}
-            </ol>
-          )}
+                    <RemoveCourseFromRutaForm
+                      rutaId={ruta.id}
+                      courseId={curso.courseId}
+                      tituloCurso={curso.titulo}
+                    />
+                  </li>
+                ))}
+              </ol>
+            )}
 
-          <div className="rounded-2xl border border-border/80 bg-card p-6">
-            <AddCourseToRutaForm rutaId={ruta.id} cursosDisponibles={cursosDisponibles} />
-          </div>
-        </section>
+            <div className="rounded-2xl border border-border/80 bg-card p-6">
+              <AddCourseToRutaForm rutaId={ruta.id} cursosDisponibles={cursosDisponibles} />
+            </div>
+          </section>
+        </RutaCursosFeedbackProvider>
 
         {/* AVANCE DE LOS ESTUDIANTES */}
         <section className="space-y-4 border-t border-border/60 pt-6">

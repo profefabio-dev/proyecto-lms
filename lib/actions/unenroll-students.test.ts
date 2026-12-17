@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { revalidatePath } from "next/cache";
 import { desinscribirEstudiantes } from "./unenroll-students";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
@@ -96,6 +97,21 @@ describe("desinscribirEstudiantes", () => {
     expect(prisma.courseUsers.deleteMany).toHaveBeenCalledWith({
       where: { courseId: "curso-1", userId: { in: ["est-1", "est-2"] } },
     });
+    expect(revalidatePath).toHaveBeenCalledWith("/tutor/cursos/curso-1");
+    expect(revalidatePath).toHaveBeenCalledWith("/tutor/cursos/curso-1/seguimiento");
+    expect(revalidatePath).toHaveBeenCalledWith("/estudiante");
+    expect(revalidatePath).toHaveBeenCalledWith("/estudiante/notas");
+    expect(revalidatePath).toHaveBeenCalledWith("/estudiante/rutas");
+  });
+
+  it("rechaza si el curso no existe", async () => {
+    mockSesionTutor();
+    vi.mocked(prisma.courses.findUnique).mockResolvedValue(null);
+
+    const resultado = await desinscribirEstudiantes(null, buildFormData("curso-1", ["est-1"]));
+
+    expect(resultado.success).toBe(false);
+    expect(prisma.courseUsers.deleteMany).not.toHaveBeenCalled();
   });
 
   it("devuelve un error controlado si la base de datos falla", async () => {

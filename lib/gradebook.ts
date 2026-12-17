@@ -70,8 +70,21 @@ export function celdaDeQuiz(intentos: IntentoMinimo[]): CeldaPlanilla {
   if (intentos.length === 0) return { estado: "sin_entregar" };
   return {
     estado: "calificada",
-    porcentaje: Math.max(...intentos.map((intento) => intento.puntaje)),
+    porcentaje: Math.round(Math.max(...intentos.map((intento) => intento.puntaje))),
   };
+}
+
+/**
+ * Promedio general del curso usando exactamente las mismas filas que la
+ * planilla (actividades calificadas y evaluaciones). Así el indicador
+ * superior de Seguimiento coincide siempre con la tabla y con "Mis notas".
+ */
+export function calcularPromedioDelCurso<E>(filas: FilaPlanilla<E>[]): number | null {
+  const promedios = filas
+    .map((fila) => fila.promedio)
+    .filter((valor): valor is number => valor !== null);
+
+  return promediarPorcentajes(promedios);
 }
 
 export function construirPlanilla<E extends { id: string }>({

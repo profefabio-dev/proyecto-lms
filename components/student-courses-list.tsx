@@ -5,6 +5,7 @@ import { BookOpen, Search } from "lucide-react";
 import { CourseCard } from "@/components/course-card";
 import { EmptyState } from "@/components/empty-state";
 import { JoinCourseDialog } from "@/components/join-course-dialog";
+import { clasificarCursoEstudiante, contarCursosEstudiante } from "@/lib/student-courses";
 
 export type CursoItem = {
   id: string;
@@ -19,9 +20,10 @@ export type CursoItem = {
   contenidosVistos: number;
   totalContenidos: number;
   completado: boolean;
+  archivado: boolean;
 };
 
-type FiltroTab = "todos" | "en_progreso" | "completados";
+type FiltroTab = "todos" | "en_progreso" | "completados" | "finalizados";
 
 export function StudentCoursesList({
   cursos,
@@ -31,15 +33,20 @@ export function StudentCoursesList({
   const [filtro, setFiltro] = useState<FiltroTab>("todos");
   const [busqueda, setBusqueda] = useState("");
 
-  const totalCursos = cursos.length;
-  const enProgresoCount = cursos.filter((c) => !c.completado).length;
-  const completadosCount = cursos.filter((c) => c.completado).length;
+  const {
+    total: totalCursos,
+    enProgreso: enProgresoCount,
+    completados: completadosCount,
+    finalizados: finalizadosCount,
+  } = contarCursosEstudiante(cursos);
 
   const cursosFiltrados = useMemo(() => {
     return cursos.filter((c) => {
+      const categoria = clasificarCursoEstudiante(c);
       // Filtro de pestaña
-      if (filtro === "en_progreso" && c.completado) return false;
-      if (filtro === "completados" && !c.completado) return false;
+      if (filtro === "en_progreso" && categoria !== "en_curso") return false;
+      if (filtro === "completados" && categoria !== "completado") return false;
+      if (filtro === "finalizados" && categoria !== "finalizado") return false;
 
       // Filtro de texto
       if (busqueda.trim() !== "") {
@@ -74,7 +81,7 @@ export function StudentCoursesList({
       {/* Barra de Controles: Filtros en Píldoras + Botón Unirse + Buscador rápido */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
         {/* Pestañas de filtrado */}
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/40 border border-border/60 w-fit">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-muted/40 border border-border/60 w-fit">
           <button
             type="button"
             onClick={() => setFiltro("todos")}
@@ -110,6 +117,20 @@ export function StudentCoursesList({
           >
             Completados ({completadosCount})
           </button>
+
+          {finalizadosCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setFiltro("finalizados")}
+              className={`px-3 py-1.5 rounded-2xl text-xs font-semibold transition-all ${
+                filtro === "finalizados"
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Finalizados ({finalizadosCount})
+            </button>
+          )}
         </div>
 
         {/* Acciones de la derecha: Unirme a curso + Buscador */}

@@ -222,24 +222,13 @@ de prueba. **Los nueve pasos pasaron.** Lo que apareció por el camino:
   no manda `codigo`. Se encontró en C.4. Arreglado y desplegado el mismo día; el detalle está en
   `progress.md` y la lección en la regla 25 de `AGENTS.md`.
 
-### Lo que queda anotado
+### Lo que queda anotado — **corregido en código el 16/12/2026 (pendiente confirmar en navegador)**
 
-1. **No hay forma de sacar a un estudiante de un curso.** "Alumnos Matriculados" los lista y no
-   ofrece ningún control para retirarlos. Importa doble porque el aviso de US51 le dice al docente
-   justamente lo contrario: *"para sacar a alguien ya existe la lista de inscritos del curso"*.
-   O se construye el control, o ese texto está mintiendo.
-2. **Seguimiento muestra dos promedios distintos del mismo estudiante en la misma pantalla.**
-   Arriba, y en "Promedio del curso", **92%** —solo actividades—; en la planilla de abajo, **96%**
-   —actividades y evaluaciones—. El estudiante ve 96% en "Mis notas", así que el número grande que
-   mira el docente es el que no coincide con el del estudiante.
-3. **El botón "Asociarme a esta ruta" se sale de su tarjeta** en pantallas de ~780px de ancho: lo
-   tapa la tarjeta vecina y en esos dos tercios el clic no llega al botón. Pasa en el ancho típico
-   de una tableta o una ventana a media pantalla.
-4. **Mensaje viejo que no se va.** Después de **quitar** un curso de una ruta sigue en pantalla el
-   aviso verde "Curso agregado. Se inscribió a 1 estudiante…" de la acción anterior.
-5. **Un curso archivado le sigue apareciendo al estudiante** en "Mis cursos", con la etiqueta
-   "Finalizado" pero contando dentro de "En Curso". Puede ser a propósito —un curso que terminó no
-   se le esconde a quien lo cursó— pero entonces la cuenta debería ser coherente.
+1. [x] **No hay forma de sacar a un estudiante de un curso (US60).** Se añadió botón visible **Retirar** por fila (además de selección múltiple), conservación explícita de entregas/notas/avance y aviso cuando el curso pertenece a una ruta.
+2. [x] **Seguimiento muestra dos promedios distintos del mismo estudiante en la misma pantalla.** Unificado el KPI superior y la tabla superior con el cálculo de `construirPlanilla` (actividades + evaluaciones).
+3. [x] **El botón "Asociarme a esta ruta" se sale de su tarjeta** en pantallas de ~780px de ancho. Rejillas ajustadas a `lg:grid-cols-2` con `flex-wrap` en el pie de tarjeta.
+4. [x] **Mensaje viejo que no se va** al quitar un curso de una ruta. `RutaCursosFeedbackProvider` limpia el aviso previo de agregar al quitar un curso.
+5. [x] **Un curso archivado le sigue apareciendo al estudiante en "En Curso".** Se excluyen de "En Curso" y de "Continuar donde lo dejaste", y pasan a pestaña propia **Finalizados** cuando hay cursos archivados.
 
 Queda en producción el curso **"ZZ Prueba tecnica C4 (borrar)"**, archivado y vacío, que se creó
 para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falta un script.

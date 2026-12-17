@@ -18,7 +18,7 @@ import { PageHeader } from "@/components/page-header";
 import { DataTable, Th, Td } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { construirPlanilla } from "@/lib/gradebook";
+import { calcularPromedioDelCurso, construirPlanilla } from "@/lib/gradebook";
 
 // Panel de seguimiento del curso (19/11/2026): una fila por estudiante
 // inscrito, con cuánto contenido ha visto, cuántas actividades entregó y su
@@ -109,12 +109,6 @@ export default async function SeguimientoPage({
       })
     : [];
 
-  // El tipo se fija a mano: sin él, TypeScript infiere `Map<unknown,
-  // unknown>` y `.get()` deja de servir para operar aritméticamente.
-  const puntajePorActividad = new Map<string, number>(
-    curso.actividades.map((actividad) => [actividad.id, actividad.puntajeMaximo])
-  );
-
   const filas = curso.inscritos
     .map((inscripcion) => {
       const vistasDelEstudiante = vistas.filter(
@@ -126,16 +120,6 @@ export default async function SeguimientoPage({
       );
 
       const calificadas = entregasDelEstudiante.filter((entrega) => entrega.nota !== null);
-
-      // El promedio se calcula en porcentaje sobre el puntaje máximo de
-      // cada actividad, porque no todas valen lo mismo: promediar las notas
-      // en bruto mezclaría una sobre 5 con una sobre 100.
-      const promedio = calificadas.length
-        ? calificadas.reduce((suma, entrega) => {
-            const maximo = puntajePorActividad.get(entrega.actividadId) ?? 100;
-            return suma + ((entrega.nota ?? 0) / maximo) * 100;
-          }, 0) / calificadas.length
-        : null;
 
       const avance = idsContenidos.length
         ? Math.round((vistasDelEstudiante / idsContenidos.length) * 100)
@@ -150,7 +134,6 @@ export default async function SeguimientoPage({
         avance,
         entregadas: entregasDelEstudiante.length,
         calificadas: calificadas.length,
-        promedio,
       };
     })
     // Primero quien va más atrasado: es a quien el docente necesita ver.
@@ -171,13 +154,18 @@ export default async function SeguimientoPage({
     intentos,
   });
 
-  const promedioCurso = (() => {
-    const conPromedio = filas.filter((fila) => fila.promedio !== null);
-    if (!conPromedio.length) return null;
-    return (
-      conPromedio.reduce((suma, fila) => suma + (fila.promedio ?? 0), 0) / conPromedio.length
-    );
-  })();
+  // Un solo cálculo de promedio (actividades + evaluaciones) para la tarjeta
+  // superior, la tabla de resumen y la planilla de abajo — antes los dos
+  // bloques de arriba solo promediaban actividades y no coincidían con "Mis notas".
+  const promedioPorEstudiante = new Map<string, number | null>(
+    planilla.filas.map((fila) => [fila.estudiante.id, fila.promedio])
+  );
+  const filasConPromedio = filas.map((fila) => ({
+    ...fila,
+    promedio: promedioPorEstudiante.get(fila.userId) ?? null,
+  }));
+
+  const promedioCurso = calcularPromedioDelCurso(planilla.filas);
 
   return (
     <AppShell
@@ -271,7 +259,7 @@ export default async function SeguimientoPage({
               </tr>
             </thead>
             <tbody>
-              {filas.map((fila) => (
+              {filasConPromedio.map((fila) => (
                 <tr key={fila.id} className="border-b border-border/40 last:border-0">
                   <Td primera>
                     <span className="font-medium text-foreground">{fila.nombre}</span>

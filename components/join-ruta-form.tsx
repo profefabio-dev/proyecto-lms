@@ -20,11 +20,16 @@ export function JoinRutaForm({ rutaId }: { rutaId: string }) {
   const [estado, accion, enviando] = useActionState(asociarseARuta, estadoInicial);
 
   return (
-    <form action={accion} className="space-y-2">
+    <form action={accion} className="w-full space-y-2 sm:w-auto">
       <input type="hidden" name="rutaId" value={rutaId} />
 
-      <Button type="submit" size="lg" disabled={enviando} className="w-full gap-2 font-bold sm:w-auto">
-        <Route className="size-4" aria-hidden="true" />
+      <Button
+        type="submit"
+        size="default"
+        disabled={enviando}
+        className="w-full max-w-full gap-2 font-bold sm:w-auto"
+      >
+        <Route className="size-4 shrink-0" aria-hidden="true" />
         {enviando ? "Asociando..." : "Asociarme a esta ruta"}
       </Button>
 

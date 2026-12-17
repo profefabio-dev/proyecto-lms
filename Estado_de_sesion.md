@@ -4,7 +4,52 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
-Última sesión: **3 de diciembre de 2026, cierre.** Dos cosas, y la primera es la que importa.
+Última sesión: **16 de diciembre de 2026.** Se implementó **US60** y se cerraron los **4 hallazgos pendientes** del recorrido en producción:
+
+- **US60 (sacar estudiantes de un curso):** cada fila de "Alumnos Matriculados" muestra ahora un botón visible **Retirar** (además de la selección múltiple); la confirmación aclara que **se conservan entregas, notas y avance**, advierte si el curso pertenece a rutas de aprendizaje, y `desinscribirEstudiantes` revalida también Seguimiento y las rutas del estudiante.
+- **Un solo promedio en Seguimiento:** la tarjeta superior "Promedio del curso" y la tabla de resumen ahora toman el cálculo completo (actividades + evaluaciones) de `construirPlanilla` (`calcularPromedioDelCurso`), coincidiendo con la planilla y con "Mis notas".
+- **Botón "Asociarme a esta ruta" en ~780 px:** rejillas pasadas a `lg:grid-cols-2` con `flex-wrap` en el pie de tarjeta para evitar que la tarjeta vecina tape el botón.
+- **Aviso viejo al quitar curso de una ruta:** `RutaCursosFeedbackProvider` limpia el aviso verde anterior de "Curso agregado..." cuando se quita un curso o cambia la selección.
+- **Cursos archivados en "Mis cursos":** dejan de contar en "En Curso" y de sugerirse en "Continuar donde lo dejaste", y pasan a pestaña propia **Finalizados** cuando hay archivados.
+
+- **Dos pruebas que quedaron rojas desde US51, arregladas:** `lib/actions/join-course-by-code.test.ts`
+  todavía exigía `where.id = { startsWith }` y que el código se volviera a comparar en memoria —
+  las dos cosas que US51 quitó el 03/12 al pasar el código a columna con índice único. No eran
+  "preexistentes del entorno": la suite estaba roja en la máquina del docente y en el CI. Ahora
+  comprueban la igualdad contra `codigo`. También se corrigió el comentario de la acción, que
+  seguía describiendo el filtro por prefijo del id.
+- **Y una corrección de honestidad en el `Backlog.md`:** el hallazgo del 03/12 decía que la pantalla
+  del curso *"no ofrecía ningún control para retirar"*. Sí lo ofrecía, desde el 16/09 — el botón
+  aparecía solo al marcar un checkbox, y nadie lo anunciaba. El problema era que no se encontraba,
+  no que faltara. La fila de US60 lo dice así ahora.
+
+**Producción está caída (16/12/2026, comprobado):** `https://proyecto-lms-psi.vercel.app` responde
+**504 MIDDLEWARE_INVOCATION_TIMEOUT** en la portada y en `/login`. El middleware es el que refresca
+la sesión contra Supabase, y el proyecto lleva trece días sin uso: lo más probable con diferencia es
+que **Supabase haya pausado el proyecto por inactividad** (plan gratuito, se pausa a la semana) y
+haya que reanudarlo desde su panel. Hasta que el sitio vuelva, no se puede validar nada en navegador.
+
+Las tres señales, para no volver a diagnosticarlo mañana desde cero:
+
+1. El **despliegue de Vercel está en Ready** (`ac0d9ce`), así que **el build y el código no son el
+   problema**. La miniatura que muestra Vercel es la captura del 03/12, de cuando compiló: no dice
+   nada del estado de hoy, y es fácil leerla mal.
+2. Los **Logs de Vercel** registran, de las pruebas de hoy:
+   `/estudiante` y `/tutor/cursos` → *"Your function was stopped as it did not return an initial
+   response within 25s"*. No fallan: **se quedan esperando**. Eso es una consulta a la base que se
+   cuelga, no un error de la aplicación.
+3. `https://hbairqsfdzrlxnoqmsru.supabase.co/auth/v1/health` —público, sin clave— **no carga ni
+   directamente en el navegador del docente**.
+
+Lo que falta es mirar el panel de Supabase, y eso lo tiene que hacer él: en su Chrome no hay sesión
+iniciada en Supabase. Si dice *Paused*, se reanuda y vuelve todo; si se ve activo, el siguiente
+sospechoso es la contraseña de la base, que justamente sigue pendiente de rotar.
+
+**Sigue pendiente de validación manual en navegador:** bloques **F y G** de `Checklist_Validacion_Manual.md` (catálogo entre dos tutores y Super Administrador), revisar la lección "Prueba de bloques (borrar después)" y confirmar en pantalla estos 5 arreglos después de hacer `git add` / `commit` / `push`.
+
+---
+
+Sesión anterior: **3 de diciembre de 2026, cierre.** Dos cosas, y la primera es la que importa.
 
 **El despliegue de US51 falló y crear un curso quedó roto en producción.** Se encontró probando, no
 mirando: en el paso C.4 la plataforma respondió *"No se pudo crear el curso"*. La migración **sí**

@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { celdaDeActividad, celdaDeQuiz, construirPlanilla } from "./gradebook";
+import {
+  calcularPromedioDelCurso,
+  celdaDeActividad,
+  celdaDeQuiz,
+  construirPlanilla,
+} from "./gradebook";
 
 describe("celdaDeActividad (22/11/2026)", () => {
   it("sin entrega devuelve sin_entregar", () => {
@@ -103,5 +108,40 @@ describe("construirPlanilla (22/11/2026)", () => {
     });
 
     expect(filas[0].promedio).toBeNull();
+  });
+
+  it("redondea el mejor intento de un quiz para coincidir con Mis notas", () => {
+    expect(celdaDeQuiz([{ quizId: "q1", userId: "u1", puntaje: 66.6 }])).toEqual({
+      estado: "calificada",
+      porcentaje: 67,
+    });
+  });
+});
+
+describe("calcularPromedioDelCurso (03/12/2026)", () => {
+  it("calcula el promedio incluyendo actividades y evaluaciones de las filas", () => {
+    const { filas } = construirPlanilla({
+      estudiantes: [{ id: "u1" }, { id: "u2" }],
+      actividades: [{ id: "a1", titulo: "Taller", puntajeMaximo: 100 }],
+      quizzes: [{ id: "q1", titulo: "Quiz" }],
+      entregas: [{ actividadId: "a1", userId: "u1", nota: 92 }],
+      intentos: [{ quizId: "q1", userId: "u1", puntaje: 100 }],
+    });
+
+    // u1 tiene (92 + 100) / 2 = 96; u2 no tiene notas (null) y no entra en el promedio.
+    expect(filas[0].promedio).toBe(96);
+    expect(calcularPromedioDelCurso(filas)).toBe(96);
+  });
+
+  it("devuelve null si nadie tiene notas calificadas", () => {
+    const { filas } = construirPlanilla({
+      estudiantes: [{ id: "u1" }],
+      actividades: [{ id: "a1", titulo: "Taller", puntajeMaximo: 100 }],
+      quizzes: [],
+      entregas: [],
+      intentos: [],
+    });
+
+    expect(calcularPromedioDelCurso(filas)).toBeNull();
   });
 });

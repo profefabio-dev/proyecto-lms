@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { UserMinus } from "lucide-react";
 import {
   desinscribirEstudiantes,
   type ResultadoDesinscribir,
@@ -14,21 +15,20 @@ type Estudiante = {
   email: string;
 };
 
-// Pedido del docente (16/09/2026): "una vez sean asignados a un curso
-// también debería dejarse eliminar porque no tienen la opción" — la
-// sección "Estudiantes inscritos" solo mostraba una lista, sin ninguna
-// acción. Se agrega quitar (individual o en bloque) con doble
-// confirmación explícita antes de enviar el formulario, para no borrar
-// por accidente — sin diálogos nativos del navegador (`confirm()`), con
-// el mismo lenguaje visual del resto del proyecto.
+// Pedido del docente (16/09/2026) y ampliado en US60 (03/12/2026): además de
+// la selección en bloque, cada fila muestra un botón "Retirar" visible desde
+// el primer vistazo (antes solo aparecía al marcar un checkbox), y la primera
+// confirmación aclara que entregas, notas y rutas se conservan intactas.
 type PasoConfirmacion = "nada" | "primera" | "segunda";
 
 export function UnenrollStudentsForm({
   courseId,
   estudiantes,
+  titulosRutas = [],
 }: {
   courseId: string;
   estudiantes: Estudiante[];
+  titulosRutas?: string[];
 }) {
   const [estado, accion, enviando] = useActionState<ResultadoDesinscribir | null, FormData>(
     desinscribirEstudiantes,
@@ -65,12 +65,24 @@ export function UnenrollStudentsForm({
     setPaso("nada");
   }
 
+  function iniciarRetiroIndividual(id: string) {
+    setSeleccionados(new Set([id]));
+    setPaso("primera");
+  }
+
+  const nombresSeleccionados = estudiantes
+    .filter((e) => seleccionados.has(e.id))
+    .map((e) => `${e.nombre} ${e.apellido}`);
+
   return (
-    <div className="space-y-2">
-      <ul className="max-h-72 space-y-0.5 overflow-y-auto text-sm">
+    <div className="space-y-3">
+      <ul className="max-h-72 space-y-1 overflow-y-auto text-sm">
         {estudiantes.map((estudiante) => (
-          <li key={estudiante.id}>
-            <label className="flex items-center gap-2 rounded-2xl px-2 py-1 hover:bg-muted touch:py-2.5">
+          <li
+            key={estudiante.id}
+            className="flex items-center justify-between gap-2 rounded-2xl px-2 py-1 hover:bg-muted/60"
+          >
+            <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1 touch:py-2">
               <input
                 type="checkbox"
                 checked={seleccionados.has(estudiante.id)}
@@ -82,6 +94,18 @@ export function UnenrollStudentsForm({
                 <span className="text-muted-foreground">— {estudiante.email}</span>
               </span>
             </label>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => iniciarRetiroIndividual(estudiante.id)}
+              aria-label={`Retirar a ${estudiante.nombre} ${estudiante.apellido} del curso`}
+              className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              <UserMinus className="size-3.5" aria-hidden="true" />
+              Retirar
+            </Button>
           </li>
         ))}
       </ul>
@@ -93,17 +117,32 @@ export function UnenrollStudentsForm({
           size="sm"
           onClick={() => setPaso("primera")}
         >
-          Quitar {seleccionados.size} estudiante(s) del curso
+          <UserMinus className="size-3.5" aria-hidden="true" />
+          Retirar {seleccionados.size} estudiante(s) del curso
         </Button>
       )}
 
       {paso === "primera" && (
         <div className="space-y-2 rounded-2xl border border-destructive/40 bg-destructive/5 p-3 text-sm">
           <p>
-            ¿Seguro que quieres quitar a {seleccionados.size} estudiante(s) de este curso? Se
-            pierde su inscripción y su progreso en este curso — su cuenta y su historial en
-            otros cursos no se ven afectados.
+            ¿Seguro que quieres retirar a{" "}
+            <strong>
+              {nombresSeleccionados.length <= 3
+                ? nombresSeleccionados.join(", ")
+                : `${seleccionados.size} estudiantes`}
+            </strong>{" "}
+            de este curso? Perderán el acceso al curso, pero{" "}
+            <strong>se conservarán sus entregas, notas y avance</strong> por si vuelven a
+            matricularse. Su cuenta y sus otros cursos no se ven afectados.
           </p>
+          {titulosRutas.length > 0 && (
+            <p className="text-xs text-muted-foreground">
+              Este curso hace parte de{" "}
+              {titulosRutas.length === 1 ? "la ruta" : "las rutas"}{" "}
+              <strong>{titulosRutas.join(", ")}</strong>. Retirar al estudiante aquí no lo
+              desasocia de la ruta.
+            </p>
+          )}
           <div className="flex gap-2">
             <Button type="button" variant="destructive" size="sm" onClick={() => setPaso("segunda")}>
               Sí, continuar
@@ -124,10 +163,12 @@ export function UnenrollStudentsForm({
           {[...seleccionados].map((id) => (
             <input key={id} type="hidden" name="estudianteIds" value={id} />
           ))}
-          <p className="font-medium">Esta acción no se puede deshacer. ¿Confirmas de nuevo?</p>
+          <p className="font-medium">
+            ¿Confirmas el retiro de {seleccionados.size} estudiante(s) de este curso?
+          </p>
           <div className="flex gap-2">
             <Button type="submit" variant="destructive" size="sm" disabled={enviando}>
-              {enviando ? "Quitando..." : "Sí, quitar definitivamente"}
+              {enviando ? "Retirando..." : "Sí, retirar del curso"}
             </Button>
             <Button
               type="button"
@@ -150,7 +191,7 @@ export function UnenrollStudentsForm({
 
       {estado && estado.success && (
         <p className="text-sm text-success">
-          {estado.quitados} estudiante(s) quitado(s) del curso.
+          {estado.quitados} estudiante(s) retirado(s) del curso. Sus entregas y notas se conservan.
         </p>
       )}
     </div>

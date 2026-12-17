@@ -229,6 +229,7 @@ export default async function EstudiantePage() {
       contenidosVistos,
       totalContenidos,
       completado,
+      archivado: inscripcion.course.estado === "ARCHIVADO",
       leccionPendiente: leccionParaContinuar
         ? {
             id: leccionParaContinuar.id,
@@ -248,10 +249,12 @@ export default async function EstudiantePage() {
       ? Math.round(cursosConMetricas.reduce((acc, c) => acc + c.progreso, 0) / totalCursos)
       : 0;
 
-  // Encontrar el curso prioritario para "Continuar Aprendiendo" (Estilo Platzi)
+  // Encontrar el curso prioritario para "Continuar Aprendiendo" (Estilo Platzi),
+  // excluyendo cursos archivados ("Finalizado") que ya no se dictan.
+  const cursosActivos = cursosConMetricas.filter((c) => !c.archivado);
   const cursoEnProgreso =
-    cursosConMetricas.find((c) => !c.completado && c.progreso > 0) ||
-    cursosConMetricas.find((c) => !c.completado && c.totalContenidos > 0);
+    cursosActivos.find((c) => !c.completado && c.progreso > 0) ||
+    cursosActivos.find((c) => !c.completado && c.totalContenidos > 0);
 
   const infoTipoLeccion = cursoEnProgreso?.leccionPendiente?.tipo
     ? ICONO_POR_TIPO[cursoEnProgreso.leccionPendiente.tipo as TipoContenidoConIcono]
