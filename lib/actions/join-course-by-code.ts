@@ -100,10 +100,8 @@ export async function unirseACursoConCodigo(
     };
   }
 
-  // Filtra la base de datos por el comienzo del id —que es de donde sale el
-  // código— en vez de traer todos los cursos publicados. `insensitive`
-  // porque el id se guarda en minúsculas y el estudiante suele escribir el
-  // código en mayúsculas; la comprobación exacta se hace igual abajo.
+  // `insensitive` porque el estudiante suele escribir el código en
+  // mayúsculas y la columna lo guarda como se generó.
   // El tipo va escrito y no inferido: en el clon de verificación el cliente
   // de Prisma no está generado, `findMany` devuelve `any`, y al pasarlo a una
   // función genérica TypeScript resuelve `T` como `{ id: string }` y se

@@ -118,12 +118,16 @@ describe("unirseACursoConCodigo", () => {
     expect(prisma.courses.findMany).not.toHaveBeenCalled();
   });
 
-  it("filtra en la base de datos por el comienzo del id, no en memoria", async () => {
+  it("filtra en la base de datos por la columna codigo, no en memoria", async () => {
+    // US51 (03/12/2026): el codigo dejo de derivarse del id y pasa a ser una
+    // columna con indice unico, asi que esto es una igualdad exacta contra el
+    // indice y no un `startsWith` sobre el id.
     await unirseACursoConCodigo(null, formData("A1B2-C3D4"));
 
     const where = (prisma.courses.findMany as any).mock.calls[0][0].where;
     expect(where.estado).toBe("PUBLICADO");
-    expect(where.id).toEqual({ startsWith: "a1b2c3d4", mode: "insensitive" });
+    expect(where.id).toBeUndefined();
+    expect(where.codigo).toEqual({ equals: "a1b2c3d4", mode: "insensitive" });
   });
 
   it("RECHAZA el código si coincidiera con más de un curso, en vez de elegir uno", async () => {
@@ -138,17 +142,22 @@ describe("unirseACursoConCodigo", () => {
     expect(prisma.courseUsers.create).not.toHaveBeenCalled();
   });
 
-  it("descarta un curso que la base de datos trajo pero cuyo código no es exacto", async () => {
-    // La consulta es `insensitive` y por prefijo: la igualdad exacta se
-    // confirma en el código.
+  it("no vuelve a comparar el codigo en memoria: el id del curso ya no importa", async () => {
+    // Antes del 03/12/2026 el codigo era un prefijo del id, la consulta
+    // traia candidatos y el codigo comprobaba la igualdad exacta. Ahora la
+    // igualdad la hace el indice unico de `codigo`, asi que lo que devuelva
+    // la base **es** el curso: un id que no se parezca al codigo ya no es
+    // motivo para descartarlo.
     (prisma.courses.findMany as any).mockResolvedValue([
-      curso("a1b2c3d5-1111-2222-3333-444455556666"),
+      curso("ffffffff-1111-2222-3333-444455556666"),
     ]);
 
     const r = await unirseACursoConCodigo(null, formData("A1B2-C3D4"));
 
-    expect(r.success).toBe(false);
-    expect(prisma.courseUsers.create).not.toHaveBeenCalled();
+    expect(r.success).toBe(true);
+    expect(prisma.courseUsers.create).toHaveBeenCalledWith({
+      data: { courseId: "ffffffff-1111-2222-3333-444455556666", userId: "est-1" },
+    });
   });
 
   // El camino feliz y sus variantes.
