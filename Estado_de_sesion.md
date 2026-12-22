@@ -4,7 +4,7 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
-Última sesión: **22 de diciembre de 2026 — el bloque F y G, por fin.**
+Última sesión: **22 de diciembre de 2026 — el bloque F y G, US61 y las maquetas de US55.**
 
 **Nueve de trece pasos pasaron**, y lo que más valió fue descubrir que **dos pasos estaban escritos
 para una plataforma que ya no existe**: el checklist pide F.4 antes que G.2, pero desde el 28/11 el
@@ -34,8 +34,39 @@ secciones, actividades, evaluaciones, anuncios y glosario. Construida el mismo d
 `lib/actions/delete-content.ts` con 8 pruebas, el formulario de doble confirmación y el control en
 la fila de cada lección. Borra vistas, documentos y lección en una transacción y los archivos de
 Storage después. La primera confirmación avisa cuántos estudiantes la tienen vista, porque borrarla
-**mueve su porcentaje de avance**. **Falta verla en pantalla**, que es lo primero cuando el
-despliegue quede verde — y con ella se borra por fin la lección de prueba.
+**mueve su porcentaje de avance**. **Vista en pantalla el mismo día**: la primera confirmación dijo
+*"todavía no la ha visto ningún estudiante"*, la lección desapareció, y Seguimiento se recalculó solo
+—de 7 lecciones a 6, y la fila de la estudiante de 0/7 a 0/6, con el promedio intacto en 96%—. Con
+ella **quedó borrada la lección de prueba del 3 de diciembre**, que era el punto de partida de todo
+esto.
+
+**Y las maquetas de US55**, que era el primer paso que la propia historia pedía antes de escribir
+código: la lección real «Qué es un promedio» en pantalla y **tres hojas carta** al lado — **A ·
+Cuaderno** (serif, una columna, para leer), **B · Guía con margen** (columna lateral con el glosario,
+QR del video y renglones de notas) y **C · Taller para llenar** (casilla de nombre a mano, el
+*Inténtalo* con renglones de verdad, opciones con círculos). La diferencia de fondo no es estética:
+**A y B son para leer, C es para trabajar.**
+
+**El docente decidió dos cosas, y las dos mandan sobre la construcción:**
+
+1. **El PDF no lleva impreso el nombre del estudiante**, por tratarse de menores de edad — un PDF con
+   el nombre impreso es un documento con datos de un menor que circula por WhatsApp. De regalo: el
+   PDF queda **idéntico para todos y se puede cachear**. La casilla de la maqueta C se queda, porque
+   ahí lo escribe el estudiante a mano y no lo imprime la plataforma.
+2. **Se sigue con el estilo de la guía (B), y se implementa más adelante**, buscando un formato
+   *fresco, joven, bonito, organizado, práctico y llamativo*. Con dos condiciones que descartan
+   caminos desde ya: **el formato se define en un solo lugar y vale para todos los cursos**, y **debe
+   poder mejorarse después sin tocar curso por curso**. Eso deja fuera cualquier opción que duplique
+   el diseño —una plantilla por curso, o estilos escritos a mano dentro del contenido— y empuja hacia
+   una hoja de estilos única alimentada por los tokens de `DESIGN.md`, que es la misma idea de US58
+   con las portadas: un contrato en un archivo, y las pantallas solo lo leen.
+
+**Alcance supuesto a falta de decisión: una lección por descarga**, con el botón en el reproductor.
+No compromete nada — la semana y el curso entero no cambian la hoja, solo la paginación.
+
+**Sigue sin poder borrarse un curso.** El de prueba, "ZZ Prueba tecnica C4 (borrar)", quedó archivado
+y vacío. Es el hueco de US61 un nivel más arriba, y con una decisión más gruesa detrás: qué pasa con
+las notas de sus estudiantes. Sin anotar como historia todavía.
 
 **Faltan F.1, F.2, F.3 y F.8**, que necesitan la cuenta de la autora
 (`tutor.prueba@proyecto-lms.local`); si se perdió la contraseña, se regenera con
