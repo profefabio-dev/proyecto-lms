@@ -133,6 +133,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     **mirar que el despliegue haya quedado verde**: un build rojo con la migracion ya
     corrida deja produccion rota sin que nadie avise.
 
+26. **Los nombres de personas pasan siempre por `lib/nombres.ts`** (22/12/2026). `normalizarNombre`
+    para guardar y mostrar —capitalizado, nunca MAYÚSCULA SOSTENIDA, partículas en minúscula, **sin
+    inventar tildes**— y `plegarNombre` para buscar y comparar. Los listados que alimentan la
+    plataforma llegan en mayúscula desde otro sistema, así que sin una sola puerta cada camino de
+    entrada guarda distinto. Subir a mayúscula es gratis; bajar es adivinar: si hace falta un
+    listado oficial en mayúscula, se pasa al imprimir y no en la base.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el

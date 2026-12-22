@@ -2,7 +2,49 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-22 — **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-22 — **US62: un solo formato para los nombres de los estudiantes.** Antes, el mismo día: **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## US62 — un solo formato para los nombres (22/12/2026)
+
+El docente lo planteó bien: el sistema del que descarga los listados **los emite en MAYÚSCULA
+SOSTENIDA**, y al lado está la carga manual, donde cada quien escribe como quiere. En la misma
+lista terminan conviviendo `CARLOS ANDRES GAVIRIA`, `Carlos Andrés Gaviria` y `carlos andres
+gaviria`. Pidió una recomendación y esta fue la que se dio.
+
+### Se guarda capitalizado, y el motivo no es estético
+
+**Subir a mayúscula es gratis en cualquier momento; bajar es adivinar.** De `Carlos` sale `CARLOS`
+el día que un listado oficial lo pida; de `CARLOS` no hay forma de saber qué era. Si alguna vez
+hace falta el listado en mayúscula, se pasa **al imprimir**, no en la base. Y de paso: esos nombres
+aparecen en las listas, en las notas y en Seguimiento, y la mayúscula sostenida se lee más lento.
+
+### No se inventan tildes, y esa es la regla que cuesta
+
+Si el archivo trae `JOSE`, se guarda `Jose` — no `José`. La plataforma **no puede adivinar cómo se
+escribe el nombre de una persona**; que el sistema de origen pierda las tildes es un problema del
+origen. Lo que sí hay es la corrección a mano del docente, que es quien sabe.
+
+Las otras dos reglas son de oficio: las partículas en minúscula salvo cuando abren —`María de los
+Ángeles del Río`, pero `De la Cruz` en una columna de apellidos, porque sin eso la capitalización
+ingenua produce `Maria De Los Angeles Del Rio`, que se ve peor que la mayúscula de la que
+veníamos—, y **una sola función** por la que pasan los dos caminos de entrada. Con dos lugares que
+normalicen, en seis meses son dos reglas distintas; es la misma lección de `lib/portadas.ts` y
+`lib/zona-horaria.ts`.
+
+### Lo que apareció al engancharlo
+
+`claveEstudiante`, la clave con la que la carga masiva decide si un estudiante ya existe,
+**comparaba sin plegar acentos**: `José` y `Jose` eran dos claves distintas, así que el mismo
+estudiante entraba dos veces. Es exactamente la falla por acentos que estaba anotada desde US29 y
+que nadie había cerrado. Ahora pasa por `plegarNombre`, que pliega mayúsculas, tildes y la ñ —la
+ñ se pliega para comparar y se respeta al guardar, que es la regla 21.
+
+**Lo que esto no arregla, y conviene no confundirlo:** la deduplicación de fondo sigue necesitando
+un identificador, que es US35. Esto hace que deje de fallar *por el formato*, no que acierte
+siempre. Y **no normaliza las filas que ya están en la base**: los datos de hoy son de prueba y se
+van a reemplazar, así que no se escribió el script de migración.
+
+14 pruebas nuevas en total. Regla 26 de `AGENTS.md`.
 
 ## US61 — eliminar una lección (22/12/2026)
 

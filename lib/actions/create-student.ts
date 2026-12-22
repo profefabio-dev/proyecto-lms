@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { createSyncedUser } from "@/lib/supabase/sync-user";
 import { generarPasswordTemporal } from "@/lib/auth/generar-password-temporal";
+import { normalizarNombre } from "@/lib/nombres";
 
 const crearEstudianteSchema = z.object({
   nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -57,11 +58,19 @@ export async function crearEstudiante(
     return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
 
+  // US62 (22/12/2026): el nombre se guarda capitalizado, venga como venga.
+  // Misma puerta que la carga por archivo — ver `lib/nombres.ts`.
+  const datos = {
+    ...parsed.data,
+    nombre: normalizarNombre(parsed.data.nombre),
+    apellido: normalizarNombre(parsed.data.apellido),
+  };
+
   const passwordTemporal = generarPasswordTemporal();
 
   try {
     await createSyncedUser({
-      ...parsed.data,
+      ...datos,
       password: passwordTemporal,
       rol: Rol.ESTUDIANTE,
       espacioOrigenId: usuarioActual.espacioId,

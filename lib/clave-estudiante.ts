@@ -9,7 +9,14 @@
  * armar la lista de existentes) como el formulario del cliente (para volver
  * a calcularla cuando el Tutor corrige un nombre a mano en la vista previa),
  * y un archivo `"use server"` solo puede exportar funciones asíncronas.
+ *
+ * US62 (22/12/2026): la clave pasa por `plegarNombre`, así que además de
+ * las mayúsculas **pliega las tildes y la ñ**. Antes `José` y `Jose` eran
+ * dos claves distintas y el mismo estudiante entraba dos veces — es la
+ * falla por acentos que estaba anotada en el backlog desde US29.
  */
+import { plegarNombre } from "@/lib/nombres";
+
 export function claveEstudiante(nombre: string, apellido: string): string {
-  return `${nombre.trim().toLowerCase()}|${apellido.trim().toLowerCase()}`;
+  return `${plegarNombre(nombre)}|${plegarNombre(apellido)}`;
 }

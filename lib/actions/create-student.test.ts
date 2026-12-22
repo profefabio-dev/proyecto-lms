@@ -90,6 +90,26 @@ describe("crearEstudiante", () => {
     );
   });
 
+  it("US62: guarda el nombre capitalizado aunque llegue en MAYÚSCULA", async () => {
+    // El sistema del que se descargan los listados los emite en mayúscula
+    // sostenida, y la carga manual repite ese formato cuando el docente
+    // copia y pega. Se guarda capitalizado, y sin inventar la tilde de JOSE.
+    vi.mocked(createClient).mockResolvedValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "auth-1" } } }) },
+    } as any);
+    vi.mocked(prisma.users.findUnique).mockResolvedValue({ rol: "TUTOR", espacioId: "espacio-1" } as any);
+    vi.mocked(createSyncedUser).mockResolvedValue({} as any);
+
+    await crearEstudiante(
+      null,
+      buildFormData({ nombre: "JOSE", apellido: "DE LA CRUZ", email: "jose@test.com" })
+    );
+
+    expect(createSyncedUser).toHaveBeenCalledWith(
+      expect.objectContaining({ nombre: "Jose", apellido: "De la Cruz" })
+    );
+  });
+
   it("no crea el estudiante si el tutor no tiene espacio", async () => {
     vi.mocked(createClient).mockResolvedValue({
       auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "auth-1" } } }) },

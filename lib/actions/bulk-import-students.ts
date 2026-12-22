@@ -10,6 +10,7 @@ import { generarPasswordTemporal } from "@/lib/auth/generar-password-temporal";
 import { generarEmailInterno } from "@/lib/auth/generar-email-interno";
 import { parsearArchivoEstudiantes, type GrupoExtraido } from "@/lib/parse-student-file";
 import { claveEstudiante } from "@/lib/clave-estudiante";
+import { normalizarNombre } from "@/lib/nombres";
 import { filtroUsuarioVisibleEnEspacio } from "@/lib/espacio-scope";
 
 const EXTENSIONES_ACEPTADAS = ["xlsx", "xls", "pdf"];
@@ -266,8 +267,11 @@ export async function confirmarCargaEstudiantes(
   );
 
   for (const fila of estudiantes) {
-    const nombre = fila.nombre.trim();
-    const apellido = fila.apellido.trim();
+    // US62 (22/12/2026): el archivo de origen trae los nombres en MAYÚSCULA
+    // SOSTENIDA. Se guardan capitalizados, que es la misma forma que deja la
+    // carga manual — ver `lib/nombres.ts`.
+    const nombre = normalizarNombre(fila.nombre);
+    const apellido = normalizarNombre(fila.apellido);
 
     if (!nombre || !apellido) {
       omitidos.push({ nombre, apellido, motivo: "Falta nombre o apellido." });
