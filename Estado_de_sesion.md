@@ -4,7 +4,64 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
-Última sesión: **16 de diciembre de 2026.** Se implementó **US60** y se cerraron los **4 hallazgos pendientes** del recorrido en producción:
+Última sesión: **22 de diciembre de 2026 — el bloque F y G, por fin.**
+
+**Nueve de trece pasos pasaron**, y lo que más valió fue descubrir que **dos pasos estaban escritos
+para una plataforma que ya no existe**: el checklist pide F.4 antes que G.2, pero desde el 28/11 el
+catálogo muestra solo lo verificado, así que **G.1 y G.2 tienen que ir primero** o el catálogo sale
+vacío; y el filtro *"Solo verificados"* de G.2 **ya no existe a propósito** —cuando todo lo listado
+está verificado, el filtro no distingue nada—. Hay que reescribir ese addendum, no la plataforma.
+
+Lo demás funcionó: la cola de revisión con sus dos controles, verificar y ver el sello en el
+catálogo, buscar, adoptar con su confirmación previa, y **la copia llegando limpia** —en Borrador,
+acreditada a Marcela Osorio, con sus 6 lecciones y sin un solo estudiante, entrega ni nota de la
+autora, y la actividad sin fecha—. Al retirar el curso del catálogo, **no se borró nada**: la fila
+del espacio de la autora siguió en 1 tutor, 1 estudiante, 2 cursos, y **la copia adoptada quedó
+intacta**, que es lo que promete US47.
+
+**F.10 se comprobó por el camino equivalente**, porque el literal necesita el id de un curso que
+nunca se compartió y eso no se averigua sin la base: se usó el curso recién retirado, y un Tutor de
+otro espacio que tiene el id —y hasta hizo una copia— recibe **404** al pedir su ficha. Mismo
+guardián.
+
+**Un hallazgo menor:** con la sesión de Super Administrador se abre la **ficha** de un curso del
+catálogo, pero la **lista** redirige al login. Puede entrar a una y no a la otra.
+
+**Faltan F.1, F.2, F.3 y F.8**, que necesitan la cuenta de la autora
+(`tutor.prueba@proyecto-lms.local`); si se perdió la contraseña, se regenera con
+`npx tsx scripts/tutor-de-prueba.ts --crear --clave-nueva`.
+
+---
+
+Sesión anterior: **18 de diciembre de 2026.** Dos cosas.
+
+**Era Supabase, y estaba pausado.** El proyecto "LMS TEACH" se pausó por inactividad —plan gratuito,
+se pausa a la semana sin uso, y entre el 3 y el 16 de diciembre no entró nadie— y por eso la
+plataforma devolvía **504** en todo: el middleware y las páginas se quedaban esperando a la base
+hasta que Vercel cortaba la función a los 25 segundos. El despliegue estaba **Ready** todo el
+tiempo, que es lo que despista: el build nunca fue el problema. Reanudado desde el panel de
+Supabase, volvió entero en un par de minutos y **no se perdió ningún dato**.
+
+Para la próxima: **el despliegue de Vercel + Supabase es el entorno de pruebas**, no la producción
+real —esa irá a un host apropiado cuando llegue el momento, decisión del docente—, así que una pausa
+por inactividad es molestia y no riesgo. Se reanuda y ya.
+
+**Y los cinco arreglos del 16/12, vistos por fin en pantalla.** Cuatro confirmados: los botones
+**Retirar** por fila con su línea explicativa (US60), los **tres promedios en 96%** coincidiendo con
+"Mis notas", el botón de la ruta **recibiendo el clic de punta a punta a 782 px exactos** —el ancho
+donde se rompía— y `Todos (7) = En Curso (5) + Completados (1) + Finalizados (1)` en el panel del
+estudiante. **El quinto no se pudo reproducir y no es que falle:** el aviso "Curso agregado…" solo
+sale cuando la ruta inscribe a alguien nuevo, y la estudiante de prueba ya está en todos los cursos
+publicados. Se agregó y se quitó un curso de la ruta y no apareció ningún aviso, ni viejo ni nuevo,
+que es lo correcto. Para verlo de verdad haría falta un segundo estudiante.
+
+**Lo que sigue:** el **bloque F y G** del recorrido, que necesita las otras dos cuentas (el segundo
+Tutor y el Super Administrador), y borrar lo que quedó de las pruebas — la lección "Prueba de
+bloques (borrar después)" y el curso archivado "ZZ Prueba tecnica C4 (borrar)".
+
+---
+
+Sesión anterior: **16 de diciembre de 2026.** Se implementó **US60** y se cerraron los **4 hallazgos pendientes** del recorrido en producción:
 
 - **US60 (sacar estudiantes de un curso):** cada fila de "Alumnos Matriculados" muestra ahora un botón visible **Retirar** (además de la selección múltiple); la confirmación aclara que **se conservan entregas, notas y avance**, advierte si el curso pertenece a rutas de aprendizaje, y `desinscribirEstudiantes` revalida también Seguimiento y las rutas del estudiante.
 - **Un solo promedio en Seguimiento:** la tarjeta superior "Promedio del curso" y la tabla de resumen ahora toman el cálculo completo (actividades + evaluaciones) de `construirPlanilla` (`calcularPromedioDelCurso`), coincidiendo con la planilla y con "Mis notas".
@@ -23,7 +80,7 @@
   aparecía solo al marcar un checkbox, y nadie lo anunciaba. El problema era que no se encontraba,
   no que faltara. La fila de US60 lo dice así ahora.
 
-**Producción está caída (16/12/2026, comprobado):** `https://proyecto-lms-psi.vercel.app` responde
+**Producción estuvo caída del 16 al 18/12/2026 — resuelto: el proyecto de Supabase estaba pausado y se reanudó.** Se deja el diagnóstico porque va a volver a pasar: `https://proyecto-lms-psi.vercel.app` responde
 **504 MIDDLEWARE_INVOCATION_TIMEOUT** en la portada y en `/login`. El middleware es el que refresca
 la sesión contra Supabase, y el proyecto lleva trece días sin uso: lo más probable con diferencia es
 que **Supabase haya pausado el proyecto por inactividad** (plan gratuito, se pausa a la semana) y

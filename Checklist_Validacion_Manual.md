@@ -222,13 +222,20 @@ de prueba. **Los nueve pasos pasaron.** Lo que apareció por el camino:
   no manda `codigo`. Se encontró en C.4. Arreglado y desplegado el mismo día; el detalle está en
   `progress.md` y la lección en la regla 25 de `AGENTS.md`.
 
-### Lo que queda anotado — **corregido en código el 16/12/2026 (pendiente confirmar en navegador)**
+### Lo que queda anotado — **corregido el 16/12/2026 y confirmado en pantalla el 18/12/2026**
 
-1. [x] **No hay forma de sacar a un estudiante de un curso (US60).** Se añadió botón visible **Retirar** por fila (además de selección múltiple), conservación explícita de entregas/notas/avance y aviso cuando el curso pertenece a una ruta.
-2. [x] **Seguimiento muestra dos promedios distintos del mismo estudiante en la misma pantalla.** Unificado el KPI superior y la tabla superior con el cálculo de `construirPlanilla` (actividades + evaluaciones).
-3. [x] **El botón "Asociarme a esta ruta" se sale de su tarjeta** en pantallas de ~780px de ancho. Rejillas ajustadas a `lg:grid-cols-2` con `flex-wrap` en el pie de tarjeta.
-4. [x] **Mensaje viejo que no se va** al quitar un curso de una ruta. `RutaCursosFeedbackProvider` limpia el aviso previo de agregar al quitar un curso.
-5. [x] **Un curso archivado le sigue apareciendo al estudiante en "En Curso".** Se excluyen de "En Curso" y de "Continuar donde lo dejaste", y pasan a pestaña propia **Finalizados** cuando hay cursos archivados.
+> Comprobado en producción el 18/12/2026, después de reanudar el proyecto de Supabase: los puntos
+> 1, 2, 3 y 5 se vieron funcionando. **El punto 4 no se pudo reproducir**, y no porque falle: el
+> aviso "Curso agregado…" solo aparece cuando la ruta inscribe a alguien nuevo, y la estudiante de
+> prueba ya está en todos los cursos publicados. Se agregó y se quitó un curso de la ruta y no
+> apareció ningún aviso, ni viejo ni nuevo, que es lo correcto. Queda confirmado por lectura del
+> código; para verlo en pantalla haría falta un segundo estudiante.
+
+1. [x] **No hay forma de sacar a un estudiante de un curso (US60).** *(Confirmado el 18/12: cinco botones "Retirar", uno por fila, con la línea que lo explica.)* Se añadió botón visible **Retirar** por fila (además de selección múltiple), conservación explícita de entregas/notas/avance y aviso cuando el curso pertenece a una ruta.
+2. [x] **Seguimiento muestra dos promedios distintos del mismo estudiante en la misma pantalla.** *(Confirmado el 18/12: los tres dicen 96% y coinciden con "Mis notas".)* Unificado el KPI superior y la tabla superior con el cálculo de `construirPlanilla` (actividades + evaluaciones).
+3. [x] **El botón "Asociarme a esta ruta" se sale de su tarjeta** *(Confirmado el 18/12 a 782 px exactos: el clic llega de punta a punta del botón.)* en pantallas de ~780px de ancho. Rejillas ajustadas a `lg:grid-cols-2` con `flex-wrap` en el pie de tarjeta.
+4. [ ] **Mensaje viejo que no se va** al quitar un curso de una ruta. `RutaCursosFeedbackProvider` limpia el aviso previo de agregar al quitar un curso.
+5. [x] **Un curso archivado le sigue apareciendo al estudiante en "En Curso".** *(Confirmado el 18/12: Todos (7) = En Curso (5) + Completados (1) + Finalizados (1).)* Se excluyen de "En Curso" y de "Continuar donde lo dejaste", y pasan a pestaña propia **Finalizados** cuando hay cursos archivados.
 
 Queda en producción el curso **"ZZ Prueba tecnica C4 (borrar)"**, archivado y vacío, que se creó
 para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falta un script.
@@ -264,36 +271,88 @@ para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falt
 
 ### Como Tutor B (el que adopta)
 
-- [ ] **F.4** Entra a **Catálogo** (menú lateral). Debe aparecer el curso de F.2 con su autor, su
+- [x] **F.4** Entra a **Catálogo** (menú lateral). Debe aparecer el curso de F.2 con su autor, su
       portada y cuántas lecciones, actividades y evaluaciones trae. **Tus propios cursos no deben
       aparecer** (US48).
-- [ ] **F.5** Busca por una palabra que esté en el título o la descripción: debe filtrar, y "Limpiar"
+- [x] **F.5** Busca por una palabra que esté en el título o la descripción: debe filtrar, y "Limpiar"
       debe devolver la lista completa.
-- [ ] **F.6** Abre la ficha y pulsa **adoptar**. Debe llevarte a **tu copia**, en estado **Borrador**,
+- [x] **F.6** Abre la ficha y pulsa **adoptar**. Debe llevarte a **tu copia**, en estado **Borrador**,
       con el crédito "Adaptado de un curso de &lt;autor&gt;" (US47).
-- [ ] **F.7** Revisa la copia: deben estar las secciones, lecciones, documentos, actividades y
+- [x] **F.7** Revisa la copia: deben estar las secciones, lecciones, documentos, actividades y
       evaluaciones. **No debe haber ni un estudiante, ni una entrega, ni una nota** del Tutor A, y las
       actividades deben estar **sin fecha límite**.
 - [ ] **F.8** Cambia un título dentro de tu copia y comprueba, desde la sesión del Tutor A, que **su
       curso original no cambió**.
-- [ ] **F.9** Vuelve al catálogo: ese curso debe salir como "Ya lo tomaste" y como "1 docente lo usa",
+- [x] **F.9** Vuelve al catálogo: ese curso debe salir como "Ya lo tomaste" y como "1 docente lo usa",
       y la ficha debe ofrecerte **abrir tu copia** en vez de adoptarlo otra vez.
 
 ### Prueba de seguridad (la que más importa de esta épica)
 
-- [ ] **F.10** Como Tutor B, copia el id de un curso del Tutor A que **no** esté compartido y entra a
+- [x] **F.10** Como Tutor B, copia el id de un curso del Tutor A que **no** esté compartido y entra a
       `/tutor/catalogo/<ese-id>`: **debe dar 404**. Es la única pantalla del proyecto que lee un curso
       de otro espacio, y lo único que la sostiene es esa comprobación.
 
 ### Como Super Administrador
 
-- [ ] **G.1** Entra a la ficha del curso de F.2. Deben aparecer los controles de administración de la
+- [x] **G.1** Entra a la ficha del curso de F.2. Deben aparecer los controles de administración de la
       plataforma (US49).
-- [ ] **G.2** Márcalo como **verificado**. En el catálogo debe salir con el sello y **de primero**; el
+- [x] **G.2** Márcalo como **verificado**. En el catálogo debe salir con el sello y **de primero**; el
       filtro "Solo verificados" debe mostrarlo y dejar el resto fuera.
-- [ ] **G.3** **Retíralo del catálogo.** Debe pedirte confirmación, desaparecer del catálogo y
+- [x] **G.3** **Retíralo del catálogo.** Debe pedirte confirmación, desaparecer del catálogo y
       **perder el sello en la misma operación**. Comprueba desde la sesión del Tutor A que su curso,
       sus estudiantes y sus notas **siguen intactos**, y que puede volver a compartirlo.
+
+
+### Resultado del bloque F y G (22/12/2026)
+
+**Nueve de trece pasos pasaron.** Quedan **F.1, F.2, F.3 y F.8**, que necesitan la cuenta de la
+autora (`tutor.prueba@proyecto-lms.local`, Marcela Osorio) — si se perdió la contraseña, se
+regenera con `npx tsx scripts/tutor-de-prueba.ts --crear --clave-nueva`.
+
+**Dos pasos estaban escritos para una plataforma que ya no existe**, y eso es lo que más valió de
+correr el bloque:
+
+- **El orden del checklist ya no sirve.** F.4 pide entrar al catálogo antes de G.2, pero desde el
+  28/11 el catálogo muestra **solo lo verificado** (US49 pasó a aprobación previa) y el script de
+  prueba deja el curso sin sello a propósito. Con la plataforma de hoy, **G.1 y G.2 van primero**;
+  si no, el catálogo sale vacío y F.4 a F.9 no se pueden hacer. Al reescribir este addendum hay que
+  invertir el orden.
+- **El filtro "Solo verificados" de G.2 ya no existe**, y está bien que no exista: lo dice
+  `app/tutor/catalogo/page.tsx` — *"el filtro desaparece, porque ya no hay dos"*. Cuando todo lo
+  listado está verificado, el filtro no distingue nada. Ese trozo del paso hay que borrarlo.
+
+**Lo que se vio, paso a paso:**
+
+- **G.1** — la cola de revisión en `/superadmin` con los dos controles, y la ficha del curso también
+  se abre con la sesión de Super Administrador, con *"Quitar el sello de verificado"* y *"Retirar
+  del catálogo"*. **Pero la lista del catálogo no**: con esa sesión, `/tutor/catalogo` redirige al
+  login. Puede entrar a la ficha y no al listado — inconsistencia menor, anotada.
+- **G.2** — al verificarlo salió de la cola (de 2 a 1, y el contador de `10 (2 pend.)` a
+  `10 (1 pend.)`) y apareció en el catálogo con la etiqueta **Verificado**. *"De primero"* no se
+  pudo comprobar: había un solo curso.
+- **F.4** — el curso con su autora, su portada y sus cifras. Los cursos propios no aparecen.
+- **F.5** — "protoboard" lo encuentra por la descripción; un término inexistente da *"Ningún curso
+  del catálogo coincide con…"* y ofrece **Limpiar**.
+- **F.6** — "Tomar este curso" pregunta antes, con las cuatro consecuencias a la vista, y al
+  confirmar lleva a la copia propia.
+- **F.7** — la copia en **Borrador**, con *"Adaptado de un curso de Marcela Osorio"*, sus 2 secciones
+  de 3 lecciones, la actividad y la evaluación, y **nada de la autora**: `Alumnos Matriculados (0)`,
+  `0 de 0 entregaron`, `0 calificadas`, y la actividad **sin fecha de vencimiento**.
+- **F.9** — "Ya lo tomaste" y "1 docente lo usa" en la tarjeta; la ficha ofrece *"Ya tienes tu copia
+  — abrirla"*.
+- **G.3** — pide confirmación y el texto dice lo que importa (*"No se borra nada: su autor conserva
+  el curso, sus estudiantes y sus notas"*). Al confirmar, la ficha pasa a **404**, el curso
+  desaparece del catálogo y **no vuelve a la cola** —correcto: ya no está compartido, no hay nada
+  que revisar—. La fila del espacio de la autora siguió en *1 tutor, 1 estudiante, 2 cursos*, igual
+  que antes de retirarlo.
+- **F.10** — **se comprobó por el camino equivalente, no por el literal.** El paso pide el id de un
+  curso que nunca se compartió, y ese id no se puede averiguar sin consultar la base. En su lugar se
+  usó el curso recién retirado en G.3: un Tutor de otro espacio, que **tiene el id** y hasta hizo una
+  copia, pide su ficha y recibe **404**. Es el mismo guardián y la misma pregunta. El paso literal
+  sigue valiendo la pena cuando se tenga el id a mano.
+- **Y una comprobación que el checklist no pide y conviene agregar:** después de retirar el curso
+  del catálogo, **la copia adoptada sigue intacta** —sus 6 lecciones y el crédito a Marcela Osorio—,
+  que es justo lo que promete US47 y lo que haría daño si fallara.
 
 **Al terminar**, pasa el `Estado` de US47, US48 y US49 en `Backlog.md` de "Pendiente de validación en
 navegador real" a validado con la fecha, y anota en `progress.md` qué pasó con cada punto.
