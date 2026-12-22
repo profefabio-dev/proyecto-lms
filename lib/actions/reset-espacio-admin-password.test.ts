@@ -8,6 +8,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     users: {
       findUnique: vi.fn(),
+      // US63: cuenta los Administradores del espacio del Tutor objetivo.
+      count: vi.fn(),
     },
   },
 }));
@@ -91,11 +93,45 @@ describe("restablecerPasswordAdministradorEspacio (OP03)", () => {
     expect(resetSyncedUserPassword).not.toHaveBeenCalled();
   });
 
-  it("rechaza si el usuario objetivo no es Administrador (por ejemplo, Tutor)", async () => {
+  it("US63: rechaza a un Tutor cuyo espacio SÍ tiene Administrador", async () => {
+    // El principio no cambia: con Administrador, es él quien se ocupa de
+    // los suyos, y al Super Administrador se le restablece a él.
     mockSesion("auth-1");
     (prisma.users.findUnique as any)
       .mockResolvedValueOnce({ id: "sa-1", rol: "SUPERADMIN" })
-      .mockResolvedValueOnce({ id: "u1", rol: "TUTOR", authId: "a1" });
+      .mockResolvedValueOnce({ id: "u1", rol: "TUTOR", authId: "a1", espacioId: "esp-1" });
+    (prisma.users.count as any).mockResolvedValue(1);
+
+    const resultado = await restablecerPasswordAdministradorEspacio(
+      buildFormData({ usuarioId: "u1" })
+    );
+
+    expect(resultado.success).toBe(false);
+    expect(resetSyncedUserPassword).not.toHaveBeenCalled();
+  });
+
+  it("US63: restablece la de un Tutor cuyo espacio quedó SIN Administrador", async () => {
+    // El caso que dejó sin salida a la tutora de prueba el 22/12: nadie más
+    // podía ayudarla, ni ella misma.
+    mockSesion("auth-1");
+    (prisma.users.findUnique as any)
+      .mockResolvedValueOnce({ id: "sa-1", rol: "SUPERADMIN" })
+      .mockResolvedValueOnce({ id: "u1", rol: "TUTOR", authId: "a1", espacioId: "esp-1" });
+    (prisma.users.count as any).mockResolvedValue(0);
+
+    const resultado = await restablecerPasswordAdministradorEspacio(
+      buildFormData({ usuarioId: "u1" })
+    );
+
+    expect(resultado.success).toBe(true);
+    expect(resetSyncedUserPassword).toHaveBeenCalledTimes(1);
+  });
+
+  it("US63: un Tutor sin espacio no se alcanza nunca", async () => {
+    mockSesion("auth-1");
+    (prisma.users.findUnique as any)
+      .mockResolvedValueOnce({ id: "sa-1", rol: "SUPERADMIN" })
+      .mockResolvedValueOnce({ id: "u1", rol: "TUTOR", authId: "a1", espacioId: null });
 
     const resultado = await restablecerPasswordAdministradorEspacio(
       buildFormData({ usuarioId: "u1" })

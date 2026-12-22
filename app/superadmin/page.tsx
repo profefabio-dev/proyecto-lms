@@ -52,16 +52,25 @@ export default async function SuperAdminPage() {
     espacios.map(async (espacio) => {
       const administradorPrincipal =
         espacio.usuarios.find((usuario) => usuario.rol === Rol.ADMINISTRADOR) ?? null;
-      const cantidadTutores = espacio.usuarios.filter(
-        (usuario) => usuario.rol === Rol.TUTOR
-      ).length;
+      // US63 (22/12/2026): hasta hoy solo se contaban. Un contador que dice
+      // "1 tutor" y no deja llegar a él es justo lo que dejó sin salida a un
+      // espacio sin Administrador.
+      const tutores = espacio.usuarios.filter((usuario) => usuario.rol === Rol.TUTOR);
+      const cantidadTutores = tutores.length;
 
       const [cantidadCursos, cantidadEstudiantes] = await Promise.all([
         prisma.courses.count({ where: { tutor: { espacioId: espacio.id } } }),
         prisma.users.count({ where: filtroUsuarioVisibleEnEspacio(espacio.id, Rol.ESTUDIANTE) }),
       ]);
 
-      return { ...espacio, administradorPrincipal, cantidadTutores, cantidadCursos, cantidadEstudiantes };
+      return {
+        ...espacio,
+        administradorPrincipal,
+        tutores,
+        cantidadTutores,
+        cantidadCursos,
+        cantidadEstudiantes,
+      };
     })
   );
 
@@ -260,7 +269,31 @@ export default async function SuperAdminPage() {
                       <span className="text-muted-foreground">Sin administrador</span>
                     )}
                   </Td>
-                  <Td>{espacio.cantidadTutores}</Td>
+                  <Td className="min-w-[13rem]">
+                    {espacio.cantidadTutores === 0 ? (
+                      <span className="text-muted-foreground">Ninguno</span>
+                    ) : (
+                      <ul className="space-y-1.5">
+                        {espacio.tutores.map((tutor) => (
+                          <li key={tutor.id} className="flex flex-col gap-0.5">
+                            <span className="text-foreground">
+                              {tutor.nombre} {tutor.apellido}
+                            </span>
+                            <span className="text-xs text-muted-foreground">{tutor.email}</span>
+                            {/* US63: el Super Administrador solo alcanza al Tutor
+                                cuando su espacio no tiene Administrador — con
+                                Administrador, es él quien se ocupa de los suyos. */}
+                            {!espacio.administradorPrincipal && (
+                              <ResetEspacioAdminPasswordForm
+                                usuarioId={tutor.id}
+                                etiquetaRol="Tutor"
+                              />
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Td>
                   <Td>{espacio.cantidadEstudiantes}</Td>
                   <Td>{espacio.cantidadCursos}</Td>
                   <Td>
@@ -276,7 +309,7 @@ export default async function SuperAdminPage() {
                       <ToggleEspacioStatusForm espacioId={espacio.id} estadoActual={espacio.estado} />
                       {espacio.administradorPrincipal && (
                         <ResetEspacioAdminPasswordForm
-                          administradorId={espacio.administradorPrincipal.id}
+                          usuarioId={espacio.administradorPrincipal.id}
                         />
                       )}
                     </div>

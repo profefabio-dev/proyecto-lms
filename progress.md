@@ -2,7 +2,43 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-22 — **US62: un solo formato para los nombres de los estudiantes.** Antes, el mismo día: **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-22 — **US63: el Super Administrador ve a los tutores de un espacio y puede ayudarlos cuando no hay nadie más.** Antes, ese mismo día: **US62: un solo formato para los nombres de los estudiantes.** Antes, el mismo día: **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## US63 — un espacio sin Administrador ya no queda sin salida (22/12/2026)
+
+Esta salió de tropezarse con ella. Para correr F.1 a F.3 hacía falta entrar como la tutora del
+espacio de prueba, se había perdido su contraseña, y al buscar cómo recuperarla apareció que
+**nadie en la plataforma podía**: ni ella, ni un Administrador —ese espacio no tiene—, ni el Super
+Administrador. La única salida era un script de terminal.
+
+Dos cosas lo causaban, y las dos parecían razonables por separado:
+
+1. **`/superadmin` mostraba contadores, no usuarios.** De cada espacio: nombre, Administrador
+   principal y cuántos tutores, estudiantes y cursos. *"1 tutor"* y ninguna forma de llegar a él.
+2. **El botón de restablecer contraseña existía solo si había Administrador.** En el código era
+   literal: `espacio.administradorPrincipal && <ResetEspacioAdminPasswordForm …>`.
+
+### La decisión original no estaba mal; le faltaba un caso
+
+`restablecerPasswordAdministradorEspacio` estaba acotada a propósito, y su comentario lo explicaba
+bien: *un Super Administrador opera sobre espacios y su primer Administrador, nunca sobre la
+gestión interna de un espacio*. Es el principio correcto —privilegio mínimo— y **no se tocó**. Lo
+que daba por hecho era que **todo espacio tiene un Administrador** que se ocupa de los suyos.
+
+Así que el alcance se abre en un solo punto: a un **Tutor**, y **solo si su espacio no tiene ningún
+Administrador**. Si lo tiene, el Super Administrador sigue sin meterse, y el mensaje de error lo
+dice con todas las letras: *"Este espacio tiene Administrador: restablécele la contraseña a él, y él
+se la cambia a su Tutor"*. Un Tutor sin espacio no se alcanza nunca.
+
+La columna de tutores pasó de contador a lista con nombre y correo, que es lo que faltaba para
+siquiera saber a quién se le está restableciendo. 3 pruebas nuevas sobre las 8 que ya había.
+
+**Lo que esto deja ver, y conviene mirar de frente:** van tres huecos de la misma familia en dos
+días —no se podía borrar una lección (US61), no se podía sacar a un estudiante de forma visible
+(US60), no se podía ayudar al tutor de un espacio sin Administrador—. El patrón no es descuido: es
+que **la plataforma se construyó por el camino feliz**, y el camino de deshacer o de rescatar se
+fue quedando para después. Vale la pena revisarlo entero alguna vez, en vez de encontrarlos de a
+uno al tropezar.
 
 ## US62 — un solo formato para los nombres (22/12/2026)
 

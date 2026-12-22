@@ -32,6 +32,24 @@ type ResultadoResetearPassword =
  * primer Administrador (mismo alcance que US25), nunca sobre la gestión
  * interna de un espacio, que sigue siendo responsabilidad exclusiva de su
  * propio Administrador.
+ *
+ * **US63 (22/12/2026): una sola excepción, y muy acotada.** Ese "acotado a
+ * propósito" daba por hecho que todo espacio tiene un Administrador que se
+ * ocupa de los suyos. Un espacio **sin Administrador** deja a su Tutor sin
+ * nadie: ni él puede restablecerse la contraseña, ni su Administrador
+ * —que no existe—, ni el Super Administrador. La única salida era un
+ * script de terminal, y eso se comprobó en carne propia el 22/12, probando
+ * el bloque F del recorrido con la tutora de `scripts/tutor-de-prueba.ts`.
+ *
+ * Así que el alcance se abre **solo ahí**: a un Tutor, **solo si su espacio
+ * no tiene ningún Administrador**. Con Administrador, el Super
+ * Administrador sigue sin meterse — le restablece la contraseña a él, y él
+ * se ocupa de los suyos. El principio no cambia; se cubre el caso en que no
+ * hay nadie más.
+ *
+ * (El nombre de la función y del archivo se dejan como estaban: siguen
+ * describiendo el caso normal, y renombrarlos movería tres archivos sin
+ * cambiar nada. Anotado por si alguna vez estorba.)
  */
 export async function restablecerPasswordAdministradorEspacio(
   formData: FormData
@@ -68,10 +86,25 @@ export async function restablecerPasswordAdministradorEspacio(
   }
 
   if (usuarioObjetivo.rol !== Rol.ADMINISTRADOR) {
-    return {
-      success: false,
-      error: "Solo se puede restablecer la contraseña de un Administrador desde aquí.",
-    };
+    // US63: la excepción del encabezado. Un Tutor solo se alcanza si su
+    // espacio quedó sin Administrador — si lo tiene, es él quien debe
+    // hacerlo, y se le restablece a él.
+    const esTutorHuerfano =
+      usuarioObjetivo.rol === Rol.TUTOR &&
+      usuarioObjetivo.espacioId !== null &&
+      (await prisma.users.count({
+        where: { espacioId: usuarioObjetivo.espacioId, rol: Rol.ADMINISTRADOR },
+      })) === 0;
+
+    if (!esTutorHuerfano) {
+      return {
+        success: false,
+        error:
+          usuarioObjetivo.rol === Rol.TUTOR
+            ? "Este espacio tiene Administrador: restablécele la contraseña a él, y él se la cambia a su Tutor."
+            : "Solo se puede restablecer la contraseña de un Administrador desde aquí.",
+      };
+    }
   }
 
   if (!usuarioObjetivo.authId) {

@@ -19,8 +19,20 @@ async function accionInicial(_prevState: EstadoAccion, formData: FormData) {
  * de restablecer la contraseña del Administrador principal de un espacio
  * sin depender de un script de terminal (ver `restablecerPasswordAdministradorEspacio`
  * para el porqué de este vacío).
+ *
+ * US63 (22/12/2026): el mismo botón sirve ahora para el Tutor de un espacio
+ * que quedó **sin Administrador**, que es el único caso en que el Super
+ * Administrador alcanza a alguien de adentro. De ahí que la propiedad se
+ * llame `usuarioId` y no `administradorId`.
  */
-export function ResetEspacioAdminPasswordForm({ administradorId }: { administradorId: string }) {
+export function ResetEspacioAdminPasswordForm({
+  usuarioId,
+  etiquetaRol = "Administrador",
+}: {
+  usuarioId: string;
+  /** Cómo nombrar a quien se le restablece, para el aviso de después. */
+  etiquetaRol?: string;
+}) {
   const [estado, formAction, isPending] = useActionState(accionInicial, null);
   const [visible, setVisible] = useState(true);
 
@@ -33,7 +45,7 @@ export function ResetEspacioAdminPasswordForm({ administradorId }: { administrad
   return (
     <div className="inline-flex flex-col items-start gap-1">
       <form action={formAction} className="inline-flex items-center gap-2">
-        <input type="hidden" name="usuarioId" value={administradorId} />
+        <input type="hidden" name="usuarioId" value={usuarioId} />
         <Button type="submit" variant="outline" size="xs" disabled={isPending}>
           {isPending ? "Restableciendo..." : "Restablecer contraseña"}
         </Button>
@@ -52,7 +64,7 @@ export function ResetEspacioAdminPasswordForm({ administradorId }: { administrad
             <code>{estado.passwordTemporal}</code>
           </p>
           <p className="mt-1 text-success">
-            Compártela con el Administrador de forma segura; debería cambiarla en su próximo
+            Compártela con el {etiquetaRol} de forma segura; debería cambiarla en su próximo
             inicio de sesión.
           </p>
           <button
