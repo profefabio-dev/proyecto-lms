@@ -27,6 +27,16 @@ guardián.
 **Un hallazgo menor:** con la sesión de Super Administrador se abre la **ficha** de un curso del
 catálogo, pero la **lista** redirige al login. Puede entrar a una y no a la otra.
 
+**Y US61, que salió de la limpieza:** al ir a borrar la lección de prueba que quedó publicada en el
+curso de Datos, resultó que **no se podía borrar una lección** — se puede crear, editar, reordenar,
+ocultar y mover, nunca quitar; y en el código no había ninguna acción para ello, habiéndolas para
+secciones, actividades, evaluaciones, anuncios y glosario. Construida el mismo día:
+`lib/actions/delete-content.ts` con 8 pruebas, el formulario de doble confirmación y el control en
+la fila de cada lección. Borra vistas, documentos y lección en una transacción y los archivos de
+Storage después. La primera confirmación avisa cuántos estudiantes la tienen vista, porque borrarla
+**mueve su porcentaje de avance**. **Falta verla en pantalla**, que es lo primero cuando el
+despliegue quede verde — y con ella se borra por fin la lección de prueba.
+
 **Faltan F.1, F.2, F.3 y F.8**, que necesitan la cuenta de la autora
 (`tutor.prueba@proyecto-lms.local`); si se perdió la contraseña, se regenera con
 `npx tsx scripts/tutor-de-prueba.ts --crear --clave-nueva`.

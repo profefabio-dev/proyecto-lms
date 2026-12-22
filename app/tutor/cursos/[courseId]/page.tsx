@@ -85,7 +85,9 @@ export default async function CursoDetallePage({
       },
       contenidos: {
         orderBy: { orden: "asc" },
-        include: { documentos: true },
+        // US61: el conteo de vistas es lo que la pantalla avisa antes de
+        // dejar borrar una lección, porque borrarlas mueve el avance.
+        include: { documentos: true, _count: { select: { vistos: true } } },
       },
       secciones: {
         orderBy: { orden: "asc" },
@@ -196,7 +198,7 @@ export default async function CursoDetallePage({
   const contenidosConDocumentos = await Promise.all(
     curso.contenidos.map(async (contenido) => {
       if (contenido.tipo !== "DOCUMENTO") {
-        return { ...contenido, documentosConUrl: [] };
+        return { ...contenido, documentosConUrl: [], vistas: contenido._count.vistos };
       }
 
       const documentosConUrl = await Promise.all(
@@ -206,7 +208,7 @@ export default async function CursoDetallePage({
         }))
       );
 
-      return { ...contenido, documentosConUrl };
+      return { ...contenido, documentosConUrl, vistas: contenido._count.vistos };
     })
   );
 

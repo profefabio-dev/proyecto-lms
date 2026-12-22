@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { ContentBody } from "@/components/content-body";
 import { ContentOrderControls } from "@/components/content-order-controls";
+import { DeleteContentForm } from "@/components/delete-content-form";
 import { EditContentForm } from "@/components/edit-content-form";
 import { SectionAssignSelect } from "@/components/section-assign-select";
 import type { TipoContenido } from "@prisma/client";
@@ -19,6 +20,8 @@ export type TutorContentItemData = {
     tipo: string;
     url: string | null;
   }[];
+  /** US61: cuántos estudiantes la tienen marcada como vista. */
+  vistas: number;
 };
 
 /**
@@ -60,6 +63,11 @@ export function TutorContentItem({
           contentId={contenido.id}
           seccionIdActual={contenido.seccionId}
           secciones={secciones}
+        />
+        <DeleteContentForm
+          contentId={contenido.id}
+          titulo={contenido.titulo}
+          vistas={contenido.vistas}
         />
       </div>
 

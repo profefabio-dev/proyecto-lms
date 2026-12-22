@@ -2,7 +2,40 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-22 — **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-22 — **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## US61 — eliminar una lección (22/12/2026)
+
+Salió de una tarea de limpieza, no de una historia planeada: había quedado publicada en un curso
+real la lección **"Prueba de bloques (borrar después)"**, del día que se probaron los bloques de
+US56, y al ir a borrarla **no había cómo**. Los controles de una lección eran ↑ ↓, Ocultar, Mover y
+Editar. En el código tampoco: hay acciones para borrar secciones, actividades, evaluaciones,
+anuncios y términos del glosario, y ninguna para un contenido.
+
+**Ocultar no es borrar**, y por eso no alcanzaba: la lección sigue en el curso, sigue contando, y
+reaparece en cuanto alguien la vuelve a mostrar. Es la tercera vez que aparece la misma forma —ya
+pasó con las actividades (OP08) y con los estudiantes de un curso (US60)—: **se puede crear algo y
+no deshacerlo.**
+
+### Lo que había que decidir antes de escribir nada
+
+De una lección cuelgan sus documentos y el registro de quién la vio (`ContentViews`, US19). Los
+documentos son suyos y se van con ella. Las vistas no: **borrarlas mueve el porcentaje de avance**
+de cada estudiante que ya la había visto, porque el avance es vistas sobre lecciones del curso. No
+es perder trabajo del estudiante —no hay nada que él escribiera—, pero sí un número que él ve y que
+el docente mira en Seguimiento. La decisión fue borrarlas y **decirlo antes**: la primera
+confirmación nombra cuántos estudiantes la tienen vista y advierte que su avance va a cambiar.
+
+### El orden importa, y es el mismo de OP08
+
+Primero la base de datos en una transacción —vistas, documentos y después la lección, por las claves
+foráneas— y **solo al final** los archivos de Storage. Si falla la base, no se borró ningún archivo.
+Si falla el borrado de un archivo que ya no referencia nadie, queda huérfano en Storage: un
+desperdicio, no un dato inconsistente. Hay dos pruebas para eso — una comprueba el orden y la otra
+que un fallo de Storage **no** deshace una eliminación ya hecha.
+
+8 pruebas en total. La que de verdad sostiene la historia es que **la lección la borra el dueño de
+su curso**: con el id basta para pedirlo, así que lo único que lo impide es esa comprobación.
 
 ## US60 y hallazgos del recorrido en producción (16/12/2026)
 
