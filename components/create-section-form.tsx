@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogTrigger, DialogContent, DialogClose } from "@/components/ui/dialog";
+import { BloqueAparienciaCampos } from "@/components/bloque-apariencia-campos";
 
 const estadoInicial = null;
 
@@ -50,6 +51,12 @@ export function CreateSectionForm({ courseId }: { courseId: string }) {
             <Label htmlFor="titulo-seccion">Título de la sección</Label>
             <Input id="titulo-seccion" name="titulo" placeholder="Ej. Semana 1" required />
           </div>
+
+          {/* US64: ningún color viene marcado a propósito. Si el docente no
+              elige, el bloque toma el que le toca por su posición y sale
+              distinto al anterior igual; elegir es una mejora, no un paso
+              obligatorio más en el camino de crear un bloque. */}
+          <BloqueAparienciaCampos colorActual="" iconoActual="libro" idPrefijo="nueva-seccion" />
 
           {estado && !estado.success && (
             <p

@@ -97,6 +97,51 @@ describe("crearSeccion (US30)", () => {
     });
   });
 
+  it("respeta el color y el icono que eligió el docente", async () => {
+    mockSesionTutor();
+    vi.mocked(prisma.courses.findUnique).mockResolvedValue({
+      id: "curso-1",
+      tutorId: "tutor-1",
+    } as any);
+    vi.mocked(prisma.secciones.count).mockResolvedValue(0 as any);
+    vi.mocked(prisma.secciones.create).mockResolvedValue({ id: "seccion-1" } as any);
+
+    const f = buildFormData("curso-1", "Electrónica");
+    f.append("color", "violeta");
+    f.append("icono", "circuito");
+
+    await crearSeccion(null, f);
+
+    const datos = vi.mocked(prisma.secciones.create).mock.calls.at(-1)![0].data as {
+      color: string;
+      icono: string;
+    };
+    expect(datos.color).toBe("violeta");
+    expect(datos.icono).toBe("circuito");
+  });
+
+  // Lo que llega de un formulario no se guarda sin mirarlo: una clave que
+  // no está en la paleta dejaría el bloque sin pintar.
+  it("ignora un color inventado y usa el que toca por posición", async () => {
+    mockSesionTutor();
+    vi.mocked(prisma.courses.findUnique).mockResolvedValue({
+      id: "curso-1",
+      tutorId: "tutor-1",
+    } as any);
+    vi.mocked(prisma.secciones.count).mockResolvedValue(1 as any);
+    vi.mocked(prisma.secciones.create).mockResolvedValue({ id: "seccion-2" } as any);
+
+    const f = buildFormData("curso-1", "Semana 2");
+    f.append("color", "turquesa");
+
+    await crearSeccion(null, f);
+
+    const datos = vi.mocked(prisma.secciones.create).mock.calls.at(-1)![0].data as {
+      color: string;
+    };
+    expect(datos.color).toBe(colorPorPosicion(1));
+  });
+
   // US64: sin esto los bloques saldrían todos del color por defecto de la
   // base y la paleta no serviría de nada.
   it("le da al bloque un color distinto al del anterior", async () => {

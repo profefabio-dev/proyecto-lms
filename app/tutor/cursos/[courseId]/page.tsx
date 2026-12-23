@@ -5,7 +5,6 @@ import {
   Inbox,
   Sparkles,
   BookOpen,
-  Calendar,
   ClipboardList,
   Layers,
   Megaphone,
@@ -41,6 +40,9 @@ import { DeleteEvaluacionForm } from "@/components/delete-evaluacion-form";
 import { TutorContentItem } from "@/components/tutor-content-item";
 import { SectionControls } from "@/components/section-controls";
 import { CreateSectionForm } from "@/components/create-section-form";
+import { claseColorBloque } from "@/lib/bloques";
+import { BloqueIcono } from "@/components/bloque-icono";
+import { SectionAppearanceForm } from "@/components/section-appearance-form";
 import { RenameSectionForm } from "@/components/rename-section-form";
 import { CourseStatusSelect } from "@/components/course-status-select";
 import { crearUrlDescarga } from "@/lib/supabase/storage";
@@ -409,9 +411,13 @@ export default async function CursoDetallePage({
                   className="group/seccion space-y-5 rounded-2xl border border-border/80 bg-card p-6"
                 >
                   <summary className="cursor-pointer flex flex-wrap items-center justify-between gap-3 text-lg font-bold select-none min-h-11 list-none [&::-webkit-details-marker]:hidden">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                        <Calendar className="size-4" />
+                    <div className={`flex flex-wrap items-center gap-2.5 ${claseColorBloque(seccion.color)}`}>
+                      {/* US64: el icono y el color del bloque, los mismos que
+                          ve el estudiante. Antes todos los bloques llevaban
+                          el mismo calendario índigo, así que la pantalla no
+                          decía de qué trataba ninguno. */}
+                      <span className="flex size-8 items-center justify-center rounded-2xl bg-[var(--bloque-suave)] text-[var(--bloque)]">
+                        <BloqueIcono icono={seccion.icono} className="size-4" />
                       </span>
                       <span className="font-heading text-xl font-bold text-foreground">
                         {seccion.titulo}
@@ -439,6 +445,13 @@ export default async function CursoDetallePage({
 
                     <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-muted/20 p-4">
                       <RenameSectionForm seccionId={seccion.id} tituloActual={seccion.titulo} />
+
+                      <SectionAppearanceForm
+                        seccionId={seccion.id}
+                        titulo={seccion.titulo}
+                        colorActual={seccion.color}
+                        iconoActual={seccion.icono}
+                      />
 
                       <SectionControls
                         seccionId={seccion.id}

@@ -5,7 +5,12 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { ICONO_BLOQUE_POR_DEFECTO, colorPorPosicion } from "@/lib/bloques";
+import {
+  ICONO_BLOQUE_POR_DEFECTO,
+  colorPorPosicion,
+  esColorBloque,
+  normalizarIconoBloque,
+} from "@/lib/bloques";
 
 /**
  * US30: el Tutor crea una sección para agrupar el contenido de un curso.
@@ -17,6 +22,8 @@ import { ICONO_BLOQUE_POR_DEFECTO, colorPorPosicion } from "@/lib/bloques";
 const crearSeccionSchema = z.object({
   courseId: z.string().min(1, "Curso inválido"),
   titulo: z.string().min(3, "El título debe tener al menos 3 caracteres"),
+  color: z.string().optional(),
+  icono: z.string().optional(),
 });
 
 type ResultadoCrearSeccion =
@@ -45,13 +52,15 @@ export async function crearSeccion(
   const parsed = crearSeccionSchema.safeParse({
     courseId: formData.get("courseId"),
     titulo: formData.get("titulo"),
+    color: formData.get("color") || undefined,
+    icono: formData.get("icono") || undefined,
   });
 
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
 
-  const { courseId, titulo } = parsed.data;
+  const { courseId, titulo, color, icono } = parsed.data;
 
   const curso = await prisma.courses.findUnique({ where: { id: courseId } });
 
@@ -73,8 +82,11 @@ export async function crearSeccion(
         courseId,
         titulo,
         orden: totalSecciones,
-        color: colorPorPosicion(totalSecciones),
-        icono: ICONO_BLOQUE_POR_DEFECTO,
+        // Lo que eligió el docente; si no eligió —o mandó una clave que ya
+        // no existe— el color rota por la posición y el icono cae en el
+        // de siempre. Nunca se guarda una clave inventada.
+        color: esColorBloque(color) ? color : colorPorPosicion(totalSecciones),
+        icono: icono === undefined ? ICONO_BLOQUE_POR_DEFECTO : normalizarIconoBloque(icono),
       },
     });
 

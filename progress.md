@@ -55,12 +55,29 @@ aparte, cuando lleve un tiempo desplegado el código que deja de producir materi
 dos cosas en el mismo despliegue es exactamente como se rompió US51 el 03/12: la base migrada y el
 código viejo no se hablaban, y crear un curso quedó roto en producción.
 
+**La vista del tutor, el mismo día.** Quedaba un hueco que solo se vio al preguntarlo: `crearSeccion`
+no guardaba color, así que **todo bloque creado desde el formulario salía cian** —el valor por
+defecto de la base— y la rotación solo se aplicaba cuando la plataforma creaba el primer bloque sola.
+La paleta existía y los bloques nuevos no la usaban.
+
+Con eso arreglado se construyó lo que faltaba para que el docente mande: los seis colores y los doce
+iconos **como botones, no como un desplegable** (un `<select>` con "Cian, Ámbar, Violeta…" obliga a
+imaginarse el color; acá se ve, y sale de las mismas clases `.bloque-*` que va a usar el curso, así
+que lo que se elige es exactamente lo que se verá). **Ninguno viene marcado**, a propósito: si no
+elige, el bloque toma el que le toca por posición y sale distinto al anterior igual. Elegir es una
+mejora, no un paso obligatorio más.
+
+`actualizarAparienciaSeccion` va aparte de renombrar porque son dos gestos distintos, y **solo
+acepta claves de la paleta**: con texto libre, la cabecera del bloque terminaría leyendo un valor
+que el CSS no conoce —o lo que alguien decidiera escribir ahí—. Hay pruebas para `"turquesa"` y para
+`"cian bg-red-500"`.
+
 **Verificación:** 25 pruebas nuevas (`bloques` 15, `bloque-para-material` 10) más 6 reescritas en
 `delete-section` y `assign-content-section`, donde la prueba que decía *"deja el contenido sin
 sección cuando se envía vacío"* ahora dice lo contrario. 49 pruebas de los archivos tocados pasan
 con el enum simulado; `tsc` y `eslint` limpios; el conjunto de archivos que fallan en el entorno de
 nube es **el mismo de antes del cambio** (51), que es la comparación que vale con el límite conocido
-del cliente de Prisma. **El `next build` no se pudo correr acá** —el contenedor no alcanza Google
+del cliente de Prisma. Sumando la vista del tutor: 10 pruebas más en `update-section-appearance` y 2 en `create-section`, y el conjunto de archivos que fallan en la nube sigue siendo el mismo (51). **El `next build` no se pudo correr acá** —el contenedor no alcanza Google
 Fonts— así que, como dice la regla 25 de `AGENTS.md`, hay que mirar que el despliegue quede verde.
 
 ## US64 — el curso partido en bloques que se entienden (23/12/2026, definida)
