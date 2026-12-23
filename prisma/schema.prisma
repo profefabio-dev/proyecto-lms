@@ -291,6 +291,9 @@ model Secciones {
   orden     Int           @default(0)
   estado    EstadoSeccion @default(DISPONIBLE)
   esActual  Boolean       @default(false)
+  // US64: clave de la paleta, no un tono. Ver lib/bloques.ts
+  color     String        @default("cian")
+  icono     String        @default("libro")
   createdAt DateTime      @default(now())
 
   course      Courses       @relation(fields: [courseId], references: [id])
