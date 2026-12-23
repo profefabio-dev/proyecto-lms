@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { crearSeccion } from "./create-section";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { ICONO_BLOQUE_POR_DEFECTO, colorPorPosicion } from "@/lib/bloques";
 
 vi.mock("@/lib/supabase/server");
 vi.mock("@/lib/prisma", () => ({
@@ -86,8 +87,38 @@ describe("crearSeccion (US30)", () => {
 
     expect(resultado).toEqual({ success: true, seccionId: "seccion-3" });
     expect(prisma.secciones.create).toHaveBeenCalledWith({
-      data: { courseId: "curso-1", titulo: "Semana 3", orden: 2 },
+      data: {
+        courseId: "curso-1",
+        titulo: "Semana 3",
+        orden: 2,
+        color: colorPorPosicion(2),
+        icono: ICONO_BLOQUE_POR_DEFECTO,
+      },
     });
+  });
+
+  // US64: sin esto los bloques saldrían todos del color por defecto de la
+  // base y la paleta no serviría de nada.
+  it("le da al bloque un color distinto al del anterior", async () => {
+    mockSesionTutor();
+    vi.mocked(prisma.courses.findUnique).mockResolvedValue({
+      id: "curso-1",
+      tutorId: "tutor-1",
+    } as any);
+    vi.mocked(prisma.secciones.create).mockResolvedValue({ id: "seccion-x" } as any);
+
+    const colores = new Set<string>();
+
+    for (const posicion of [0, 1, 2]) {
+      vi.mocked(prisma.secciones.count).mockResolvedValue(posicion as any);
+      await crearSeccion(null, buildFormData("curso-1", `Semana ${posicion}`));
+      const datos = vi.mocked(prisma.secciones.create).mock.calls.at(-1)![0].data as {
+        color: string;
+      };
+      colores.add(datos.color);
+    }
+
+    expect(colores.size).toBe(3);
   });
 
   it("propaga el error si la base de datos falla", async () => {
