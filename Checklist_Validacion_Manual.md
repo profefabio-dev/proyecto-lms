@@ -259,6 +259,13 @@ para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falt
 > cursos, tus estudiantes ni tus notas, y `--borrar --confirmar` deshace solo lo que creó,
 > **conservando las copias que hayas adoptado**.
 
+> **Orden corregido el 23/12/2026.** Tal como estaba escrito, este addendum no se podía seguir:
+> F.4 pedía entrar al catálogo antes de dar el sello, pero desde el 28/11/2026 **el catálogo muestra
+> solo lo verificado** (US49 pasó a aprobación previa) y el script de prueba deja el curso sin sello
+> a propósito — quien lo siguiera al pie de la letra encontraría el catálogo vacío y no podría hacer
+> F.4 a F.9. Las secciones van ahora en el orden en que funcionan. **Los números de cada paso se
+> conservan**, aunque queden desordenados, porque `Backlog.md` y `progress.md` los citan uno por uno.
+
 ### Como Tutor A (el autor)
 
 - [x] **F.1** Abre un curso **recién creado y casi vacío** e intenta compartirlo. **No debe dejarte**,
@@ -268,6 +275,14 @@ para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falt
       sin más preguntas.
 - [x] **F.3** Oculta una lección de ese curso y pulsa **dejar de compartir**. Debe dejarte, aunque el
       curso ya no cumpla los requisitos: se comprueban al activar, nunca al desactivar.
+
+### Como Super Administrador — dar el sello (va antes de que el catálogo muestre nada)
+
+- [x] **G.1** Entra a la ficha del curso de F.2. Deben aparecer los controles de administración de la
+      plataforma (US49).
+- [x] **G.2** Márcalo como **verificado**. En el catálogo debe salir con el sello y **de primero**.
+      (El filtro "Solo verificados" que pedía este paso **ya no existe**, y está bien que no exista:
+      desde el 28/11 el catálogo muestra solo lo verificado, así que el filtro no distinguiría nada.)
 
 ### Como Tutor B (el que adopta)
 
@@ -292,12 +307,8 @@ para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falt
       `/tutor/catalogo/<ese-id>`: **debe dar 404**. Es la única pantalla del proyecto que lee un curso
       de otro espacio, y lo único que la sostiene es esa comprobación.
 
-### Como Super Administrador
+### Como Super Administrador — retirar del catálogo
 
-- [x] **G.1** Entra a la ficha del curso de F.2. Deben aparecer los controles de administración de la
-      plataforma (US49).
-- [x] **G.2** Márcalo como **verificado**. En el catálogo debe salir con el sello y **de primero**; el
-      filtro "Solo verificados" debe mostrarlo y dejar el resto fuera.
 - [x] **G.3** **Retíralo del catálogo.** Debe pedirte confirmación, desaparecer del catálogo y
       **perder el sello en la misma operación**. Comprueba desde la sesión del Tutor A que su curso,
       sus estudiantes y sus notas **siguen intactos**, y que puede volver a compartirlo.
@@ -317,10 +328,12 @@ correr el bloque:
   28/11 el catálogo muestra **solo lo verificado** (US49 pasó a aprobación previa) y el script de
   prueba deja el curso sin sello a propósito. Con la plataforma de hoy, **G.1 y G.2 van primero**;
   si no, el catálogo sale vacío y F.4 a F.9 no se pueden hacer. Al reescribir este addendum hay que
-  invertir el orden.
+  invertir el orden. **Hecho el 23/12/2026:** las secciones están ahora en el orden en que funcionan,
+  conservando los números de cada paso.
 - **El filtro "Solo verificados" de G.2 ya no existe**, y está bien que no exista: lo dice
   `app/tutor/catalogo/page.tsx` — *"el filtro desaparece, porque ya no hay dos"*. Cuando todo lo
   listado está verificado, el filtro no distingue nada. Ese trozo del paso hay que borrarlo.
+  **Hecho el 23/12/2026:** G.2 ya no lo pide y dice en su lugar por qué el filtro no existe.
 
 **Lo que se vio, paso a paso:**
 
@@ -383,6 +396,11 @@ hizo el **F.10 literal**, el que en diciembre solo se había podido probar por e
 - **Una comprobación extra que conviene agregar al checklist:** el curso de Robótica, que **sí
   estuvo compartido** y se retiró en F.3, **también da 404** por URL directa desde el otro espacio.
   Dejar de compartir cierra la puerta, no solo esconde el curso de la lista.
+
+**Las dos correcciones que quedaban anotadas del 22/12 se hicieron el mismo día:** las secciones del
+addendum están ahora en el orden en que funcionan —G.1 y G.2 antes que F.4— y el filtro "Solo
+verificados" salió del texto de G.2. **Los números de cada paso se conservaron** aunque queden
+desordenados, porque `Backlog.md` y `progress.md` los citan uno por uno.
 
 **Al terminar**, pasa el `Estado` de US47, US48 y US49 en `Backlog.md` de "Pendiente de validación en
 navegador real" a validado con la fecha, y anota en `progress.md` qué pasó con cada punto.
