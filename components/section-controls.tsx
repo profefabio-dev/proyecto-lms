@@ -30,7 +30,7 @@ export function SectionControls({
   const [, moverAction, moviendo] = useActionState(moverSeccion, null);
   const [, alternarAction, alternando] = useActionState(alternarEstadoSeccion, null);
   const [, marcarAction, marcando] = useActionState(marcarSeccionActual, null);
-  const [, eliminarAction, eliminando] = useActionState(eliminarSeccion, null);
+  const [resultadoEliminar, eliminarAction, eliminando] = useActionState(eliminarSeccion, null);
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -85,6 +85,22 @@ export function SectionControls({
 
       {estado === "NO_DISPONIBLE" && <Badge variant="secondary">No disponible</Badge>}
       {esActual && <Badge variant="success">Semana actual</Badge>}
+
+      {/* US64: eliminar un bloque puede negarse —si es el único del curso y
+          tiene material, no hay a dónde mudarlo— y antes el resultado de
+          esta acción se descartaba, así que el docente pulsaba y no pasaba
+          nada visible. Ahora se dice, y se dice también a dónde se movió
+          lo que tenía adentro. */}
+      {resultadoEliminar?.success === false && (
+        <p className="w-full text-xs text-destructive">{resultadoEliminar.error}</p>
+      )}
+      {resultadoEliminar?.success === true && resultadoEliminar.movidos > 0 && (
+        <p className="w-full text-xs text-muted-foreground">
+          Se movieron {resultadoEliminar.movidos}{" "}
+          {resultadoEliminar.movidos === 1 ? "material" : "materiales"} a «
+          {resultadoEliminar.destino}».
+        </p>
+      )}
     </div>
   );
 }

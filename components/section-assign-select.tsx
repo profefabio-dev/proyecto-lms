@@ -44,7 +44,12 @@ export function SectionAssignSelect({
         aria-label="Sección de este contenido"
         className="rounded-2xl border border-input bg-transparent px-2 py-1 text-xs"
       >
-        <option value="">Sin sección</option>
+        {/* US64 (23/12/2026): "Sin sección" dejó de ofrecerse. Mientras
+            existió, era la opción más fácil de dejar puesta, y por eso la
+            mitad del material de un curso terminaba fuera de su bloque. El
+            servidor tampoco la acepta ya (`assign-content-section.ts`):
+            quitar la opción sola no sería una restricción. */}
+        {secciones.length === 0 && <option value="">Sin bloques todavía</option>}
         {secciones.map((seccion) => (
           <option key={seccion.id} value={seccion.id}>
             {seccion.titulo}

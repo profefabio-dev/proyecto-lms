@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { resolverBloqueDelMaterial } from "@/lib/bloque-para-material";
 import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 
 /**
@@ -96,16 +97,13 @@ export async function crearQuiz(
     };
   }
 
-  if (seccionId) {
-    const seccion = await prisma.secciones.findUnique({ where: { id: seccionId } });
+  // US64: la evaluación va dentro de un bloque, siempre. Si el docente no
+  // eligió uno se resuelve solo, y una sección ajena al curso sigue sin
+  // poder colarse por el formulario. Ver lib/bloque-para-material.ts
+  const bloque = await resolverBloqueDelMaterial(courseId, seccionId);
 
-    if (!seccion || seccion.courseId !== courseId) {
-      return {
-        success: false,
-        error: "La sección elegida no pertenece a este curso.",
-        valores,
-      };
-    }
+  if (!bloque.ok) {
+    return { success: false, error: bloque.error, valores };
   }
 
   try {
@@ -114,7 +112,7 @@ export async function crearQuiz(
     const quiz = await prisma.quizzes.create({
       data: {
         courseId,
-        seccionId: seccionId ?? null,
+        seccionId: bloque.seccionId,
         titulo,
         descripcion: descripcion || null,
         intentosMaximos:

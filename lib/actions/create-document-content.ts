@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol, TipoContenido } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { resolverBloqueDelMaterial } from "@/lib/bloque-para-material";
 import {
   esTipoDocumentoPermitido,
   subirDocumentoAStorage,
@@ -14,6 +15,7 @@ import {
 
 const datosSchema = z.object({
   courseId: z.string().min(1, "Curso inválido"),
+  seccionId: z.string().optional(),
   titulo: z.string().trim().min(2, "El título es obligatorio"),
   descripcion: z.string().trim().optional(),
 });
@@ -45,6 +47,7 @@ export async function subirDocumento(
   // 2. Validar los campos de texto del formulario.
   const parsed = datosSchema.safeParse({
     courseId: formData.get("courseId"),
+    seccionId: formData.get("seccionId") || undefined,
     titulo: formData.get("titulo"),
     descripcion: formData.get("descripcion") || undefined,
   });
@@ -53,7 +56,7 @@ export async function subirDocumento(
     return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
 
-  const { courseId, titulo, descripcion } = parsed.data;
+  const { courseId, seccionId, titulo, descripcion } = parsed.data;
 
   // 3. Validar el archivo adjunto.
   const archivo = formData.get("archivo");
@@ -96,6 +99,15 @@ export async function subirDocumento(
   }
 
   try {
+    // US64: ningún material queda sin bloque. Si el docente no eligió uno,
+    // se resuelve solo —el bloque actual, el primero, o se crea el primero
+    // si el curso todavía no tiene—. Ver lib/bloque-para-material.ts
+    const bloque = await resolverBloqueDelMaterial(courseId, seccionId);
+
+    if (!bloque.ok) {
+      return { success: false, error: bloque.error };
+    }
+
     const totalContenidos = await prisma.contents.count({ where: { courseId } });
 
     const nuevoContenido = await prisma.contents.create({
@@ -106,6 +118,7 @@ export async function subirDocumento(
         tipo: TipoContenido.DOCUMENTO,
         contenido: path,
         orden: totalContenidos,
+        seccionId: bloque.seccionId,
         documentos: {
           create: {
             archivo: path,

@@ -124,7 +124,13 @@ describe("asignarContenidoASeccion (US30)", () => {
     });
   });
 
-  it('deja el contenido "Sin sección" cuando se envía vacío', async () => {
+  // US64 (23/12/2026) invirtió esta prueba. Hasta esa fecha, enviar vacío
+  // sacaba la lección de su bloque y la dejaba suelta, y era la opción más
+  // fácil de dejar puesta en el desplegable: por eso la mitad del material
+  // de un curso terminaba fuera de su bloque. Ahora el servidor la rechaza,
+  // que es la parte que de verdad lo impide —quitar la opción del
+  // desplegable sola no sería una restricción, la misma lección de US50.
+  it("rechaza dejar una lección sin bloque", async () => {
     mockSesionTutor();
     vi.mocked(prisma.contents.findUnique).mockResolvedValue({
       id: "cont-1",
@@ -137,12 +143,25 @@ describe("asignarContenidoASeccion (US30)", () => {
 
     const resultado = await asignarContenidoASeccion(null, buildFormData("cont-1", ""));
 
-    expect(resultado.success).toBe(true);
-    expect(prisma.secciones.findUnique).not.toHaveBeenCalled();
-    expect(prisma.contents.update).toHaveBeenCalledWith({
-      where: { id: "cont-1" },
-      data: { seccionId: null },
-    });
+    expect(resultado.success).toBe(false);
+    expect(prisma.contents.update).not.toHaveBeenCalled();
+  });
+
+  it("y tampoco acepta espacios en blanco", async () => {
+    mockSesionTutor();
+    vi.mocked(prisma.contents.findUnique).mockResolvedValue({
+      id: "cont-1",
+      courseId: "curso-1",
+    } as any);
+    vi.mocked(prisma.courses.findUnique).mockResolvedValue({
+      id: "curso-1",
+      tutorId: "tutor-1",
+    } as any);
+
+    const resultado = await asignarContenidoASeccion(null, buildFormData("cont-1", "   "));
+
+    expect(resultado.success).toBe(false);
+    expect(prisma.contents.update).not.toHaveBeenCalled();
   });
 
   it("propaga el error si la base de datos falla", async () => {

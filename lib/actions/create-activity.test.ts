@@ -15,7 +15,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     users: { findUnique: vi.fn() },
     courses: { findUnique: vi.fn() },
-    secciones: { findUnique: vi.fn() },
+    secciones: { findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn() },
     actividades: { count: vi.fn(), create: vi.fn() },
   },
 }));
@@ -57,6 +57,8 @@ describe("crearActividad", () => {
     vi.clearAllMocks();
     mockSesion("TUTOR");
     (prisma.courses.findUnique as any).mockResolvedValue({ id: "curso-1", tutorId: "tutor-1" });
+    // US64: la actividad nace dentro de un bloque; este curso ya tiene uno.
+    (prisma.secciones.findFirst as any).mockResolvedValue({ id: "bloque-1" });
     (prisma.actividades.count as any).mockResolvedValue(3);
     (prisma.actividades.create as any).mockResolvedValue({ id: "act-1" });
   });

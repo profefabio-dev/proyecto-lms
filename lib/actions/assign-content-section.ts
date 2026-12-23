@@ -48,7 +48,15 @@ export async function asignarContenidoASeccion(
   }
 
   const { contentId } = parsed.data;
-  const seccionId = parsed.data.seccionId === "" ? null : parsed.data.seccionId;
+  // US64: "sin bloque" dejó de ser una opción. Antes, una cadena vacía
+  // significaba sacar la lección de su sección y dejarla suelta; ahora el
+  // selector ya no ofrece esa opción y el servidor tampoco la acepta, que
+  // es la parte que de verdad la impide.
+  const seccionId = parsed.data.seccionId.trim();
+
+  if (seccionId === "") {
+    return { success: false, error: "Elige el bloque al que pertenece esta lección." };
+  }
 
   const contenido = await prisma.contents.findUnique({ where: { id: contentId } });
 
@@ -62,12 +70,10 @@ export async function asignarContenidoASeccion(
     return { success: false, error: "Este curso no te pertenece." };
   }
 
-  if (seccionId) {
-    const seccion = await prisma.secciones.findUnique({ where: { id: seccionId } });
+  const seccion = await prisma.secciones.findUnique({ where: { id: seccionId } });
 
-    if (!seccion || seccion.courseId !== contenido.courseId) {
-      return { success: false, error: "Esta sección no pertenece a este curso." };
-    }
+  if (!seccion || seccion.courseId !== contenido.courseId) {
+    return { success: false, error: "Esta sección no pertenece a este curso." };
   }
 
   try {

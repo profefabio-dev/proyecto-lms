@@ -158,8 +158,13 @@ export async function adoptarCurso(
         idsNuevos.push(creada.id);
       }
 
+      // US64: ningún material queda sin bloque, tampoco en una copia. El
+      // original ya no puede tener material suelto —la migración del
+      // 23/12/2026 lo repartió y los creadores no lo permiten—, pero si
+      // apareciera uno, cae en el primer bloque de la copia en vez de
+      // nacer colgando de nada.
       const seccionDe = (seccionId: string | null) =>
-        traducirSeccion(seccionId, idsNuevos, posicionPorIdViejo);
+        traducirSeccion(seccionId, idsNuevos, posicionPorIdViejo) ?? idsNuevos[0] ?? null;
 
       for (const contenido of original.contenidos) {
         await tx.contents.create({

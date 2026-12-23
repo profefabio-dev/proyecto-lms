@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Rol, TipoContenido } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { resolverBloqueDelMaterial } from "@/lib/bloque-para-material";
 import { loQueEscribio, type ResultadoDeFormulario } from "@/lib/formulario";
 import { componerCodigo } from "@/lib/code-content";
 
@@ -18,6 +19,7 @@ import { componerCodigo } from "@/lib/code-content";
  */
 const crearContenidoCodigoSchema = z.object({
   courseId: z.string().min(1, "Curso inválido"),
+  seccionId: z.string().optional(),
   titulo: z.string().trim().min(2, "El título es obligatorio"),
   descripcion: z.string().trim().optional(),
   lenguaje: z.string().trim().max(30, "El nombre del lenguaje es demasiado largo").optional(),
@@ -66,6 +68,7 @@ export async function crearContenidoCodigo(
 
   const parsed = crearContenidoCodigoSchema.safeParse({
     courseId: formData.get("courseId"),
+    seccionId: formData.get("seccionId") || undefined,
     titulo: formData.get("titulo"),
     descripcion: formData.get("descripcion") || undefined,
     lenguaje: formData.get("lenguaje") || undefined,
@@ -80,7 +83,7 @@ export async function crearContenidoCodigo(
     };
   }
 
-  const { courseId, titulo, descripcion, lenguaje, codigo } = parsed.data;
+  const { courseId, seccionId, titulo, descripcion, lenguaje, codigo } = parsed.data;
 
   const curso = await prisma.courses.findUnique({ where: { id: courseId } });
 
@@ -93,6 +96,15 @@ export async function crearContenidoCodigo(
   }
 
   try {
+    // US64: ningún material queda sin bloque. Si el docente no eligió uno,
+    // se resuelve solo —el bloque actual, el primero, o se crea el primero
+    // si el curso todavía no tiene—. Ver lib/bloque-para-material.ts
+    const bloque = await resolverBloqueDelMaterial(courseId, seccionId);
+
+    if (!bloque.ok) {
+      return { success: false, error: bloque.error, valores };
+    }
+
     const totalContenidos = await prisma.contents.count({ where: { courseId } });
 
     const nuevoContenido = await prisma.contents.create({
@@ -103,6 +115,7 @@ export async function crearContenidoCodigo(
         tipo: TipoContenido.CODIGO,
         contenido: componerCodigo(lenguaje ?? "", codigo),
         orden: totalContenidos,
+        seccionId: bloque.seccionId,
       },
     });
 

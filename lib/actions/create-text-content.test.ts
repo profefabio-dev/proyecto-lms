@@ -16,6 +16,11 @@ vi.mock("@/lib/prisma", () => ({
       count: vi.fn(),
       create: vi.fn(),
     },
+    secciones: {
+      findUnique: vi.fn(),
+      findFirst: vi.fn(),
+      create: vi.fn(),
+    },
   },
 }));
 
@@ -52,6 +57,10 @@ const datosValidos = {
 describe("crearContenidoTexto (US10)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // US64: todo material nace dentro de un bloque. El curso de estas
+    // pruebas ya tiene uno, que es el caso normal; que pasa cuando no lo
+    // tiene se prueba en `lib/bloque-para-material.test.ts`.
+    (prisma.secciones.findFirst as any).mockResolvedValue({ id: "bloque-1" });
   });
 
   it("rechaza si no hay sesion activa", async () => {
@@ -134,6 +143,7 @@ describe("crearContenidoTexto (US10)", () => {
         tipo: "TEXTO",
         contenido: datosValidos.contenido,
         orden: 3,
+        seccionId: "bloque-1",
       },
     });
   });

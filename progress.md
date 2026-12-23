@@ -2,7 +2,66 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-23 — **US64 definida: el curso partido en bloques que se entienden como temáticas.** Tres maquetas comparadas con el curso real y dirección aprobada por el docente; nada de código todavía. Antes, el mismo día: **El bloque F y G del recorrido quedó completo: trece de trece.** Se cerraron F.1, F.2, F.3 y F.8 con la cuenta de la autora, y además el **F.10 literal**, que en diciembre solo se había podido probar por el camino equivalente. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 22/12: **US63: el Super Administrador ve a los tutores de un espacio y puede ayudarlos cuando no hay nadie más.** Antes, ese mismo día: **US62: un solo formato para los nombres de los estudiantes.** Antes, el mismo día: **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-23 — **US64, pasos 1 y 2 construidos:** cada bloque tiene su color y su icono, y ningún material queda fuera de un bloque. Falta el paso 3, la página del estudiante. Antes, el mismo día: **US64 definida: el curso partido en bloques que se entienden como temáticas.** Tres maquetas comparadas con el curso real y dirección aprobada por el docente; nada de código todavía. Antes, el mismo día: **El bloque F y G del recorrido quedó completo: trece de trece.** Se cerraron F.1, F.2, F.3 y F.8 con la cuenta de la autora, y además el **F.10 literal**, que en diciembre solo se había podido probar por el camino equivalente. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 22/12: **US63: el Super Administrador ve a los tutores de un espacio y puede ayudarlos cuando no hay nadie más.** Antes, ese mismo día: **US62: un solo formato para los nombres de los estudiantes.** Antes, el mismo día: **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## US64, pasos 1 y 2 — el color del bloque, y el cajón cerrado (23/12/2026)
+
+**Paso 1: color e icono.** La decisión que sostiene lo demás es que la base guarda **la clave**
+(`"cian"`) y no el tono. Los tonos viven en `globals.css`, en doce clases `.bloque-*` —seis para
+claro y seis para oscuro—, cada una con tres variables: el color pleno, el suave de la cabecera y el
+apagado de la línea del recorrido. Guardar el valor habría convertido cada bloque en una copia
+congelada del diseño del día en que se creó, que es exactamente lo que ya pasó en este proyecto con
+los verdes fijos de Tailwind que no cambiaban en oscuro.
+
+**Seis colores, no doce:** con doce, dos bloques seguidos terminan pareciéndose y el color deja de
+informar. Están separados al menos 40° de matiz; la única adyacencia que queda es el violeta contra
+el índigo de marca, a 33°, y se acepta porque el índigo vive en botones y enlaces, no en cabeceras.
+
+**Lo que más cuidé del paso 1 fue el relleno de la migración.** Si todos los bloques existentes
+quedaran en cian, esta historia habría agregado una columna y **ningún curso se vería distinto**
+hasta que el docente entrara bloque por bloque — el problema seguiría exactamente igual. Así que el
+color se reparte rotando por la posición del bloque dentro de su curso, lo mismo que hace
+`colorPorPosicion` con los nuevos. El icono **no** se reparte: no hay forma de adivinar de qué trata
+un bloque por su posición, y un icono repetido no miente, uno inventado sí.
+
+**Paso 2: ningún material queda sin bloque.** `lib/bloque-para-material.ts` resuelve a dónde va:
+el bloque actual, el primero, o **crea el primero** si el curso todavía no tiene ninguno. Eso último
+es lo que hace que obligar no sea fricción — no se le pide estructura a quien todavía no tiene
+contenido. Lo usan los siete creadores. Los cinco de contenido **ni siquiera recibían `seccionId`**:
+el material nacía suelto y se asignaba después a mano, con el resultado previsible de que nadie
+volvía a asignarlo.
+
+**Y "Sin sección" dejó de existir en el servidor, no solo en el desplegable.** Quitar la opción sola
+no habría sido una restricción: es la misma lección de US50, de OP08 y de US49, que en este proyecto
+ya se aprendió tres veces.
+
+**Dos cosas aparecieron al construirlo, y la segunda es la que importa.**
+
+La primera: eliminar un bloque mandaba su contenido a `seccionId: null`, que con la regla nueva dejó
+de ser una salida. Ahora **se muda al bloque vecino** —el actual, o el primero— y la acción dice a
+cuál. Si el bloque es el único del curso y tiene material, se niega: no hay a dónde mudarlo, y
+borrar lecciones publicadas por eliminar la agrupación que las contenía sería la peor lectura
+posible de "eliminar una sección". Un bloque vacío sí se elimina aunque sea el único.
+
+La segunda es **un defecto abierto desde el 19/11/2026 que nadie había visto**: esa acción solo
+reasignaba `contents`. Las actividades y las evaluaciones de la sección quedaban a merced del
+`ON DELETE SET NULL` de su clave foránea, así que **desaparecían del temario sin que nada avisara**.
+Apareció solo porque la regla nueva obligó a mirar las tres tablas juntas. Y de paso se vio que el
+componente descartaba el resultado de la acción, así que un fallo al eliminar no se mostraba en
+ninguna parte: ahora se muestra.
+
+**`seccionId` sigue siendo opcional en la base, a propósito.** El `NOT NULL` va en una migración
+aparte, cuando lleve un tiempo desplegado el código que deja de producir material suelto. Poner las
+dos cosas en el mismo despliegue es exactamente como se rompió US51 el 03/12: la base migrada y el
+código viejo no se hablaban, y crear un curso quedó roto en producción.
+
+**Verificación:** 25 pruebas nuevas (`bloques` 15, `bloque-para-material` 10) más 6 reescritas en
+`delete-section` y `assign-content-section`, donde la prueba que decía *"deja el contenido sin
+sección cuando se envía vacío"* ahora dice lo contrario. 49 pruebas de los archivos tocados pasan
+con el enum simulado; `tsc` y `eslint` limpios; el conjunto de archivos que fallan en el entorno de
+nube es **el mismo de antes del cambio** (51), que es la comparación que vale con el límite conocido
+del cliente de Prisma. **El `next build` no se pudo correr acá** —el contenedor no alcanza Google
+Fonts— así que, como dice la regla 25 de `AGENTS.md`, hay que mirar que el despliegue quede verde.
 
 ## US64 — el curso partido en bloques que se entienden (23/12/2026, definida)
 

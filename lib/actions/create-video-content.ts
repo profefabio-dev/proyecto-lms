@@ -5,10 +5,12 @@ import { z } from "zod";
 import { Rol, TipoContenido } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { resolverBloqueDelMaterial } from "@/lib/bloque-para-material";
 import { esUrlDeYoutubeValida } from "@/lib/youtube";
 
 const crearContenidoVideoSchema = z.object({
   courseId: z.string().min(1, "Curso inválido"),
+  seccionId: z.string().optional(),
   titulo: z.string().trim().min(2, "El título es obligatorio"),
   descripcion: z.string().trim().optional(),
   url: z
@@ -47,6 +49,7 @@ export async function crearContenidoVideo(
   // 2. Validar los datos del formulario en el servidor.
   const parsed = crearContenidoVideoSchema.safeParse({
     courseId: formData.get("courseId"),
+    seccionId: formData.get("seccionId") || undefined,
     titulo: formData.get("titulo"),
     descripcion: formData.get("descripcion") || undefined,
     url: formData.get("url"),
@@ -56,7 +59,7 @@ export async function crearContenidoVideo(
     return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
 
-  const { courseId, titulo, descripcion, url } = parsed.data;
+  const { courseId, seccionId, titulo, descripcion, url } = parsed.data;
 
   // 3. El curso debe existir y pertenecer al tutor autenticado.
   const curso = await prisma.courses.findUnique({ where: { id: courseId } });
@@ -67,6 +70,15 @@ export async function crearContenidoVideo(
 
   try {
     // El nuevo contenido se agrega al final del orden actual del curso.
+    // US64: ningún material queda sin bloque. Si el docente no eligió uno,
+    // se resuelve solo —el bloque actual, el primero, o se crea el primero
+    // si el curso todavía no tiene—. Ver lib/bloque-para-material.ts
+    const bloque = await resolverBloqueDelMaterial(courseId, seccionId);
+
+    if (!bloque.ok) {
+      return { success: false, error: bloque.error };
+    }
+
     const totalContenidos = await prisma.contents.count({ where: { courseId } });
 
     const nuevoContenido = await prisma.contents.create({
@@ -77,6 +89,7 @@ export async function crearContenidoVideo(
         tipo: TipoContenido.VIDEO,
         contenido: url,
         orden: totalContenidos,
+        seccionId: bloque.seccionId,
       },
     });
 
