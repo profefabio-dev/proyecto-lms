@@ -261,12 +261,12 @@ para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falt
 
 ### Como Tutor A (el autor)
 
-- [ ] **F.1** Abre un curso **recién creado y casi vacío** e intenta compartirlo. **No debe dejarte**,
+- [x] **F.1** Abre un curso **recién creado y casi vacío** e intenta compartirlo. **No debe dejarte**,
       y el mensaje debe decir exactamente qué falta —"te faltan 2 lecciones más publicadas", "una
       actividad o una evaluación", la portada, la descripción— no un "no se puede" seco (US49).
-- [ ] **F.2** Abre uno de los cursos de ejemplo, que sí tiene material, y compártelo. Debe aceptarlo
+- [x] **F.2** Abre uno de los cursos de ejemplo, que sí tiene material, y compártelo. Debe aceptarlo
       sin más preguntas.
-- [ ] **F.3** Oculta una lección de ese curso y pulsa **dejar de compartir**. Debe dejarte, aunque el
+- [x] **F.3** Oculta una lección de ese curso y pulsa **dejar de compartir**. Debe dejarte, aunque el
       curso ya no cumpla los requisitos: se comprueban al activar, nunca al desactivar.
 
 ### Como Tutor B (el que adopta)
@@ -281,7 +281,7 @@ para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falt
 - [x] **F.7** Revisa la copia: deben estar las secciones, lecciones, documentos, actividades y
       evaluaciones. **No debe haber ni un estudiante, ni una entrega, ni una nota** del Tutor A, y las
       actividades deben estar **sin fecha límite**.
-- [ ] **F.8** Cambia un título dentro de tu copia y comprueba, desde la sesión del Tutor A, que **su
+- [x] **F.8** Cambia un título dentro de tu copia y comprueba, desde la sesión del Tutor A, que **su
       curso original no cambió**.
 - [x] **F.9** Vuelve al catálogo: ese curso debe salir como "Ya lo tomaste" y como "1 docente lo usa",
       y la ficha debe ofrecerte **abrir tu copia** en vez de adoptarlo otra vez.
@@ -305,9 +305,10 @@ para comprobar C.4. No hay forma de borrar un curso desde la pantalla; hace falt
 
 ### Resultado del bloque F y G (22/12/2026)
 
-**Nueve de trece pasos pasaron.** Quedan **F.1, F.2, F.3 y F.8**, que necesitan la cuenta de la
+**Nueve de trece pasos pasaron.** Quedaron **F.1, F.2, F.3 y F.8**, que necesitan la cuenta de la
 autora (`tutor.prueba@proyecto-lms.local`, Marcela Osorio) — si se perdió la contraseña, se
-regenera con `npx tsx scripts/tutor-de-prueba.ts --crear --clave-nueva`.
+regenera con `npx tsx scripts/tutor-de-prueba.ts --crear --clave-nueva`. **Los cuatro se cerraron el
+23/12/2026**, junto con el F.10 literal: ver la sección siguiente.
 
 **Dos pasos estaban escritos para una plataforma que ya no existe**, y eso es lo que más valió de
 correr el bloque:
@@ -353,6 +354,35 @@ correr el bloque:
 - **Y una comprobación que el checklist no pide y conviene agregar:** después de retirar el curso
   del catálogo, **la copia adoptada sigue intacta** —sus 6 lecciones y el crédito a Marcela Osorio—,
   que es justo lo que promete US47 y lo que haría daño si fallara.
+
+### Cierre del bloque F (23/12/2026) — los cuatro pasos que faltaban
+
+Con la contraseña de Marcela Osorio restablecida, se cerraron **F.1, F.2, F.3 y F.8**, y además se
+hizo el **F.10 literal**, el que en diciembre solo se había podido probar por el camino equivalente.
+**El bloque F y G queda completo: trece de trece.**
+
+- **F.1** — se usó "Taller interno sin compartir (curso de prueba)", que no tiene ni una lección. No
+  deja compartirlo, y el mensaje dice exactamente qué falta: *"Para compartirlo te faltan: 3
+  lecciones más publicadas y una actividad o una evaluación publicada."* Cuenta cuántas y de qué
+  tipo; no es un "no se puede" seco. El curso quedó sin compartir.
+- **F.2** — "Robótica educativa con Tinkercad", con la casilla de licencia marcada, pasó sin más
+  preguntas y quedó **En revisión**: *"Lo enviaste al catálogo y el administrador tiene que
+  revisarlo antes de que aparezca."* Esta vez **la licencia sí quedó registrada**, que era lo que
+  había faltado en la vuelta de diciembre.
+- **F.3** — con la lección "Circuitos en serie y en paralelo" oculta —y por tanto con el curso ya
+  sin cumplir los requisitos— **igual dejó retirarlo del catálogo**, sin error, y volvió a *Solo
+  tuyo*. Los requisitos se comprueban al activar, nunca al desactivar. La lección se restauró.
+- **F.8** — en la copia adoptada se cambió una lección a *"Cómo se usa una protoboard (adaptado por
+  7B)"*. En el curso original de Marcela esa lección **sigue llamándose "Cómo se usa una
+  protoboard"**, y los seis títulos quedaron idénticos a como estaban antes del cambio. La copia es
+  independiente de verdad. De paso se confirmó el crédito completo: *"Adaptado de un curso de
+  Marcela Osorio"*.
+- **F.10, ahora sí el literal** — como Tutor B, `/tutor/catalogo/` con el id del curso que Marcela
+  **nunca compartió** da *"No encontramos esta página"*, y revisando el HTML completo **el título del
+  curso no aparece por ningún lado**: no filtra ni el nombre.
+- **Una comprobación extra que conviene agregar al checklist:** el curso de Robótica, que **sí
+  estuvo compartido** y se retiró en F.3, **también da 404** por URL directa desde el otro espacio.
+  Dejar de compartir cierra la puerta, no solo esconde el curso de la lista.
 
 **Al terminar**, pasa el `Estado` de US47, US48 y US49 en `Backlog.md` de "Pendiente de validación en
 navegador real" a validado con la fecha, y anota en `progress.md` qué pasó con cada punto.
