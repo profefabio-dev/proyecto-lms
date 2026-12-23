@@ -4,7 +4,21 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
-Última sesión: **22 de diciembre de 2026 — el bloque F y G, US61 y las maquetas de US55.**
+Última sesión: **23 de diciembre de 2026 — el bloque F y G cerrado, y US64 arrancada: el curso
+partido en bloques que se entienden.**
+
+Se cerraron los cuatro pasos que faltaban del recorrido (F.1, F.2, F.3 y F.8) **más el F.10
+literal**, con lo que el bloque F y G queda **completo, trece de trece**. Y el docente pidió revisar
+el diseño: *"cada curso debería estar mejor organizado por bloques o secciones, que representan las
+diferentes temáticas, y que sean muy claras"*. De ahí salió **US64**, con los pasos 1 y 2
+construidos y la vista del tutor terminada. **Falta el paso 3, la página del estudiante, que es la
+que se ve.**
+
+Y al final apareció el tema siguiente: **las portadas de los cursos**. El docente dijo que son
+*"muy lamentables"*; se miraron las 60 juntas en una hoja de contacto y el diagnóstico está más
+abajo. **Por ahí se arranca mañana.**
+
+Lo de la sesión anterior, para no perderlo:
 
 **Nueve de trece pasos pasaron**, y lo que más valió fue descubrir que **dos pasos estaban escritos
 para una plataforma que ya no existe**: el checklist pide F.4 antes que G.2, pero desde el 28/11 el
@@ -476,51 +490,93 @@ Confirmar con `git log --oneline -1` antes de tocar nada.
 
 ## Estado del repositorio al cerrar
 
-- **Todo subido.** Último commit: `12ceaaf` (documentación del recorrido y US60), encima de
-  `269b5ec` (el arreglo de los scripts de siembra) y `6e5d7ec` (US51). **El árbol está limpio** y el
-  despliegue de Vercel quedó **verde**.
-- **La migración `20261203040000_add_codigo_curso` está aplicada en producción.** Confirmado de la
-  peor manera: el build viejo fallaba contra ella.
-- **Queda en producción el curso "ZZ Prueba tecnica C4 (borrar)"**, archivado, vacío, con la
-  estudiante de prueba inscrita. Y la lección **"Prueba de bloques (borrar después)"** en el curso de
-  ensayo. Las dos esperan que el docente diga cuándo.
+- **Todo subido.** Último commit del día: la vista del tutor de US64 (color e icono por bloque),
+  encima de `2ca9ec6`, `ee0eb01` y `70272a2`. El árbol queda limpio salvo la hoja de contacto de las
+  portadas (ver abajo).
+- **Cuatro migraciones nuevas aplicadas en producción**, en este orden:
+  `20261223040000_add_color_icono_seccion` (las dos columnas, y el reparto de color rotando por
+  posición a los bloques que ya existían) y `20261223050000_material_sin_bloque` (el material suelto
+  repartido, creando "Bloque 1" donde el curso no tenía ninguno). **Comprobado en producción**: en
+  Robótica, "Antes de armar nada" quedó cian y "Manos a la obra" ámbar, y no hay ningún grupo
+  "Sin sección".
+- **`seccionId` sigue siendo opcional en la base, a propósito.** El `NOT NULL` va en una migración
+  aparte, cuando lleve un tiempo desplegado el código que ya no produce material suelto. Juntar las
+  dos cosas en un despliegue es como se rompió US51 el 03/12.
+- **`hoja-de-contacto-portadas.html` queda en la raíz, sin seguimiento y en `.gitignore`.** Es la
+  hoja con las 60 portadas juntas, el punto de partida de mañana. Se regenera con el script que está
+  descrito abajo si hiciera falta.
+- **Queda en producción el curso "ZZ Prueba tecnica C4 (borrar)"**, archivado y vacío, y el
+  estudiante de prueba `prueba.us62@estudiantes-lms.local`. Las dos cosas esperan que el docente
+  diga cuándo.
 - **`bulk-import-students.test.ts` hay que correrlo en su máquina**: no corre en el clon de la nube
   porque `xlsx` está bloqueado ahí.
-- **Dos scripts siguen sin seguimiento en git** (`scripts/listar-estudiantes.ts` y
-  `scripts/borrar-carga-excel.ts`, de septiembre). No llevan nombres embebidos, así que subirlos es
-  seguro, pero no están en `.gitignore`: hay que decidir commit explícito o ignorarlos.
 - **`estudiantes.txt`, `.codex/` y `scripts/borrar-listado-1.ts` están en `.gitignore`.** El último
   lleva embebidos los nombres completos de 229 estudiantes menores de edad y el repositorio es
-  público: **nunca debe subirse.**
+  público: **nunca debe subirse.** Desde el 23/12 también está `.vscode/`.
 
 ## Mañana se arranca por aquí
 
-**1. El bloque G, que es lo único que falta del recorrido** y **necesita que el docente inicie
-sesión como Super Administrador**: los controles sobre el curso compartido, marcarlo verificado
-—debe aparecer primero, con el sello, y en el filtro "Solo verificados"— y sacarlo del catálogo,
-comprobando que pide confirmación, que pierde el sello y que el curso, sus estudiantes y sus notas
-del autor quedan intactos. El montaje ya está hecho (`scripts/tutor-de-prueba.ts --crear`). El
-camino montado es el **navegador interno de Claude** para una sesión y su Chrome para la otra.
+**1. Las portadas de los cursos.** El docente dijo que son *"muy lamentables"*. Antes de tocar nada
+se miraron **las 60 juntas** —`hoja-de-contacto-portadas.html` en la raíz—, y eso cambió el
+diagnóstico, así que conviene empezar abriéndola otra vez.
 
-**2. Los cuatro hallazgos del recorrido**, en orden de lo que más molesta:
+**Lo primero que hay que corregir es la premisa:** no son imágenes de IA. Son SVG que genera
+`scripts/generar-portadas.py` (1.646 líneas). Rehacerlas es reescribir ese script y mirar el
+resultado, no pedírselas a un generador. Y conviene que siga siendo así: las 60 juntas pesan menos
+que una sola foto, siguen el tema de la plataforma y no dependen de ningún servicio.
 
-- **US60 — sacar a un estudiante de un curso.** No existe, y el aviso de US51 dice que sí. Lo que
-  hay que decidir al construirla: qué pasa con las entregas y las notas (lo sensato es conservarlas
-  y decirlo antes de confirmar), y que retirarlo de un curso que llegó por una ruta no lo desasocie
-  de la ruta sin avisar.
-- **Los dos promedios de Seguimiento:** 92% arriba (solo actividades) y 96% en la planilla (con la
-  evaluación). El estudiante ve 96%, así que el número grande del docente es el que no coincide.
-  Hay que decidir cuál es el bueno, no emparejarlos a ciegas.
-- **El botón "Asociarme a esta ruta" se desborda de su tarjeta** a ~780px y lo tapa la tarjeta
-  vecina: en dos tercios del botón el clic no llega.
-- **El aviso "Curso agregado…" no se limpia** al quitar un curso de la ruta.
+**No son todas malas, y tirarlas sería perder un sistema que funciona.** Están bien resueltas
+`astronomía`, `bases-de-datos`, `ciberseguridad`, `datos`, `electrónica`, `estadística`, `física`,
+`inteligencia-artificial`, `investigación`, `matemáticas`, `medio-ambiente`, `modelado-3d`,
+`programación`, `química`, `redes`, `robótica`, `videojuegos` y `primeros-auxilios`: hay una luz
+coherente, el objeto se apoya en algo y ninguna usa texto.
+
+**Las once que no se leen**, que son las que hay que redibujar:
+
+| Portada | Qué parece en realidad |
+|---|---|
+| `biologia` | **Un pez.** La doble hélice no se lee; es el fallo más claro de las 60 |
+| `castellano` | Una mancha magenta con una tilde flotando suelta |
+| `filosofia` | Una cabeza y una espiral: "alguien pensando en un caracol" |
+| `orientacion-escolar` | Dos cabezas y un corazón: una pareja, no orientación escolar |
+| `proyecto-de-vida` | Un camino de puntos que parece una oruga |
+| `proyecto` | Un rectángulo beige con cuadritos: no se lee como nada |
+| `salud-nutricion` | Un huevo frito. Ya se redibujó una vez por parecer una paleta de pintura |
+| `educacion-fisica` | Figura ambigua |
+| `danza` | Figura genérica corriendo |
+| `dibujo-tecnico` | Formas sueltas sin relación |
+| `religion` | Un libro con un sol azul: puede ser cualquier cosa |
+
+**Y el problema de conjunto, que probablemente es el que originó el "lamentables":** trece portadas
+comparten una familia oliva-marrón —`ajedrez`, `catedra-de-paz`, `ciencias-economicas`,
+`ciencias-sociales`, `etica-valores`, `filosofia`, `geografia`, `historia`, `orientacion-escolar`,
+`proyecto-de-vida`, `proyecto`, `pruebas-saber`, `religion`— y sobre el fondo oscuro de la
+plataforma esa familia **se ve sucia, no cálida**. Las vivas se ven muy bien; esas trece arrastran
+la impresión del conjunto. No es que estén mal dibujadas: es que una fila entera se ve apagada.
+
+**La propuesta sobre la mesa, sin decidir:** arreglar los once motivos y rebalancear esa familia de
+color, en vez de rehacer las 60. Falta que el docente diga si va por ahí o si prefiere replantear la
+biblioteca entera. Cada tanda se mira en hoja de contacto antes de que entre nada — es lo que el
+propio script manda ("se mira antes de entregar") y lo que hizo falta para ver el pez.
+
+**2. US64 paso 3: la página del estudiante.** Es lo que falta de la historia y es lo que se ve. La
+maqueta aprobada está en el artefacto *"El bloque temático — cabecera de capítulo con recorrido
+adentro"*. Lo que hay que construir: la cabecera de capítulo con el color, el número, el icono y el
+anillo de avance; el recorrido adentro con las lecciones como paradas; **la actividad y la
+evaluación traídas al bloque al que pertenecen** (hoy se dibujan en dos listas al final de la
+página, y los datos ya están bien: `secciones` tiene relación con `actividades` y `quizzes`); que
+solo el bloque actual abra por defecto; y el bloque `NO_DISPONIBLE` dibujado sin color, sin anillo y
+con el icono apagado.
+
+**Las tres reglas que no hay que perder al construirlo:** el color fuerte vive **solo en la
+cabecera** —la línea del recorrido va apagada y el hito lleva solo el borde—; un bloque plegado
+**conserva su cabecera entera**; y el avance se dice **una sola vez**, en el anillo.
+
+Antes de empezar conviene que el docente le ponga color e icono a los bloques de algún curso, ahora
+que ya puede, para verlo con datos de verdad.
 
 **3. Las dos de seguridad que siguen esperando:** pasar las seis variables de Vercel de *Config* a
-*Secret*, y **rotar la contraseña de la base** en Supabase, que quedó visible en una captura.
-
-Si se prefiere construir en vez de probar: **US55** (plantilla de secciones y PDF, que comparte el
-problema del papel con la capa A de US56) o la **capa C de US56** (lo lúdico, pendiente de decidir
-si se activa por curso o por grado).
+*Secret*, y **rotar la contraseña de la base** en Supabase.
 
 ---
 

@@ -56,3 +56,7 @@ entrega/
 
 # Configuracion local del editor, no forma parte del proyecto
 .vscode/
+
+# Hoja de contacto de las 60 portadas, para mirarlas juntas antes de
+# redibujarlas (US59/portadas). Se regenera cuando haga falta.
+hoja-de-contacto-portadas.html
