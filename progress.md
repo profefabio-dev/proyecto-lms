@@ -2,7 +2,58 @@
 
 > Este archivo se sincroniza 1:1 con [`Backlog.md`](./Backlog.md): mismo ID de historia, mismo orden. Cada fila se actualiza cuando cambia el estado real de la implementación — no antes. Al marcar una historia como `Hecho` aquí, su `Estado` en `Backlog.md` debe actualizarse en el mismo commit.
 
-Última actualización: 2026-12-23 — **El bloque F y G del recorrido quedó completo: trece de trece.** Se cerraron F.1, F.2, F.3 y F.8 con la cuenta de la autora, y además el **F.10 literal**, que en diciembre solo se había podido probar por el camino equivalente. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 22/12: **US63: el Super Administrador ve a los tutores de un espacio y puede ayudarlos cuando no hay nadie más.** Antes, ese mismo día: **US62: un solo formato para los nombres de los estudiantes.** Antes, el mismo día: **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+Última actualización: 2026-12-23 — **US64 definida: el curso partido en bloques que se entienden como temáticas.** Tres maquetas comparadas con el curso real y dirección aprobada por el docente; nada de código todavía. Antes, el mismo día: **El bloque F y G del recorrido quedó completo: trece de trece.** Se cerraron F.1, F.2, F.3 y F.8 con la cuenta de la autora, y además el **F.10 literal**, que en diciembre solo se había podido probar por el camino equivalente. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 22/12: **US63: el Super Administrador ve a los tutores de un espacio y puede ayudarlos cuando no hay nadie más.** Antes, ese mismo día: **US62: un solo formato para los nombres de los estudiantes.** Antes, el mismo día: **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
+
+## US64 — el curso partido en bloques que se entienden (23/12/2026, definida)
+
+El docente pidió revisar el diseño: *"cada curso debería estar mejor organizado por bloques o
+secciones, que representan las diferentes temáticas, y que sean muy claras"*. Mirando la página del
+estudiante aparecieron **dos problemas distintos**, y separarlos fue lo que hizo tratable el trabajo.
+
+El **visual** es el que se ve: los bloques existen desde US43, pero todos se dibujan igual —mismo
+icono, mismo gris, mismo borde—, así que nada dice de qué trata cada uno.
+
+El **estructural** es el que importa: la actividad y la evaluación **se renderizan fuera del bloque**,
+en dos listas al final de la página. El bloque "Antes de armar nada" tiene solo lecciones, y la
+evaluación que lo cierra está medio metro más abajo sin relación visible. Mientras eso siga así,
+ningún cambio de color hace que un bloque sea una temática.
+
+**El hallazgo que cambió el tamaño del trabajo:** `secciones` **ya tiene relación** con `actividades`
+y `quizzes`. `seccionId` está en las tres tablas desde que se construyeron. Mover cada cosa dentro de
+su bloque no necesita migración de modelo ni rehacer consultas: los datos ya están así y es la página
+la que no los dibuja ahí. Lo que parecía el cambio grande resultó ser el barato.
+
+**Cómo se decidió el diseño, que es la parte que conviene repetir.** En vez de proponer en texto y
+construir a ciegas, se maquetaron **tres direcciones completas y renderizadas** —riel de color,
+capítulo y recorrido— con el curso real de Robótica, no con texto de relleno. El docente las comparó
+y pidió una combinación: la cabecera de la segunda con el cuerpo de la tercera. Eso se maquetó
+también, ahora con **cuatro bloques en vez de dos**, porque el riesgo de la combinación era el color
+a escala y con dos bloques no se juzga.
+
+**Las tres reglas que evitan que la combinación se vuelva ruido**, y el porqué de cada una:
+
+- **El color fuerte vive solo en la cabecera.** Si la banda es de color y además lo son la línea, los
+  nodos y el fondo del hito, el color aparece cuatro veces por bloque; a la cuarta banda cansa.
+- **Solo el bloque actual abre por defecto, y uno plegado conserva su cabecera entera.** Esto resolvió
+  solo la debilidad de la primera dirección —un bloque cerrado parecía una fila— y es lo que permite
+  recorrer un curso de ocho bloques sin bajar tres pantallas.
+- **El avance se dice una sola vez**, en el anillo.
+
+**La decisión de producto de esta historia fue cerrar un cajón.** La alternativa a obligar a que todo
+material tenga bloque era un grupo "Material suelto" al final. Se descartó: un cajón es un lugar donde
+las cosas se pudren, nadie vuelve a ordenarlo, y ponerle título oficializa justo lo que el rediseño
+viene a quitar. Para que obligar no sea fricción, el primer material de un curso crea su bloque solo,
+el selector viene preseleccionado, y los huérfanos que ya existen se asignan en la migración.
+**Lo que se pierde queda escrito:** el material de todo el curso —programa, rúbrica, normas— va a
+empujar a crear un bloque "General", que es un cajón otra vez; pero uno que el docente nombró y puede
+mover. Si aparece en todos los cursos, esa es la señal de que falta una pieza distinta.
+
+**Y se recuperó algo que ya estaba en los datos:** `EstadoSeccion.NO_DISPONIBLE` existe desde que se
+creó la tabla y hoy no se distingue a simple vista. Un bloque todavía cerrado pasa a dibujarse sin
+color, sin anillo y con el icono apagado.
+
+**Nada de esto está construido.** La maqueta aprobada vive como artefacto; lo que sigue es la
+migración (dos columnas nuevas y `seccionId` obligatorio) y la página del estudiante.
 
 ## El bloque F y G, cerrado (23/12/2026)
 
