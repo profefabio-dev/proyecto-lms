@@ -63,17 +63,19 @@ function TarjetaTemaArrastrable({
         isDragging && "opacity-45 ring-2 ring-primary/40"
       )}
     >
-      <div className="flex items-start gap-2.5">
-        <button
-          type="button"
-          aria-label={`Arrastrar tema ${tema.titulo} al temario`}
-          title="Arrastra esta tarjeta al temario o a un bloque"
-          className="mt-0.5 flex size-9 shrink-0 cursor-grab items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground active:cursor-grabbing"
-          {...attributes}
-          {...listeners}
+      <div
+        aria-label={`Arrastrar tema ${tema.titulo} al temario`}
+        title="Arrastra esta tarjeta al temario o a un bloque"
+        className="group flex cursor-grab items-start gap-2.5 rounded-xl p-1 -m-1 transition-colors hover:bg-muted/35 active:cursor-grabbing"
+        {...attributes}
+        {...listeners}
+      >
+        <span
+          className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors group-hover:text-foreground"
+          aria-hidden="true"
         >
-          <GripVertical className="size-4" aria-hidden="true" />
-        </button>
+          <GripVertical className="size-4" />
+        </span>
 
         <span
           className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl border border-[var(--bloque)]/25 bg-[var(--bloque-suave)] text-[var(--bloque)]"
@@ -83,11 +85,16 @@ function TarjetaTemaArrastrable({
         </span>
 
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-bold tracking-wider text-[var(--bloque)] uppercase">
-              {tema.area}
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] font-bold tracking-wider text-[var(--bloque)] uppercase">
+                {tema.area}
+              </span>
+              <span className="text-[10px] text-muted-foreground">· {tema.grados}</span>
+            </div>
+            <span className="text-[10px] font-medium text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
+              Arrastra
             </span>
-            <span className="text-[10px] text-muted-foreground">· {tema.grados}</span>
           </div>
           <h4 className="font-heading text-sm font-bold leading-snug text-foreground">
             {tema.titulo}

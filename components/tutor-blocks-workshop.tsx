@@ -23,6 +23,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+  CheckCircle2,
   ChevronDown,
   GripVertical,
   Inbox,
@@ -88,7 +89,7 @@ export type TutorBloqueData = {
 
 type ItemArrastrado =
   | { tipo: "bloque"; titulo: string }
-  | { tipo: "leccion"; titulo: string }
+  | { tipo: "leccion"; titulo: string; seccionId: string }
   | { tipo: "tema"; titulo: string }
   | null;
 
@@ -97,9 +98,18 @@ function firmaDeBloques(bloques: TutorBloqueData[]): string {
     .map(
       (b) =>
         `${b.id}:${b.titulo}:${b.estado}:${b.esActual}:${b.color}:${b.icono}:` +
-        `${b.lecciones.map((l) => `${l.id}:${l.titulo}:${l.visible}`).join(",")}|` +
-        `${b.actividades.map((a) => a.id).join(",")}|` +
-        `${b.quizzes.map((q) => `${q.id}:${q.visible}`).join(",")}`
+        `${b.lecciones
+          .map(
+            (l) =>
+              `${l.id}:${l.titulo}:${l.descripcion ?? ""}:${l.contenido.length}:${l.contenido.slice(0, 40)}:${l.visible}:${l.vistas}`
+          )
+          .join(",")}|` +
+        `${b.actividades
+          .map((a) => `${a.id}:${a.titulo}:${a.entregasCount}:${a.fechaLimiteTexto ?? ""}`)
+          .join(",")}|` +
+        `${b.quizzes
+          .map((q) => `${q.id}:${q.titulo}:${q.visible}:${q.preguntasCount}:${q.intentosCount}`)
+          .join(",")}`
     )
     .join("||");
 }
@@ -195,6 +205,7 @@ function SortableBloqueCard({
   abierto,
   onAlternar,
   arrastrandoTema,
+  arrastrandoLeccionAjena,
 }: {
   courseId: string;
   bloque: TutorBloqueData;
@@ -205,6 +216,7 @@ function SortableBloqueCard({
   abierto: boolean;
   onAlternar: () => void;
   arrastrandoTema: boolean;
+  arrastrandoLeccionAjena: boolean;
 }) {
   const [mostrarAgregar, setMostrarAgregar] = useState(false);
 
@@ -225,6 +237,13 @@ function SortableBloqueCard({
     data: { tipo: "drop-bloque", seccionId: bloque.id },
   });
 
+  // Unimos ambos refs en el contenedor completo del bloque para que soltar una
+  // lección o un tema de la biblioteca funcione tanto abierto como plegado.
+  const setBloqueRef = (nodo: HTMLElement | null) => {
+    setSortableRef(nodo);
+    setDropRef(nodo);
+  };
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -234,17 +253,18 @@ function SortableBloqueCard({
   const IconoActividad = ESTILO_HITO.ACTIVIDAD.Icon;
   const IconoExamen = ESTILO_HITO.EXAMEN.Icon;
   const hayHitos = bloque.actividades.length > 0 || bloque.quizzes.length > 0;
+  const mostrarGuiaSoltar = arrastrandoTema || (arrastrandoLeccionAjena && isOver);
 
   return (
     <article
-      ref={setSortableRef}
+      ref={setBloqueRef}
       style={style}
       className={cn(
         claseColorBloque(bloque.color),
         "overflow-hidden rounded-2xl border bg-card transition-all",
         bloque.esActual ? "border-[var(--bloque)]/50" : "border-border/80",
         isDragging && "opacity-45 ring-2 ring-primary/40",
-        isOver && "border-primary ring-2 ring-primary/35"
+        isOver && (arrastrandoTema || arrastrandoLeccionAjena) && "border-primary ring-2 ring-primary/35"
       )}
     >
       {/* CABECERA DE BLOQUE (mismo lenguaje visual US64 que el estudiante) */}
@@ -309,21 +329,26 @@ function SortableBloqueCard({
         </button>
       </div>
 
-      {/* CUERPO DEL BLOQUE (zona droppable para lecciones o temas de la biblioteca) */}
-      {abierto && (
-        <div ref={setDropRef} className="space-y-5 border-t border-border/60 p-5 sm:p-6">
-          {arrastrandoTema && (
-            <div
-              className={cn(
-                "rounded-2xl border-2 border-dashed px-4 py-3 text-center text-xs font-semibold transition-colors",
-                isOver
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-[var(--bloque)]/40 bg-[var(--bloque-suave)]/60 text-foreground"
-              )}
-            >
-              Suelta aquí para insertar el tema dentro de «{bloque.titulo}»
-            </div>
+      {/* Aviso visual de destino al arrastrar un tema o una lección de otro bloque
+          (visible incluso si el bloque está plegado). */}
+      {mostrarGuiaSoltar && (
+        <div
+          className={cn(
+            "border-t border-dashed px-4 py-2.5 text-center text-xs font-semibold transition-colors",
+            isOver
+              ? "border-primary bg-primary/10 text-primary"
+              : "border-[var(--bloque)]/40 bg-[var(--bloque-suave)]/60 text-foreground"
           )}
+        >
+          {arrastrandoTema
+            ? `Suelta aquí para insertar el tema dentro de «${bloque.titulo}»`
+            : `Suelta aquí para mover la lección a «${bloque.titulo}»`}
+        </div>
+      )}
+
+      {/* CUERPO DEL BLOQUE */}
+      {abierto && (
+        <div className="space-y-5 border-t border-border/60 p-5 sm:p-6">
 
           {/* Barra contextual superior del bloque: + Agregar aquí y Opciones plegadas */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -606,6 +631,7 @@ export function TutorBlocksWorkshop({
   const [firmaVista, setFirmaVista] = useState(firmaActual);
   const [bloques, setBloques] = useState<TutorBloqueData[]>(bloquesIniciales);
   const [errorDnd, setErrorDnd] = useState<string | null>(null);
+  const [mensajeDnd, setMensajeDnd] = useState<string | null>(null);
   const [arrastrado, setArrastrado] = useState<ItemArrastrado>(null);
   const [guardando, startTransition] = useTransition();
 
@@ -648,14 +674,16 @@ export function TutorBlocksWorkshop({
   };
 
   const handleDragStart = (event: DragStartEvent) => {
+    setMensajeDnd(null);
+    setErrorDnd(null);
     const data = event.active.data.current as
-      | { tipo?: string; titulo?: string }
+      | { tipo?: string; titulo?: string; seccionId?: string }
       | undefined;
 
     if (data?.tipo === "bloque" && data.titulo) {
       setArrastrado({ tipo: "bloque", titulo: data.titulo });
-    } else if (data?.tipo === "leccion" && data.titulo) {
-      setArrastrado({ tipo: "leccion", titulo: data.titulo });
+    } else if (data?.tipo === "leccion" && data.titulo && data.seccionId) {
+      setArrastrado({ tipo: "leccion", titulo: data.titulo, seccionId: data.seccionId });
     } else if (data?.tipo === "tema-biblioteca" && data.titulo) {
       setArrastrado({ tipo: "tema", titulo: data.titulo });
     } else {
@@ -708,7 +736,9 @@ export function TutorBlocksWorkshop({
         if (!res.success) {
           setBloques(previos);
           setErrorDnd(res.error);
+          return;
         }
+        setMensajeDnd("Orden de los bloques actualizado.");
       });
       return;
     }
@@ -769,6 +799,7 @@ export function TutorBlocksWorkshop({
         );
       }
 
+      const cambioDeBloque = seccionOrigenId !== seccionDestinoId;
       startTransition(async () => {
         const res = await moverYReordenarLeccion({
           courseId,
@@ -779,7 +810,13 @@ export function TutorBlocksWorkshop({
         if (!res.success) {
           setBloques(previos);
           setErrorDnd(res.error);
+          return;
         }
+        setMensajeDnd(
+          cambioDeBloque
+            ? `Lección «${leccionMovida.titulo}» movida a «${bloqueDestino.titulo}».`
+            : "Orden de las lecciones actualizado."
+        );
       });
     }
   };
@@ -843,6 +880,16 @@ export function TutorBlocksWorkshop({
             <p className="text-xs font-semibold text-primary">Guardando nuevo orden…</p>
           )}
 
+          {!guardando && mensajeDnd && (
+            <p
+              role="status"
+              className="flex items-center gap-2 rounded-2xl border border-success-border bg-success-soft px-4 py-2.5 text-xs font-semibold text-success"
+            >
+              <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+              {mensajeDnd}
+            </p>
+          )}
+
           {errorDnd && (
             <p
               role="alert"
@@ -888,6 +935,9 @@ export function TutorBlocksWorkshop({
                     abierto={abiertos[bloque.id] ?? true}
                     onAlternar={() => alternarBloque(bloque.id)}
                     arrastrandoTema={arrastrado?.tipo === "tema"}
+                    arrastrandoLeccionAjena={
+                      arrastrado?.tipo === "leccion" && arrastrado.seccionId !== bloque.id
+                    }
                   />
                 ))}
               </div>
