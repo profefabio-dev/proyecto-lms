@@ -1,5 +1,5 @@
 import { FileText, Download } from "lucide-react";
-import { esDocumentoPdf } from "@/lib/supabase/storage";
+import { esDocumentoPdf } from "@/lib/documentos";
 
 type DocumentoConUrl = {
   id: string;

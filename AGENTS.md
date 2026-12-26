@@ -185,6 +185,22 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     es libre; escribir, nunca. Si aparece *"Unable to create
     '.git/index.lock': File exists"*, se borra a mano: `del .git\index.lock`.
 
+32. **`npm run tipos` no comprueba las fronteras cliente/servidor: eso solo
+    lo ve `next build`** (26/12/2026). US67 convirtio el temario del Tutor en
+    componente de cliente para poder arrastrar, y con eso todo el arbol que
+    colgaba de el paso a ser codigo de navegador — arrastrando, por una
+    funcion de una linea, hasta `lib/supabase/admin.ts`, el cliente con la
+    clave de servicio. **`tsc`, `eslint` y 43 pruebas pasaron todas**; el
+    build se cayo con `Can't resolve 'fs'`, y se cayo haciendo su trabajo.
+    Asi que una historia que marca algo como `"use client"` **no esta
+    comprobada hasta que hay un `next build`**, y lo barato es mirar que el
+    despliegue quede verde antes de darla por buena (regla 25).
+
+    La regla que deja, para el codigo: **una funcion pura no comparte archivo
+    con un cliente privilegiado.** Lo que puede ejecutarse en el navegador
+    vive donde no importe nada que no pueda — por eso existe
+    `lib/documentos.ts`.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el

@@ -4,6 +4,68 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
+## El build de `main` se cayó y se arregló el mismo día (26/12/2026)
+
+> **Resuelto el mismo 26/12.** Se queda escrito porque el diagnóstico costó y la lección vale: es
+> el segundo despliegue que se cae por algo que `tsc` no ve. De aquí sale la **regla 32** de
+> `AGENTS.md`.
+
+**Al cerrar el 26/12/2026, `main` estaba en `15f678e`** (US55 guía imprimible + US66 + US67 temario
+reordenable + US68 biblioteca de temas, 48 archivos), **ya mezclado y empujado**, y **su build en
+Vercel falla**.
+
+**Qué significa, con precisión:**
+
+- **Los estudiantes están bien.** Comprobado: el sitio responde y sigue sirviendo el build anterior.
+  Vercel no tira un despliegue que funciona por uno que falló.
+- **Pero producción quedó clavada en la versión previa.** Las tres historias nuevas no están, y
+  **nada nuevo puede salir** hasta que el build pase. Es lo mismo que pasó con US51 el 03/12.
+- **Y quien clone `main` clona un repositorio que no compila.**
+
+**El error:** `Module not found: Can't resolve 'fs'`. Reproducido y confirmado corriendo
+`next build` completo. La cadena:
+
+```
+app/tutor/cursos/[courseId]/page.tsx
+  → tutor-temario-con-biblioteca.tsx
+  → tutor-blocks-workshop.tsx      ← "use client" (el arrastrar de US67)
+  → tutor-content-item.tsx         ← "use client"
+  → content-body.tsx
+  → document-content-list.tsx
+  → lib/supabase/storage.ts
+  → lib/supabase/admin.ts          ← el cliente con SUPABASE_SERVICE_ROLE_KEY
+```
+
+**Qué lo disparó:** US67 convirtió el temario en componente de cliente para poder arrastrar, y con
+eso todo el árbol que cuelga de él pasó a ser código de navegador, incluido un camino que vivía en
+el servidor y termina en el cliente privilegiado de Supabase. **La clave no se filtró** —sin
+prefijo `NEXT_PUBLIC_` Next no la inyecta en el paquete del navegador—: lo que falló fue la
+frontera, y falló haciendo su trabajo.
+
+**El arreglo, aplicado y comprobado con un `next build` completo, fueron tres archivos:**
+
+1. Sacar `esDocumentoPdf` —que es `mimeType === "application/pdf"`, una línea— de
+   `lib/supabase/storage.ts` a un módulo propio **sin importaciones**, p. ej. `lib/documentos.ts`.
+2. Actualizar los dos sitios que la usan: `components/document-content-list.tsx` y
+   `lib/supabase/storage.test.ts`.
+3. **Correr `next build` de verdad**, no solo `npm run tipos`.
+
+Sin cambio de comportamiento. Con eso la cadena se corta y `main` vuelve a verde.
+
+**La lección, pendiente de escribirse como regla en `AGENTS.md`:** `tsc`, `eslint` y las 43 pruebas
+**pasaron todas** en esta rama. Esto **solo lo encuentra `next build`**. El `npm run tipos` que se
+usa como red de seguridad **no ve las fronteras cliente/servidor**, así que una historia que
+convierte algo en `"use client"` no está comprobada hasta que hay un build.
+
+**El resto de la revisión del 26/12 salió bien**, y queda dicho para no repetirla: las dos acciones
+de servidor nuevas tienen las guardas en el orden correcto (sesión → TUTOR → el curso es suyo → el
+bloque pertenece a ese curso, y escrituras en transacción); respetan la regla de US64 —todo el
+material nace con `seccionId`—; no tocan el esquema ni las migraciones; y el trabajo de US64 en la
+página del tutor no se perdió: se movió a `tutor-blocks-workshop.tsx`.
+
+**Residuo por borrar:** `_us55-revision.tgz` en la raíz, que dejó Claude para llevarse los archivos
+a revisar. `del _us55-revision.tgz`.
+
 ## Quién está trabajando y dónde
 
 > **Esta tabla se actualiza al empezar y al terminar, siempre.** Es el testigo entre Claude y

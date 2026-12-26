@@ -21,7 +21,6 @@ vi.mock("./admin", () => ({
 
 import {
   esTipoDocumentoPermitido,
-  esDocumentoPdf,
   subirDocumentoAStorage,
   eliminarDocumentoDeStorage,
   crearUrlDescarga,
@@ -32,6 +31,7 @@ import {
   pathDeImagenCursoSubida,
   BUCKET_IMAGENES_CURSO,
 } from "./storage";
+import { esDocumentoPdf } from "@/lib/documentos";
 
 function buildFile(name: string, type: string, content = "contenido") {
   return new File([content], name, { type });
