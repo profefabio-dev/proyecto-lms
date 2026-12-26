@@ -94,96 +94,111 @@ function TarjetaTemaArrastrable({
   return (
     <article
       ref={setNodeRef}
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()}
       className={cn(
         claseColorBloque(tema.colorBloque),
-        "space-y-2.5 rounded-2xl border bg-background p-3.5 transition-all",
+        "space-y-2.5 rounded-2xl border bg-background p-3.5 transition-colors",
         yaAgregado
           ? "border-success-border/70 opacity-75"
-          : "border-border/80 hover:border-[var(--bloque)]/50",
-        isDragging && "opacity-45 ring-2 ring-primary/40"
+          : ocupada
+            ? "border-primary/60 bg-primary/5 opacity-80"
+            : "border-border/80 hover:border-[var(--bloque)]/50",
+        isDragging && "opacity-35 ring-2 ring-primary/40"
       )}
     >
+      {/* Toda la superficie informativa de la tarjeta (cabecera + lista de subtemas)
+          actúa como zona de arrastre con `select-none touch-none` y sin drag nativo
+          HTML5, para evitar que Chrome cree fantasmas nativos que rebotan a la derecha. */}
       <div
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
         aria-label={
           yaAgregado
             ? `${tema.titulo} ya está incluido en este curso`
-            : `Arrastrar tema ${tema.titulo} al temario`
+            : `Arrastrar tema ${tema.titulo} al índice del curso`
         }
         title={
           yaAgregado
             ? "Ya está incluido en este curso (no se puede duplicar)"
-            : "Arrastra esta tarjeta al temario o a un bloque"
+            : "Arrastra esta tarjeta al índice o sobre un tema existente"
         }
         className={cn(
-          "group -m-1 flex items-start gap-2 rounded-xl p-1 transition-colors",
-          yaAgregado
+          "group -m-1 space-y-2.5 rounded-xl p-1 select-none touch-none transition-colors",
+          yaAgregado || ocupada
             ? "cursor-default"
             : "cursor-grab hover:bg-muted/35 active:cursor-grabbing"
         )}
-        {...(yaAgregado ? {} : attributes)}
-        {...(yaAgregado ? {} : listeners)}
+        {...(yaAgregado || ocupada ? {} : attributes)}
+        {...(yaAgregado || ocupada ? {} : listeners)}
       >
-        <span
-          className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors group-hover:text-foreground"
-          aria-hidden="true"
-        >
-          {yaAgregado ? (
-            <Check className="size-3.5 text-success" />
-          ) : (
-            <GripVertical className="size-3.5" />
-          )}
-        </span>
-
-        <span
-          className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl border border-[var(--bloque)]/25 bg-[var(--bloque-suave)] text-[var(--bloque)]"
-          aria-hidden="true"
-        >
-          <BloqueIcono icono={tema.iconoBloque} className="size-4" />
-        </span>
-
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="truncate text-[10px] font-bold tracking-wider text-[var(--bloque)] uppercase">
-              {ETIQUETA_CORTA_AREA[tema.area]} · {tema.grados}
-            </span>
+        <div className="flex items-start gap-2">
+          <span
+            className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors group-hover:text-foreground"
+            aria-hidden="true"
+          >
             {yaAgregado ? (
-              <span className="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-bold text-success">
-                En tu curso
-              </span>
+              <Check className="size-3.5 text-success" />
             ) : (
-              <span className="shrink-0 text-[10px] font-medium text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
-                Arrastra
-              </span>
+              <GripVertical className="size-3.5" />
             )}
-          </div>
-          <h4 className="font-heading text-sm font-bold leading-snug text-foreground">
-            {tema.titulo}
-          </h4>
-          <p className="line-clamp-1 text-xs text-muted-foreground">{tema.resumen}</p>
-        </div>
-      </div>
+          </span>
 
-      {/* Árbol claro del capítulo: qué subtemas, tarea y evaluación entran al libro */}
-      <ul className="space-y-0.5 rounded-xl border border-border/60 bg-muted/20 px-2.5 py-2 text-[11px] text-muted-foreground">
-        {tema.lecciones.map((lec, idx) => (
-          <li key={lec.titulo} className="truncate">
-            <span className="font-mono text-[10px] font-bold text-[var(--bloque)]">
-              {idx + 1}.
-            </span>{" "}
-            {lec.titulo}
-          </li>
-        ))}
-        {tema.actividad && (
-          <li className="truncate text-[var(--tipo-actividad)]">
-            <span className="font-bold">· Tarea:</span> {tema.actividad.titulo}
-          </li>
-        )}
-        {tema.quiz && (
-          <li className="truncate text-[var(--tipo-examen)]">
-            <span className="font-bold">· Evaluación:</span> {tema.quiz.titulo}
-          </li>
-        )}
-      </ul>
+          <span
+            className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl border border-[var(--bloque)]/25 bg-[var(--bloque-suave)] text-[var(--bloque)]"
+            aria-hidden="true"
+          >
+            <BloqueIcono icono={tema.iconoBloque} className="size-4" />
+          </span>
+
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="truncate text-[10px] font-bold tracking-wider text-[var(--bloque)] uppercase">
+                {ETIQUETA_CORTA_AREA[tema.area]} · {tema.grados}
+              </span>
+              {yaAgregado ? (
+                <span className="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-bold text-success">
+                  En tu curso
+                </span>
+              ) : ocupada ? (
+                <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">
+                  Agregando…
+                </span>
+              ) : (
+                <span className="shrink-0 text-[10px] font-medium text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
+                  Arrastra
+                </span>
+              )}
+            </div>
+            <h4 className="font-heading text-sm font-bold leading-snug text-foreground">
+              {tema.titulo}
+            </h4>
+            <p className="line-clamp-1 text-xs text-muted-foreground">{tema.resumen}</p>
+          </div>
+        </div>
+
+        {/* Árbol claro del capítulo: qué subtemas, tarea y evaluación entran al libro */}
+        <ul className="space-y-0.5 rounded-xl border border-border/60 bg-muted/20 px-2.5 py-2 text-[11px] text-muted-foreground">
+          {tema.lecciones.map((lec, idx) => (
+            <li key={lec.titulo} className="truncate">
+              <span className="font-mono text-[10px] font-bold text-[var(--bloque)]">
+                {idx + 1}.
+              </span>{" "}
+              {lec.titulo}
+            </li>
+          ))}
+          {tema.actividad && (
+            <li className="truncate text-[var(--tipo-actividad)]">
+              <span className="font-bold">· Tarea:</span> {tema.actividad.titulo}
+            </li>
+          )}
+          {tema.quiz && (
+            <li className="truncate text-[var(--tipo-examen)]">
+              <span className="font-bold">· Evaluación:</span> {tema.quiz.titulo}
+            </li>
+          )}
+        </ul>
+      </div>
 
       <div className="flex items-center justify-between gap-2 pt-0.5">
         <p className="min-w-0 truncate text-[11px] font-medium text-muted-foreground">

@@ -291,34 +291,48 @@ function RanuraPosicionBloque({
   }
 
   return (
+    // El contenedor externo lleva el `ref` droppable y el espaciado como padding
+    // (no margin) para que no exista ni un píxel muerto entre zonas de caída.
     <div
       ref={setNodeRef}
       className={cn(
-        "flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 text-center text-xs font-semibold transition-colors",
         variante === "entre"
-          ? "my-1.5 h-9"
+          ? "py-2"
           : variante === "comienzo"
-            ? "mb-3 h-11"
+            ? "pb-3"
             : variante === "final"
-              ? "mt-3 min-h-14 py-3"
-              : "min-h-16 py-3.5",
-        isOver
-          ? "border-primary bg-primary/15 text-primary ring-2 ring-primary/35"
-          : activo
-            ? "border-primary/70 bg-primary/10 text-foreground"
-            : variante === "entre"
-              ? "border-border/50 bg-transparent text-muted-foreground/80"
-              : "border-border/80 bg-muted/20 text-muted-foreground"
+              ? "pt-3"
+              : ""
       )}
     >
-      <Sparkles
+      <div
         className={cn(
-          "size-3.5 shrink-0",
-          activo || isOver ? "text-primary" : "text-muted-foreground/75"
+          "flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 text-center text-xs font-semibold transition-colors",
+          variante === "entre"
+            ? "h-9"
+            : variante === "comienzo"
+              ? "h-11"
+              : variante === "final"
+                ? "min-h-14 py-3"
+                : "min-h-16 py-3.5",
+          isOver
+            ? "border-primary bg-primary/15 text-primary ring-2 ring-primary/35"
+            : activo
+              ? "border-primary/70 bg-primary/10 text-foreground"
+              : variante === "entre"
+                ? "border-border/50 bg-transparent text-muted-foreground/80"
+                : "border-border/80 bg-muted/20 text-muted-foreground"
         )}
-        aria-hidden="true"
-      />
-      <span className="truncate">{texto}</span>
+      >
+        <Sparkles
+          className={cn(
+            "size-3.5 shrink-0",
+            activo || isOver ? "text-primary" : "text-muted-foreground/75"
+          )}
+          aria-hidden="true"
+        />
+        <span className="truncate">{texto}</span>
+      </div>
     </div>
   );
 }
@@ -899,10 +913,6 @@ export function TutorBlocksWorkshop({
   const [errorDnd, setErrorDnd] = useState<string | null>(null);
   const [mensajeDnd, setMensajeDnd] = useState<string | null>(null);
   const [arrastrado, setArrastrado] = useState<ItemArrastrado>(null);
-  // Conservamos el último tipo arrastrado hasta el próximo drag: así cuando se
-  // suelta un tema de biblioteca, `<DragOverlay>` mantiene `dropAnimation={null}`
-  // durante la transición de soltado y JAMÁS rebota de vuelta a la derecha.
-  const [ultimoTipoArrastre, setUltimoTipoArrastre] = useState<"tema" | "otro">("otro");
   const [overTemaId, setOverTemaId] = useState<string | null>(null);
   const [guardando, startTransition] = useTransition();
   const ultimoScrollRef = useRef<string | null>(null);
@@ -979,16 +989,12 @@ export function TutorBlocksWorkshop({
       | undefined;
 
     if (data?.tipo === "bloque" && data.titulo) {
-      setUltimoTipoArrastre("otro");
       setArrastrado({ tipo: "bloque", titulo: data.titulo });
     } else if (data?.tipo === "leccion" && data.titulo && data.seccionId) {
-      setUltimoTipoArrastre("otro");
       setArrastrado({ tipo: "leccion", titulo: data.titulo, seccionId: data.seccionId });
     } else if (data?.tipo === "tema-biblioteca" && data.titulo) {
-      setUltimoTipoArrastre("tema");
       setArrastrado({ tipo: "tema", titulo: data.titulo });
     } else {
-      setUltimoTipoArrastre("otro");
       setArrastrado(null);
     }
   };
@@ -1474,8 +1480,11 @@ export function TutorBlocksWorkshop({
         )}
       </div>
 
-      <DragOverlay dropAnimation={ultimoTipoArrastre === "tema" ? null : undefined}>
-        {arrastrado && (
+      {/* Desmontamos el DragOverlay en el mismo instante en que termina el arrastre
+          (además de `dropAnimation={null}`): así su AnimationManager interno jamás
+          puede clonar ni animar la tarjeta volando de regreso hacia la biblioteca. */}
+      {arrastrado && (
+        <DragOverlay dropAnimation={null}>
           <div className="max-w-xs space-y-1.5 rounded-2xl border border-primary bg-card px-4 py-3 text-sm font-bold text-foreground shadow-xl">
             <div className="flex items-center gap-2">
               <GripVertical className="size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -1495,8 +1504,8 @@ export function TutorBlocksWorkshop({
               </p>
             )}
           </div>
-        )}
-      </DragOverlay>
+        </DragOverlay>
+      )}
     </DndContext>
   );
 }
