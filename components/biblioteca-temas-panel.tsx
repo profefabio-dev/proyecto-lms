@@ -43,7 +43,7 @@ const ETIQUETA_CORTA_AREA: Record<AreaTema, string> = {
 
 function resumenCapsula(tema: TemaBiblioteca): string {
   const partes: string[] = [
-    `${tema.lecciones.length} ${tema.lecciones.length === 1 ? "lección" : "lecciones"}`,
+    `${tema.lecciones.length} ${tema.lecciones.length === 1 ? "subtema" : "subtemas"}`,
   ];
   if (tema.actividad) partes.push("1 tarea");
   if (tema.quiz) partes.push("1 evaluación");
@@ -163,11 +163,14 @@ function TarjetaTemaArrastrable({
         </div>
       </div>
 
-      {/* Qué aparece exactamente en el curso al agregarlo (cero sorpresas) */}
+      {/* Árbol claro del capítulo: qué subtemas, tarea y evaluación entran al libro */}
       <ul className="space-y-0.5 rounded-xl border border-border/60 bg-muted/20 px-2.5 py-2 text-[11px] text-muted-foreground">
-        {tema.lecciones.map((lec) => (
+        {tema.lecciones.map((lec, idx) => (
           <li key={lec.titulo} className="truncate">
-            <span className="font-semibold text-foreground">·</span> {lec.titulo}
+            <span className="font-mono text-[10px] font-bold text-[var(--bloque)]">
+              {idx + 1}.
+            </span>{" "}
+            {lec.titulo}
           </li>
         ))}
         {tema.actividad && (
@@ -416,8 +419,9 @@ export function BibliotecaTemasPanel({
             Biblioteca de Temas ({BIBLIOTECA_TEMAS.length})
           </p>
           <p className="text-xs text-muted-foreground">
-            Arrastra a una zona punteada (<strong>al comienzo</strong>, <strong>entre bloques</strong>{" "}
-            o <strong>al final</strong>) o sobre un bloque, o pulsa <strong>+ Agregar</strong>.
+            Arrastra un tema al índice (<strong>al comienzo</strong>, <strong>entre temas</strong> o{" "}
+            <strong>al final</strong>) para crear un capítulo nuevo, o suéltalo sobre un tema para
+            sumarle sus subtemas.
           </p>
         </div>
 
@@ -433,14 +437,14 @@ export function BibliotecaTemasPanel({
         </Button>
       </div>
 
-      {/* Destino único arriba: aclara con número exacto si va al final, al comienzo o dentro de un bloque */}
+      {/* Destino único arriba: aclara si se agrega como nuevo Tema o como Subtemas de un tema existente */}
       {seccionesDestino.length > 0 && (
         <div className="space-y-1 rounded-2xl border border-border/70 bg-muted/20 p-2.5">
           <label
             htmlFor="destino-global-biblioteca"
             className="block text-[10px] font-bold tracking-wider text-muted-foreground uppercase"
           >
-            Al pulsar + Agregar, ubicar en:
+            Al pulsar + Agregar, ubicar como:
           </label>
           <Select
             id="destino-global-biblioteca"
@@ -449,12 +453,12 @@ export function BibliotecaTemasPanel({
             className="h-9 text-xs"
           >
             <option value="">
-              Al final (como Bloque {String(seccionesDestino.length + 1).padStart(2, "0")})
+              Nuevo Tema al final (Tema {String(seccionesDestino.length + 1).padStart(2, "0")})
             </option>
-            <option value={DESTINO_COMIENZO}>Al comienzo (como Bloque 01)</option>
+            <option value={DESTINO_COMIENZO}>Nuevo Tema al comienzo (Tema 01)</option>
             {seccionesDestino.map((s, idx) => (
               <option key={s.id} value={s.id}>
-                Dentro del Bloque {String(idx + 1).padStart(2, "0")}: {s.titulo}
+                Subtemas dentro del Tema {String(idx + 1).padStart(2, "0")}: {s.titulo}
               </option>
             ))}
           </Select>

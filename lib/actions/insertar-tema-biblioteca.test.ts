@@ -209,7 +209,7 @@ describe("insertarTemaBiblioteca (US68)", () => {
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.resumen.numeroBloque).toBe(2);
-      expect(res.resumen.ubicacionTexto).toBe("como Bloque 02");
+      expect(res.resumen.ubicacionTexto).toBe("como Tema 02");
     }
     expect(txMock.secciones.update).toHaveBeenCalledTimes(1);
     expect(txMock.secciones.update).toHaveBeenCalledWith({

@@ -44,7 +44,7 @@ export function TutorCourseTabs({
   }[] = [
     {
       id: "temario",
-      etiqueta: "Temario y Bloques",
+      etiqueta: "Índice y Temas",
       detalle: `${conteos.materiales}`,
       Icon: Layers,
     },

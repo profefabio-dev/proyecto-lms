@@ -37,6 +37,7 @@ export function CourseCard({
   contenidosVistos,
   totalContenidos,
   completado,
+  temasResumen,
 }: {
   href: string;
   index: number;
@@ -48,6 +49,7 @@ export function CourseCard({
   contenidosVistos: number;
   totalContenidos: number;
   completado: boolean;
+  temasResumen?: string[];
 }) {
   return (
     <Link
@@ -117,6 +119,25 @@ export function CourseCard({
         </CardHeader>
 
         <CardContent className="px-5 pb-5 pt-2 flex flex-col gap-3 mt-auto">
+          {temasResumen && temasResumen.length > 0 && (
+            <ol className="space-y-0.5 rounded-xl border border-border/60 bg-muted/20 px-3 py-2 text-[11px] text-muted-foreground">
+              {temasResumen.slice(0, 3).map((tema, idx) => (
+                <li key={`${idx}-${tema}`} className="flex items-baseline gap-1.5 truncate">
+                  <span className="shrink-0 font-mono text-[10px] font-bold text-primary">
+                    {String(idx + 1).padStart(2, "0")}.
+                  </span>
+                  <span className="truncate text-foreground/90">{tema}</span>
+                </li>
+              ))}
+              {temasResumen.length > 3 && (
+                <li className="text-[10px] font-semibold text-muted-foreground">
+                  +{temasResumen.length - 3}{" "}
+                  {temasResumen.length - 3 === 1 ? "tema más" : "temas más"}
+                </li>
+              )}
+            </ol>
+          )}
+
           <div className="space-y-1.5">
             <Progress
               value={progreso}

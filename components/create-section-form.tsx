@@ -35,21 +35,26 @@ export function CreateSectionForm({ courseId }: { courseId: string }) {
         render={
           <Button type="button" variant="outline">
             <Plus className="size-4" aria-hidden="true" />
-            Crear sección
+            Nuevo tema
           </Button>
         }
       />
 
       <DialogContent
-        titulo="Crear sección"
-        descripcion="Un módulo o semana para agrupar las lecciones del curso."
+        titulo="Crear nuevo tema"
+        descripcion="Un capítulo o tema del curso para agrupar sus subtemas (lecciones), tareas y evaluaciones."
       >
         <form action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
 
           <div className="space-y-2">
-            <Label htmlFor="titulo-seccion">Título de la sección</Label>
-            <Input id="titulo-seccion" name="titulo" placeholder="Ej. Semana 1" required />
+            <Label htmlFor="titulo-seccion">Título del tema</Label>
+            <Input
+              id="titulo-seccion"
+              name="titulo"
+              placeholder="Ej. Algoritmos y pensamiento paso a paso"
+              required
+            />
           </div>
 
           {/* US64: ningún color viene marcado a propósito. Si el docente no
@@ -76,7 +81,7 @@ export function CreateSectionForm({ courseId }: { courseId: string }) {
               }
             />
             <Button type="submit" disabled={enviando}>
-              {enviando ? "Creando..." : "Crear sección"}
+              {enviando ? "Creando..." : "Crear tema"}
             </Button>
           </div>
         </form>

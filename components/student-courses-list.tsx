@@ -21,6 +21,7 @@ export type CursoItem = {
   totalContenidos: number;
   completado: boolean;
   archivado: boolean;
+  temasResumen?: string[];
 };
 
 type FiltroTab = "todos" | "en_progreso" | "completados" | "finalizados";
@@ -48,14 +49,17 @@ export function StudentCoursesList({
       if (filtro === "completados" && categoria !== "completado") return false;
       if (filtro === "finalizados" && categoria !== "finalizado") return false;
 
-      // Filtro de texto
+      // Filtro de texto (título del curso, docente o temas del índice)
       if (busqueda.trim() !== "") {
         const query = busqueda.toLowerCase().trim();
         const coincideTitulo = c.titulo.toLowerCase().includes(query);
         const coincideTutor =
           c.tutor &&
           `${c.tutor.nombre} ${c.tutor.apellido}`.toLowerCase().includes(query);
-        return coincideTitulo || coincideTutor;
+        const coincideTema = (c.temasResumen ?? []).some((t) =>
+          t.toLowerCase().includes(query)
+        );
+        return coincideTitulo || coincideTutor || coincideTema;
       }
 
       return true;
@@ -175,6 +179,7 @@ export function StudentCoursesList({
               contenidosVistos={curso.contenidosVistos}
               totalContenidos={curso.totalContenidos}
               completado={curso.completado}
+              temasResumen={curso.temasResumen}
             />
           ))}
         </div>

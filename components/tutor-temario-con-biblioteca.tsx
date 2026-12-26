@@ -5,13 +5,14 @@ import { ArrowDown, CheckCircle2, Library, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   TutorBlocksWorkshop,
+  type InsercionTemaEnCurso,
   type TutorActividadItem,
   type TutorBloqueData,
   type TutorQuizItem,
 } from "@/components/tutor-blocks-workshop";
 import type { TutorContentItemData } from "@/components/tutor-content-item";
 import { BibliotecaTemasPanel } from "@/components/biblioteca-temas-panel";
-import { BIBLIOTECA_TEMAS } from "@/lib/biblioteca-temas";
+import { BIBLIOTECA_TEMAS, buscarTemaPorId } from "@/lib/biblioteca-temas";
 import {
   insertarTemaBiblioteca,
   type ResumenInsercionTema,
@@ -44,8 +45,14 @@ export function TutorTemarioConBiblioteca({
 }) {
   const cursoVacio = bloquesIniciales.length === 0 && sueltos.lecciones.length === 0;
   const [bibliotecaAbierta, setBibliotecaAbierta] = useState(cursoVacio);
+  // Si el libro ya tiene 3+ temas, arranca en vista Índice para dar panorama
+  // completo del libro; con 1-2 temas arranca detallado.
+  const [modoVista, setModoVista] = useState<"indice" | "detallado">(
+    bloquesIniciales.length >= 3 ? "indice" : "detallado"
+  );
   const [destinoGlobal, setDestinoGlobal] = useState<string>("");
   const [insertandoId, setInsertandoId] = useState<string | null>(null);
+  const [insercionEnCurso, setInsercionEnCurso] = useState<InsercionTemaEnCurso | null>(null);
   const [temasAgregadosLocales, setTemasAgregadosLocales] = useState<Set<string>>(() => new Set());
   const [ultimoResumen, setUltimoResumen] = useState<ResumenInsercionTema | null>(null);
   const [errorInsercion, setErrorInsercion] = useState<string | null>(null);
@@ -54,6 +61,18 @@ export function TutorTemarioConBiblioteca({
   const temasYaIncluidos = new Set<string>([...temasYaEnCursoIds, ...temasAgregadosLocales]);
 
   const seccionesDestino = bloquesIniciales.map((b) => ({ id: b.id, titulo: b.titulo }));
+
+  const alternarBiblioteca = () => {
+    setBibliotecaAbierta((estabaAbierta) => {
+      const siguiente = !estabaAbierta;
+      // Al abrir la biblioteca en un curso que ya tiene varios temas, cambia a
+      // vista Índice para que se vea todo el libro de una vez al arrastrar.
+      if (siguiente && bloquesIniciales.length >= 2) {
+        setModoVista("indice");
+      }
+      return siguiente;
+    });
+  };
 
   const manejarInsertarTema = (
     temaId: string,
@@ -64,9 +83,15 @@ export function TutorTemarioConBiblioteca({
       return;
     }
 
+    const temaEncontrado = buscarTemaPorId(temaId);
     setErrorInsercion(null);
     setUltimoResumen(null);
     setInsertandoId(temaId);
+    setInsercionEnCurso({
+      temaTitulo: temaEncontrado?.titulo ?? "Tema seleccionado",
+      seccionDestinoId: destino.seccionDestinoId,
+      posicionBloque: destino.posicionBloque ?? null,
+    });
 
     startTransition(async () => {
       const resultado = await insertarTemaBiblioteca({
@@ -77,6 +102,7 @@ export function TutorTemarioConBiblioteca({
       });
 
       setInsertandoId(null);
+      setInsercionEnCurso(null);
 
       if (!resultado.success) {
         setErrorInsercion(resultado.error);
@@ -119,6 +145,9 @@ export function TutorTemarioConBiblioteca({
       totalInscritos={totalInscritos}
       bloqueDestacadoId={ultimoResumen?.seccionId ?? null}
       titulosRecienAgregados={titulosRecienAgregados}
+      insercionEnCurso={insercionEnCurso}
+      modoVista={modoVista}
+      onCambiarModoVista={setModoVista}
       alSoltarTemaDeBiblioteca={manejarInsertarTema}
       alAbrirBibliotecaParaBloque={abrirBibliotecaParaBloque}
       botonBiblioteca={
@@ -126,7 +155,7 @@ export function TutorTemarioConBiblioteca({
           type="button"
           variant={bibliotecaAbierta ? "secondary" : "default"}
           size="sm"
-          onClick={() => setBibliotecaAbierta((v) => !v)}
+          onClick={alternarBiblioteca}
           className="min-h-11 gap-2 text-xs font-bold"
           aria-expanded={bibliotecaAbierta}
         >
@@ -189,7 +218,7 @@ export function TutorTemarioConBiblioteca({
                 className="min-h-9 shrink-0 gap-1.5 border-success/40 bg-background text-xs font-bold text-success hover:bg-success/10"
               >
                 <ArrowDown className="size-3.5" aria-hidden="true" />
-                Ir al Bloque {String(ultimoResumen.numeroBloque).padStart(2, "0")}
+                Ir al Tema {String(ultimoResumen.numeroBloque).padStart(2, "0")}
               </Button>
             </div>
           )}

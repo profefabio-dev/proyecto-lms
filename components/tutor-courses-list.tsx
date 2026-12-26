@@ -2,14 +2,32 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Eye, FileText, Search, TrendingUp, Users } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Eye,
+  FileText,
+  ListTree,
+  Search,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { PORTADA_POR_OMISION, rutaDePortada } from "@/lib/portadas";
 import { cn } from "@/lib/utils";
 import { formatearFecha } from "@/lib/zona-horaria";
+
+export type TemaIndiceResumen = {
+  id: string;
+  titulo: string;
+  subtemas: string[];
+  actividadesCount: number;
+  quizzesCount: number;
+};
 
 export type TutorCourseItem = {
   id: string;
@@ -20,6 +38,7 @@ export type TutorCourseItem = {
   createdAt: Date;
   inscritosCount: number;
   contenidosCount: number;
+  temas?: TemaIndiceResumen[];
 };
 
 type FiltroEstado = "todos" | "PUBLICADO" | "BORRADOR" | "ARCHIVADO";
@@ -55,9 +74,14 @@ export function TutorCoursesList({ cursos }: { cursos: TutorCourseItem[] }) {
     return cursos.filter((c) => {
       if (filtro !== "todos" && c.estado !== filtro) return false;
       if (q) {
-        return (
-          c.titulo.toLowerCase().includes(q) || c.descripcion.toLowerCase().includes(q)
+        const coincideCurso =
+          c.titulo.toLowerCase().includes(q) || c.descripcion.toLowerCase().includes(q);
+        const coincideTema = (c.temas ?? []).some(
+          (t) =>
+            t.titulo.toLowerCase().includes(q) ||
+            t.subtemas.some((sub) => sub.toLowerCase().includes(q))
         );
+        return coincideCurso || coincideTema;
       }
       return true;
     });
@@ -179,6 +203,115 @@ export function TutorCoursesList({ cursos }: { cursos: TutorCourseItem[] }) {
                       )}
                     </div>
 
+                    {/* Índice compacto del libro en la carátula: muestra qué temas contiene */}
+                    {curso.temas && curso.temas.length > 0 && (
+                      <div className="space-y-1.5 rounded-2xl border border-border/60 bg-muted/20 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+                            <ListTree className="size-3 text-primary" aria-hidden="true" />
+                            Índice ({curso.temas.length}{" "}
+                            {curso.temas.length === 1 ? "tema" : "temas"})
+                          </span>
+                          <Dialog>
+                            <DialogTrigger
+                              render={
+                                <button
+                                  type="button"
+                                  className="text-[11px] font-semibold text-primary hover:underline"
+                                >
+                                  Ver índice
+                                </button>
+                              }
+                            />
+                            <DialogContent
+                              titulo={`Índice · ${curso.titulo}`}
+                              descripcion={`${curso.temas.length} ${curso.temas.length === 1 ? "tema" : "temas"} y ${curso.contenidosCount} ${curso.contenidosCount === 1 ? "subtema" : "subtemas"} en este curso.`}
+                            >
+                              <ol className="max-h-[55vh] space-y-3 overflow-y-auto pr-1">
+                                {curso.temas.map((tema, idx) => (
+                                  <li
+                                    key={tema.id}
+                                    className="space-y-1.5 rounded-2xl border border-border/70 bg-muted/20 p-3.5"
+                                  >
+                                    <div className="flex items-baseline gap-2">
+                                      <span className="shrink-0 font-mono text-xs font-bold text-primary">
+                                        Tema {String(idx + 1).padStart(2, "0")}
+                                      </span>
+                                      <h4 className="font-heading text-sm font-bold text-foreground">
+                                        {tema.titulo}
+                                      </h4>
+                                    </div>
+                                    {tema.subtemas.length > 0 ? (
+                                      <ul className="space-y-1 pl-2 text-xs text-muted-foreground">
+                                        {tema.subtemas.map((sub, subIdx) => (
+                                          <li key={`${tema.id}-${subIdx}`} className="flex gap-1.5">
+                                            <span className="shrink-0 font-mono text-[11px] font-semibold text-muted-foreground/80">
+                                              {idx + 1}.{subIdx + 1}
+                                            </span>
+                                            <span className="text-foreground/90">{sub}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    ) : (
+                                      <p className="pl-2 text-xs text-muted-foreground italic">
+                                        Sin subtemas aún
+                                      </p>
+                                    )}
+                                    {(tema.actividadesCount > 0 || tema.quizzesCount > 0) && (
+                                      <p className="pl-2 text-[11px] font-medium text-muted-foreground">
+                                        {tema.actividadesCount > 0
+                                          ? `${tema.actividadesCount} ${tema.actividadesCount === 1 ? "tarea" : "tareas"}`
+                                          : ""}
+                                        {tema.actividadesCount > 0 && tema.quizzesCount > 0
+                                          ? " · "
+                                          : ""}
+                                        {tema.quizzesCount > 0
+                                          ? `${tema.quizzesCount} ${tema.quizzesCount === 1 ? "evaluación" : "evaluaciones"}`
+                                          : ""}
+                                      </p>
+                                    )}
+                                  </li>
+                                ))}
+                              </ol>
+                              <div className="flex flex-col-reverse gap-2 border-t border-border/60 pt-4 sm:flex-row sm:justify-end">
+                                <DialogClose
+                                  render={
+                                    <Button type="button" variant="outline">
+                                      Cerrar
+                                    </Button>
+                                  }
+                                />
+                                <Link
+                                  href={`/tutor/cursos/${curso.id}`}
+                                  className={cn(buttonVariants({ size: "default" }), "gap-1.5")}
+                                >
+                                  Abrir curso
+                                  <ArrowRight className="size-4" aria-hidden="true" />
+                                </Link>
+                              </div>
+                            </DialogContent>
+                          </Dialog>
+                        </div>
+
+                        <ol className="space-y-0.5 text-xs text-muted-foreground">
+                          {curso.temas.slice(0, 3).map((tema, idx) => (
+                            <li key={tema.id} className="flex items-baseline gap-1.5 truncate">
+                              <span className="shrink-0 font-mono text-[10px] font-bold text-primary">
+                                {String(idx + 1).padStart(2, "0")}.
+                              </span>
+                              <span className="truncate text-foreground/90">{tema.titulo}</span>
+                            </li>
+                          ))}
+                          {curso.temas.length > 3 && (
+                            <li className="text-[11px] font-semibold text-muted-foreground">
+                              +{curso.temas.length - 3}{" "}
+                              {curso.temas.length - 3 === 1 ? "tema más" : "temas más"}
+                            </li>
+                          )}
+                        </ol>
+                      </div>
+                    )}
+
                     <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Users className="size-3.5" aria-hidden="true" />
@@ -189,7 +322,7 @@ export function TutorCoursesList({ cursos }: { cursos: TutorCourseItem[] }) {
                       <span className="flex items-center gap-1">
                         <FileText className="size-3.5" aria-hidden="true" />
                         {curso.contenidosCount}{" "}
-                        {curso.contenidosCount === 1 ? "lección" : "lecciones"}
+                        {curso.contenidosCount === 1 ? "subtema" : "subtemas"}
                       </span>
                     </div>
                   </div>

@@ -70,7 +70,10 @@ export default async function EstudiantePage() {
                 orden: true,
               },
             },
-            secciones: { orderBy: { orden: "asc" }, select: { id: true, estado: true } },
+            secciones: {
+              orderBy: { orden: "asc" },
+              select: { id: true, titulo: true, estado: true },
+            },
             tutor: { select: { nombre: true, apellido: true } },
           },
         },
@@ -214,6 +217,10 @@ export default async function EstudiantePage() {
       ? lecciones.findIndex((l) => l.id === leccionParaContinuar.id) + 1
       : 1;
 
+    const temasDisponibles = inscripcion.course.secciones
+      .filter((s) => s.estado === "DISPONIBLE")
+      .map((s) => s.titulo);
+
     return {
       id: inscripcion.id,
       courseId: inscripcion.course.id,
@@ -230,6 +237,7 @@ export default async function EstudiantePage() {
       totalContenidos,
       completado,
       archivado: inscripcion.course.estado === "ARCHIVADO",
+      temasResumen: temasDisponibles,
       leccionPendiente: leccionParaContinuar
         ? {
             id: leccionParaContinuar.id,

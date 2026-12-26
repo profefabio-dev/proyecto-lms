@@ -185,7 +185,7 @@ export async function insertarTemaBiblioteca(entrada: {
         const idxExistente = seccionesCurso.findIndex((s) => s.id === seccionDestinoExistente.id);
         numeroBloque = idxExistente >= 0 ? idxExistente + 1 : 1;
         const numTxt = String(numeroBloque).padStart(2, "0");
-        ubicacionTexto = `dentro del Bloque ${numTxt} («${bloqueTitulo}»)`;
+        ubicacionTexto = `como subtemas dentro del Tema ${numTxt} («${bloqueTitulo}»)`;
       } else {
         const totalPrevio = seccionesCurso.length;
         const indiceInsercion =
@@ -232,13 +232,13 @@ export async function insertarTemaBiblioteca(entrada: {
         numeroBloque = indiceInsercion + 1;
         const numTxt = String(numeroBloque).padStart(2, "0");
         if (totalPrevio === 0) {
-          ubicacionTexto = `como Bloque ${numTxt}`;
+          ubicacionTexto = `como Tema ${numTxt}`;
         } else if (indiceInsercion === 0) {
-          ubicacionTexto = `al comienzo (Bloque ${numTxt})`;
+          ubicacionTexto = `al comienzo (Tema ${numTxt})`;
         } else if (indiceInsercion === totalPrevio) {
-          ubicacionTexto = `al final (Bloque ${numTxt})`;
+          ubicacionTexto = `al final (Tema ${numTxt})`;
         } else {
-          ubicacionTexto = `como Bloque ${numTxt}`;
+          ubicacionTexto = `como Tema ${numTxt}`;
         }
       }
 

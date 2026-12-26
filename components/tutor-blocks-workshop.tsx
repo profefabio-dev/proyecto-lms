@@ -27,7 +27,10 @@ import {
   ChevronDown,
   GripVertical,
   Inbox,
+  LayoutList,
   Library,
+  ListTree,
+  Loader2,
   Plus,
   Settings2,
   Sparkles,
@@ -89,6 +92,12 @@ export type TutorBloqueData = {
   quizzes: TutorQuizItem[];
 };
 
+export type InsercionTemaEnCurso = {
+  temaTitulo: string;
+  seccionDestinoId: string | null;
+  posicionBloque: number | null;
+};
+
 type ItemArrastrado =
   | { tipo: "bloque"; titulo: string }
   | { tipo: "leccion"; titulo: string; seccionId: string }
@@ -120,7 +129,7 @@ function resumenBloque(bloque: TutorBloqueData): string {
   const partes: string[] = [];
   if (bloque.lecciones.length > 0) {
     partes.push(
-      `${bloque.lecciones.length} ${bloque.lecciones.length === 1 ? "lección" : "lecciones"}`
+      `${bloque.lecciones.length} ${bloque.lecciones.length === 1 ? "subtema" : "subtemas"}`
     );
   }
   if (bloque.actividades.length > 0) {
@@ -133,11 +142,36 @@ function resumenBloque(bloque: TutorBloqueData): string {
       `${bloque.quizzes.length} ${bloque.quizzes.length === 1 ? "evaluación" : "evaluaciones"}`
     );
   }
-  return partes.length > 0 ? partes.join(" · ") : "Bloque vacío";
+  return partes.length > 0 ? partes.join(" · ") : "Tema vacío";
+}
+
+function TarjetaInsercionProvisional({
+  tituloTema,
+  numeroTema,
+}: {
+  tituloTema: string;
+  numeroTema: number;
+}) {
+  const numTxt = String(numeroTema).padStart(2, "0");
+  return (
+    <div
+      role="status"
+      className="my-2 flex items-center gap-3 rounded-2xl border-2 border-primary bg-primary/10 px-5 py-4 text-sm font-semibold text-foreground"
+    >
+      <Loader2 className="size-5 shrink-0 animate-spin text-primary" aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="text-[11px] font-bold tracking-wider text-primary uppercase">
+          Tema {numTxt} · Agregando al curso…
+        </p>
+        <p className="truncate font-heading text-base font-bold text-foreground">{tituloTema}</p>
+      </div>
+    </div>
+  );
 }
 
 function SortableLeccionRow({
   contenido,
+  codigoSubtema,
   seccionId,
   esPrimero,
   esUltimo,
@@ -146,6 +180,7 @@ function SortableLeccionRow({
   recienAgregado = false,
 }: {
   contenido: TutorContentItemData;
+  codigoSubtema: string;
   seccionId: string;
   esPrimero: boolean;
   esUltimo: boolean;
@@ -173,12 +208,17 @@ function SortableLeccionRow({
         recienAgregado && "rounded-2xl ring-2 ring-success/55"
       )}
     >
-      {recienAgregado && (
-        <div className="flex items-center gap-1.5 px-3 pt-1.5 text-[10px] font-bold tracking-wider text-success uppercase">
-          <CheckCircle2 className="size-3" aria-hidden="true" />
-          Recién agregada desde la biblioteca
-        </div>
-      )}
+      <div className="mb-1 flex items-center gap-2 px-1">
+        <span className="text-[10px] font-bold tracking-wider text-muted-foreground tabular-nums uppercase">
+          Subtema {codigoSubtema}
+        </span>
+        {recienAgregado && (
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-success uppercase">
+            <CheckCircle2 className="size-3" aria-hidden="true" />
+            Recién agregado
+          </span>
+        )}
+      </div>
       <TutorContentItem
         contenido={contenido}
         esPrimero={esPrimero}
@@ -193,8 +233,8 @@ function SortableLeccionRow({
 
 /**
  * Ranura explícita de posición para insertar un tema de la Biblioteca como
- * bloque nuevo exactamente donde el docente lo suelta (al comienzo, entre dos
- * bloques o al final).
+ * nuevo capítulo/tema del libro exactamente donde el docente lo suelta
+ * (al comienzo, entre dos temas o al final).
  *
  * Altura fija en reposo y durante el arrastre para que el temario NO salte ni
  * un píxel al empezar a arrastrar y `@dnd-kit` mida siempre la posición real.
@@ -216,38 +256,38 @@ function RanuraPosicionBloque({
   });
 
   const activo = arrastrandoTemaTitulo !== null;
-  const numBloque = String(posicion + 1).padStart(2, "0");
+  const numTema = String(posicion + 1).padStart(2, "0");
 
   let texto = "";
   if (variante === "vacio") {
     texto =
       isOver && arrastrandoTemaTitulo
-        ? `¡Suelta ahora! Se creará el Bloque 01 con «${arrastrandoTemaTitulo}»`
+        ? `¡Suelta ahora! Se creará el Tema 01: «${arrastrandoTemaTitulo}»`
         : activo
-          ? `Suelta aquí para crear el Bloque 01 con «${arrastrandoTemaTitulo}»`
-          : "Arrastra un tema de la biblioteca aquí para crear el Bloque 01";
+          ? `Suelta aquí para crear el Tema 01 con «${arrastrandoTemaTitulo}»`
+          : "Arrastra un tema de la biblioteca aquí para crear el Tema 01";
   } else if (variante === "comienzo") {
     texto =
       isOver && arrastrandoTemaTitulo
-        ? `¡Suelta ahora! «${arrastrandoTemaTitulo}» quedará al comienzo (Bloque 01)`
+        ? `¡Suelta ahora! «${arrastrandoTemaTitulo}» quedará al comienzo (Tema 01)`
         : activo
-          ? "Al comienzo · suelta aquí para crear el Bloque 01"
-          : "Zona al comienzo: suelta un tema aquí si quieres que sea el Bloque 01";
+          ? "Al comienzo · suelta aquí para insertar como Tema 01"
+          : "Al comienzo del libro: suelta un tema aquí si quieres que sea el Tema 01";
   } else if (variante === "entre") {
     texto =
       isOver && arrastrandoTemaTitulo
-        ? `¡Suelta ahora! «${arrastrandoTemaTitulo}» quedará aquí como Bloque ${numBloque}`
+        ? `¡Suelta ahora! «${arrastrandoTemaTitulo}» quedará aquí como Tema ${numTema}`
         : activo
-          ? `Insertar aquí · será el Bloque ${numBloque}`
-          : `Soltar aquí para insertar como Bloque ${numBloque}`;
+          ? `Insertar nuevo tema aquí · será el Tema ${numTema}`
+          : `Soltar aquí para agregar como Tema ${numTema}`;
   } else {
-    const etiquetaFinal = totalBloques === 0 ? "Bloque 01" : `Bloque ${numBloque} (al final)`;
+    const etiquetaFinal = totalBloques === 0 ? "Tema 01" : `Tema ${numTema} (al final)`;
     texto =
       isOver && arrastrandoTemaTitulo
-        ? `¡Suelta ahora! «${arrastrandoTemaTitulo}» quedará al final (Bloque ${numBloque})`
+        ? `¡Suelta ahora! «${arrastrandoTemaTitulo}» quedará al final (Tema ${numTema})`
         : activo
-          ? `Al final · suelta aquí para crear el ${etiquetaFinal}`
-          : `Zona al final: suelta un tema aquí para agregarlo como ${etiquetaFinal}`;
+          ? `Al final del libro · suelta aquí para crear el ${etiquetaFinal}`
+          : `Al final del libro: suelta un tema aquí para agregarlo como ${etiquetaFinal}`;
   }
 
   return (
@@ -295,6 +335,7 @@ function SortableBloqueCard({
   arrastrandoTema,
   arrastrandoLeccionAjena,
   recienAgregado,
+  insertandoEnEsteBloque,
   titulosRecienAgregados,
   onAbrirBibliotecaParaBloque,
 }: {
@@ -309,6 +350,7 @@ function SortableBloqueCard({
   arrastrandoTema: boolean;
   arrastrandoLeccionAjena: boolean;
   recienAgregado: boolean;
+  insertandoEnEsteBloque?: string | null;
   titulosRecienAgregados?: ReadonlySet<string>;
   onAbrirBibliotecaParaBloque?: (seccionId: string) => void;
 }) {
@@ -392,7 +434,7 @@ function SortableBloqueCard({
             <div className="min-w-0 space-y-0.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-bold tracking-wider text-[var(--bloque)] uppercase">
-                  Bloque {numeroFormateado}
+                  Tema {numeroFormateado}
                 </span>
                 {bloque.esActual && (
                   <Badge variant="success" className="text-[11px] font-semibold">
@@ -429,8 +471,56 @@ function SortableBloqueCard({
         </button>
       </div>
 
-      {/* Aviso visual de destino al arrastrar un tema o una lección de otro bloque
-          (visible incluso si el bloque está plegado). */}
+      {/* Vista Índice compacto: cuando el tema está plegado, deja ver sus
+          subtemas (1.1, 1.2...) y evaluaciones como el índice de un libro. */}
+      {!abierto && (bloque.lecciones.length > 0 || hayHitos) && (
+        <div className="border-t border-border/50 bg-background/60 px-5 py-3">
+          <ol className="grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
+            {bloque.lecciones.map((lec, idx) => (
+              <li key={lec.id} className="flex items-baseline gap-1.5 truncate">
+                <span className="shrink-0 font-mono text-[11px] font-bold text-[var(--bloque)]">
+                  {indiceBloque + 1}.{idx + 1}
+                </span>
+                <span className="truncate text-foreground/90">{lec.titulo}</span>
+              </li>
+            ))}
+            {bloque.actividades.map((act) => (
+              <li
+                key={act.id}
+                className="flex items-baseline gap-1.5 truncate text-[var(--tipo-actividad)]"
+              >
+                <span className="shrink-0 text-[10px] font-bold uppercase">Tarea:</span>
+                <span className="truncate">{act.titulo}</span>
+              </li>
+            ))}
+            {bloque.quizzes.map((quiz) => (
+              <li
+                key={quiz.id}
+                className="flex items-baseline gap-1.5 truncate text-[var(--tipo-examen)]"
+              >
+                <span className="shrink-0 text-[10px] font-bold uppercase">Evaluación:</span>
+                <span className="truncate">{quiz.titulo}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {/* Aviso inmediato cuando se están sumando subtemas dentro de este tema */}
+      {insertandoEnEsteBloque && (
+        <div
+          role="status"
+          className="flex items-center gap-2 border-t border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-semibold text-primary"
+        >
+          <Loader2 className="size-3.5 shrink-0 animate-spin" aria-hidden="true" />
+          <span>
+            Sumando subtemas de «{insertandoEnEsteBloque}» dentro del Tema {numeroFormateado}…
+          </span>
+        </div>
+      )}
+
+      {/* Aviso visual de destino al arrastrar un tema o una lección de otro tema
+          (visible incluso si el tema está plegado). */}
       {mostrarGuiaSoltar && (
         <div
           className={cn(
@@ -441,8 +531,8 @@ function SortableBloqueCard({
           )}
         >
           {arrastrandoTema
-            ? `¡Suelta aquí! Se agregará dentro del Bloque ${numeroFormateado} («${bloque.titulo}»)`
-            : `Suelta aquí para mover la lección al Bloque ${numeroFormateado} («${bloque.titulo}»)`}
+            ? `¡Suelta aquí! Se sumarán sus subtemas dentro del Tema ${numeroFormateado} («${bloque.titulo}»)`
+            : `Suelta aquí para mover el subtema al Tema ${numeroFormateado} («${bloque.titulo}»)`}
         </div>
       )}
 
@@ -461,13 +551,13 @@ function SortableBloqueCard({
               aria-expanded={mostrarAgregar}
             >
               <Plus className="size-4 text-primary" aria-hidden="true" />
-              {mostrarAgregar ? "Cerrar menú de creación" : "Agregar contenido a este bloque"}
+              {mostrarAgregar ? "Cerrar menú de creación" : "Agregar subtema a este tema"}
             </Button>
 
             <details className="group/opciones">
               <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-2xl px-2.5 text-xs font-semibold text-muted-foreground select-none hover:bg-muted/40 hover:text-foreground [&::-webkit-details-marker]:hidden">
                 <Settings2 className="size-3.5" aria-hidden="true" />
-                Opciones del bloque
+                Opciones del tema
               </summary>
 
               <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-muted/20 p-4">
@@ -573,11 +663,12 @@ function SortableBloqueCard({
                 una lección de otro bloque o suelta un tema de la biblioteca.
               </p>
             ) : (
-              <ul className="space-y-2.5">
+              <ul className="space-y-3">
                 {bloque.lecciones.map((leccion, idx) => (
                   <SortableLeccionRow
                     key={leccion.id}
                     contenido={leccion}
+                    codigoSubtema={`${indiceBloque + 1}.${idx + 1}`}
                     seccionId={bloque.id}
                     esPrimero={idx === 0}
                     esUltimo={idx === bloque.lecciones.length - 1}
@@ -767,6 +858,9 @@ export function TutorBlocksWorkshop({
   panelBiblioteca,
   bloqueDestacadoId,
   titulosRecienAgregados,
+  insercionEnCurso,
+  modoVista = "detallado",
+  onCambiarModoVista,
   alSoltarTemaDeBiblioteca,
   alAbrirBibliotecaParaBloque,
   avisoExterno,
@@ -779,14 +873,19 @@ export function TutorBlocksWorkshop({
     quizzes: TutorQuizItem[];
   };
   totalInscritos: number;
-  /** Botón compacto para abrir/cerrar la Biblioteca de Temas junto a Nuevo bloque. */
+  /** Botón compacto para abrir/cerrar la Biblioteca de Temas junto a Nuevo tema. */
   botonBiblioteca?: ReactNode;
   /** Slot para el panel lateral arrastrable de US68 (Biblioteca de Temas). */
   panelBiblioteca?: ReactNode;
-  /** Id de bloque recién creado o actualizado desde la biblioteca, para destacarlo y abrirlo. */
+  /** Id de tema recién creado o actualizado desde la biblioteca, para destacarlo y abrirlo. */
   bloqueDestacadoId?: string | null;
-  /** Títulos recién agregados en la última inserción para marcarlos con "Nuevo". */
+  /** Títulos recién agregados en la última inserción para marcarlos con "Recién agregado". */
   titulosRecienAgregados?: ReadonlySet<string>;
+  /** Estado optimista inmediato al soltar o agregar un tema (evita sensación de rebote). */
+  insercionEnCurso?: InsercionTemaEnCurso | null;
+  /** Vista del libro: "indice" (capítulos compactos con 1.1, 1.2) o "detallado". */
+  modoVista?: "indice" | "detallado";
+  onCambiarModoVista?: (modo: "indice" | "detallado") => void;
   alSoltarTemaDeBiblioteca?: (
     temaId: string,
     destino: { seccionDestinoId: string | null; posicionBloque?: number | null }
@@ -800,6 +899,10 @@ export function TutorBlocksWorkshop({
   const [errorDnd, setErrorDnd] = useState<string | null>(null);
   const [mensajeDnd, setMensajeDnd] = useState<string | null>(null);
   const [arrastrado, setArrastrado] = useState<ItemArrastrado>(null);
+  // Conservamos el último tipo arrastrado hasta el próximo drag: así cuando se
+  // suelta un tema de biblioteca, `<DragOverlay>` mantiene `dropAnimation={null}`
+  // durante la transición de soltado y JAMÁS rebota de vuelta a la derecha.
+  const [ultimoTipoArrastre, setUltimoTipoArrastre] = useState<"tema" | "otro">("otro");
   const [overTemaId, setOverTemaId] = useState<string | null>(null);
   const [guardando, startTransition] = useTransition();
   const ultimoScrollRef = useRef<string | null>(null);
@@ -811,7 +914,7 @@ export function TutorBlocksWorkshop({
     setBloques(bloquesIniciales);
   }
 
-  // Lleva la pantalla suavemente al bloque recién creado o actualizado una sola
+  // Lleva la pantalla suavemente al tema recién creado o actualizado una sola
   // vez por inserción (efecto puro de DOM, sin `setState`, Regla 2).
   useEffect(() => {
     if (!bloqueDestacadoId) {
@@ -828,13 +931,23 @@ export function TutorBlocksWorkshop({
     }
   }, [bloqueDestacadoId, bloques]);
 
-  const [abiertos, setAbiertos] = useState<Record<string, boolean>>(() => {
-    const mapa: Record<string, boolean> = {};
-    for (const b of bloquesIniciales) {
-      mapa[b.id] = true;
+  // Overrides manuales de abrir/cerrar sobre el modo de vista actual (índice vs detallado).
+  const [modoVistaPrevio, setModoVistaPrevio] = useState(modoVista);
+  const [overridesAbiertos, setOverridesAbiertos] = useState<Record<string, boolean>>({});
+  if (modoVista !== modoVistaPrevio) {
+    setModoVistaPrevio(modoVista);
+    setOverridesAbiertos({});
+  }
+
+  const estaBloqueAbierto = (bloqueId: string): boolean => {
+    if (bloqueId in overridesAbiertos) {
+      return overridesAbiertos[bloqueId];
     }
-    return mapa;
-  });
+    if (bloqueId === bloqueDestacadoId) {
+      return true;
+    }
+    return modoVista === "detallado";
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -844,19 +957,17 @@ export function TutorBlocksWorkshop({
   const opcionesSeccion = bloques.map((b) => ({ id: b.id, titulo: b.titulo }));
 
   const alternarBloque = (id: string) => {
-    setAbiertos((prev) => ({ ...prev, [id]: !(prev[id] ?? true) }));
+    setOverridesAbiertos((prev) => ({ ...prev, [id]: !estaBloqueAbierto(id) }));
   };
 
-  const expandirTodos = () => {
-    const nuevo: Record<string, boolean> = {};
-    for (const b of bloques) nuevo[b.id] = true;
-    setAbiertos(nuevo);
+  const cambiarAIndice = () => {
+    setOverridesAbiertos({});
+    onCambiarModoVista?.("indice");
   };
 
-  const colapsarTodos = () => {
-    const nuevo: Record<string, boolean> = {};
-    for (const b of bloques) nuevo[b.id] = false;
-    setAbiertos(nuevo);
+  const cambiarADetallado = () => {
+    setOverridesAbiertos({});
+    onCambiarModoVista?.("detallado");
   };
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -868,12 +979,16 @@ export function TutorBlocksWorkshop({
       | undefined;
 
     if (data?.tipo === "bloque" && data.titulo) {
+      setUltimoTipoArrastre("otro");
       setArrastrado({ tipo: "bloque", titulo: data.titulo });
     } else if (data?.tipo === "leccion" && data.titulo && data.seccionId) {
+      setUltimoTipoArrastre("otro");
       setArrastrado({ tipo: "leccion", titulo: data.titulo, seccionId: data.seccionId });
     } else if (data?.tipo === "tema-biblioteca" && data.titulo) {
+      setUltimoTipoArrastre("tema");
       setArrastrado({ tipo: "tema", titulo: data.titulo });
     } else {
+      setUltimoTipoArrastre("otro");
       setArrastrado(null);
     }
   };
@@ -1028,7 +1143,7 @@ export function TutorBlocksWorkshop({
     if (!destino.valido) {
       return {
         valido: false,
-        texto: "Suéltalo en una zona punteada o sobre un bloque",
+        texto: "Suéltalo en una zona punteada o sobre un tema existente",
       };
     }
     if (destino.seccionDestinoId) {
@@ -1038,23 +1153,30 @@ export function TutorBlocksWorkshop({
       return {
         valido: true,
         texto: bloqueObjetivo
-          ? `Dentro del Bloque ${num}: «${bloqueObjetivo.titulo}»`
-          : "Dentro del bloque seleccionado",
+          ? `Sumar subtemas al Tema ${num}: «${bloqueObjetivo.titulo}»`
+          : "Sumar subtemas al tema seleccionado",
       };
     }
     const pos = destino.posicionBloque ?? bloques.length;
     const num = String(pos + 1).padStart(2, "0");
     if (bloques.length === 0) {
-      return { valido: true, texto: "Se creará como Bloque 01" };
+      return { valido: true, texto: "Nuevo capítulo · será el Tema 01" };
     }
     if (pos === 0) {
-      return { valido: true, texto: "Se creará al comienzo (Bloque 01)" };
+      return { valido: true, texto: "Nuevo tema al comienzo (Tema 01)" };
     }
     if (pos >= bloques.length) {
-      return { valido: true, texto: `Se creará al final (Bloque ${num})` };
+      return { valido: true, texto: `Nuevo tema al final (Tema ${num})` };
     }
-    return { valido: true, texto: `Se creará aquí como Bloque ${num}` };
+    return { valido: true, texto: `Nuevo tema aquí (Tema ${num})` };
   })();
+
+  const posicionInsercionProvisional =
+    insercionEnCurso && insercionEnCurso.seccionDestinoId === null
+      ? insercionEnCurso.posicionBloque === null
+        ? bloques.length
+        : Math.max(0, Math.min(insercionEnCurso.posicionBloque, bloques.length))
+      : null;
 
   const haySueltos =
     sueltos.lecciones.length > 0 ||
@@ -1077,35 +1199,54 @@ export function TutorBlocksWorkshop({
         )}
       >
         <div className="min-w-0 space-y-6">
-          {/* Cabecera del taller de bloques */}
+          {/* Cabecera del taller: metáfora de libro (Temas y Subtemas) */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="font-heading text-2xl font-bold text-foreground">
-                Temario por Bloques
+                Índice del curso (Temas y subtemas)
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Arrastra bloques o lecciones para reorganizar el curso. Tus estudiantes verán este
-                mismo recorrido.
+                Organiza tu curso como un libro: cada <strong>Tema</strong> agrupa sus{" "}
+                <strong>Subtemas</strong> (lecciones), tareas y evaluaciones.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {bloques.length > 1 && (
-                <div className="flex items-center gap-1 text-xs">
+              {bloques.length > 0 && onCambiarModoVista && (
+                <div
+                  role="group"
+                  aria-label="Modo de vista del índice"
+                  className="inline-flex items-center rounded-2xl border border-border/70 bg-muted/40 p-1 text-xs"
+                >
                   <button
                     type="button"
-                    onClick={expandirTodos}
-                    className="min-h-10 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                    onClick={cambiarAIndice}
+                    aria-pressed={modoVista === "indice"}
+                    className={cn(
+                      "inline-flex min-h-9 items-center gap-1.5 rounded-xl px-2.5 py-1 font-semibold transition-colors",
+                      modoVista === "indice"
+                        ? "bg-card text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                    title="Ver todos los temas y sus subtemas de forma compacta"
                   >
-                    Expandir
+                    <ListTree className="size-3.5" aria-hidden="true" />
+                    Índice
                   </button>
-                  <span className="text-muted-foreground">·</span>
                   <button
                     type="button"
-                    onClick={colapsarTodos}
-                    className="min-h-10 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                    onClick={cambiarADetallado}
+                    aria-pressed={modoVista === "detallado"}
+                    className={cn(
+                      "inline-flex min-h-9 items-center gap-1.5 rounded-xl px-2.5 py-1 font-semibold transition-colors",
+                      modoVista === "detallado"
+                        ? "bg-card text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                    title="Desplegar todos los temas con sus botones de edición"
                   >
-                    Colapsar
+                    <LayoutList className="size-3.5" aria-hidden="true" />
+                    Detallado
                   </button>
                 </div>
               )}
@@ -1141,17 +1282,24 @@ export function TutorBlocksWorkshop({
 
           {bloques.length === 0 && !haySueltos ? (
             <div className="space-y-4">
-              {panelBiblioteca && (
-                <RanuraPosicionBloque
-                  posicion={0}
-                  totalBloques={0}
-                  arrastrandoTemaTitulo={arrastrado?.tipo === "tema" ? arrastrado.titulo : null}
-                  variante="vacio"
+              {posicionInsercionProvisional === 0 && insercionEnCurso ? (
+                <TarjetaInsercionProvisional
+                  tituloTema={insercionEnCurso.temaTitulo}
+                  numeroTema={1}
                 />
+              ) : (
+                panelBiblioteca && (
+                  <RanuraPosicionBloque
+                    posicion={0}
+                    totalBloques={0}
+                    arrastrandoTemaTitulo={arrastrado?.tipo === "tema" ? arrastrado.titulo : null}
+                    variante="vacio"
+                  />
+                )
               )}
               <EmptyState
                 icon={Inbox}
-                message="Este curso aún no tiene bloques ni lecciones. Crea tu primer bloque o inserta un tema listo de la biblioteca."
+                message="Este curso aún no tiene temas ni subtemas. Crea tu primer tema o inserta uno listo de la biblioteca."
               />
               <div className="flex flex-wrap justify-center gap-2">
                 <CreateTextContentForm courseId={courseId} />
@@ -1176,6 +1324,13 @@ export function TutorBlocksWorkshop({
                   />
                 )}
 
+                {posicionInsercionProvisional === 0 && insercionEnCurso && (
+                  <TarjetaInsercionProvisional
+                    tituloTema={insercionEnCurso.temaTitulo}
+                    numeroTema={1}
+                  />
+                )}
+
                 <div className={cn(panelBiblioteca ? "space-y-0" : "space-y-5")}>
                   {bloques.map((bloque, idx) => (
                     <div key={bloque.id}>
@@ -1186,18 +1341,30 @@ export function TutorBlocksWorkshop({
                         totalBloques={bloques.length}
                         totalInscritos={totalInscritos}
                         opcionesSeccion={opcionesSeccion}
-                        abierto={
-                          bloque.id === bloqueDestacadoId ? true : (abiertos[bloque.id] ?? true)
-                        }
+                        abierto={estaBloqueAbierto(bloque.id)}
                         onAlternar={() => alternarBloque(bloque.id)}
                         arrastrandoTema={arrastrado?.tipo === "tema"}
                         arrastrandoLeccionAjena={
                           arrastrado?.tipo === "leccion" && arrastrado.seccionId !== bloque.id
                         }
                         recienAgregado={bloque.id === bloqueDestacadoId}
+                        insertandoEnEsteBloque={
+                          insercionEnCurso?.seccionDestinoId === bloque.id
+                            ? insercionEnCurso.temaTitulo
+                            : null
+                        }
                         titulosRecienAgregados={titulosRecienAgregados}
                         onAbrirBibliotecaParaBloque={alAbrirBibliotecaParaBloque}
                       />
+
+                      {posicionInsercionProvisional === idx + 1 &&
+                        idx < bloques.length - 1 &&
+                        insercionEnCurso && (
+                          <TarjetaInsercionProvisional
+                            tituloTema={insercionEnCurso.temaTitulo}
+                            numeroTema={idx + 2}
+                          />
+                        )}
 
                       {panelBiblioteca && idx < bloques.length - 1 && (
                         <RanuraPosicionBloque
@@ -1212,6 +1379,15 @@ export function TutorBlocksWorkshop({
                     </div>
                   ))}
                 </div>
+
+                {posicionInsercionProvisional === bloques.length &&
+                  bloques.length > 0 &&
+                  insercionEnCurso && (
+                    <TarjetaInsercionProvisional
+                      tituloTema={insercionEnCurso.temaTitulo}
+                      numeroTema={bloques.length + 1}
+                    />
+                  )}
 
                 {panelBiblioteca && (
                   <RanuraPosicionBloque
@@ -1298,7 +1474,7 @@ export function TutorBlocksWorkshop({
         )}
       </div>
 
-      <DragOverlay>
+      <DragOverlay dropAnimation={ultimoTipoArrastre === "tema" ? null : undefined}>
         {arrastrado && (
           <div className="max-w-xs space-y-1.5 rounded-2xl border border-primary bg-card px-4 py-3 text-sm font-bold text-foreground shadow-xl">
             <div className="flex items-center gap-2">

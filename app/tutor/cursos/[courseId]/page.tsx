@@ -332,12 +332,12 @@ export default async function CursoDetallePage({
               <span className="flex items-center gap-1.5">
                 <Layers className="size-4 text-muted-foreground" />
                 {curso.secciones.length}{" "}
-                {curso.secciones.length === 1 ? "bloque" : "bloques"}
+                {curso.secciones.length === 1 ? "tema" : "temas"}
               </span>
               <span className="flex items-center gap-1.5">
                 <BookOpen className="size-4 text-muted-foreground" />
                 {curso.contenidos.length}{" "}
-                {curso.contenidos.length === 1 ? "lección" : "lecciones"}
+                {curso.contenidos.length === 1 ? "subtema" : "subtemas"}
               </span>
             </div>
 

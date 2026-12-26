@@ -136,7 +136,12 @@ describe("EstudiantePage (US14 minimo / US15)", () => {
               seccionId: true,
             },
             },
-            secciones: { orderBy: { orden: "asc" }, select: { id: true, estado: true } },
+            // 26/12/2026: la carátula del curso ahora muestra un índice compacto
+            // de los temas disponibles, así que también se selecciona `titulo`.
+            secciones: {
+              orderBy: { orden: "asc" },
+              select: { id: true, titulo: true, estado: true },
+            },
             tutor: { select: { nombre: true, apellido: true } },
           },
         },

@@ -26,6 +26,20 @@ export default async function CursosPage() {
   const cursos = await prisma.courses.findMany({
     where: { tutorId: usuarioActual.id },
     include: {
+      secciones: {
+        orderBy: { orden: "asc" },
+        select: {
+          id: true,
+          titulo: true,
+          contenidos: {
+            orderBy: { orden: "asc" },
+            select: { id: true, titulo: true },
+          },
+          _count: {
+            select: { actividades: true, quizzes: true },
+          },
+        },
+      },
       _count: {
         select: { inscritos: true, contenidos: true },
       },
@@ -61,6 +75,13 @@ export default async function CursosPage() {
               createdAt: curso.createdAt,
               inscritosCount: curso._count.inscritos,
               contenidosCount: curso._count.contenidos,
+              temas: curso.secciones.map((s) => ({
+                id: s.id,
+                titulo: s.titulo,
+                subtemas: s.contenidos.map((c) => c.titulo),
+                actividadesCount: s._count.actividades,
+                quizzesCount: s._count.quizzes,
+              })),
             }))}
           />
         </section>
