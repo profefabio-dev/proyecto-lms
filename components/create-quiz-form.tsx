@@ -17,7 +17,7 @@ export function CreateQuizForm({
   courseId,
   secciones,
   seccionIdPorDefecto,
-  etiquetaBoton = "Crear examen",
+  etiquetaBoton = "Crear evaluación",
 }: {
   courseId: string;
   secciones: { id: string; titulo: string }[];

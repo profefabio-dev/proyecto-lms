@@ -113,7 +113,7 @@ function TarjetaTemaArrastrable({
         {tema.quiz && (
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--tipo-examen-suave)] px-2 py-0.5 font-medium text-[var(--tipo-examen)]">
             <Award className="size-3" aria-hidden="true" />
-            1 examen
+            1 evaluación
           </span>
         )}
         <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-2 py-0.5 font-medium">
@@ -240,7 +240,7 @@ function VistaPreviaTemaDialog({
           {tema.quiz && (
             <div className="rounded-2xl border border-border/70 border-l-[3px] border-l-[var(--tipo-examen)] bg-muted/20 p-3">
               <p className="text-[10px] font-bold tracking-wider text-[var(--tipo-examen)] uppercase">
-                Examen automático · {tema.quiz.preguntas.length} preguntas
+                Evaluación automática · {tema.quiz.preguntas.length} preguntas
               </p>
               <p className="text-xs font-bold text-foreground">{tema.quiz.titulo}</p>
               <p className="text-[11px] text-muted-foreground">{tema.quiz.descripcion}</p>
@@ -328,7 +328,7 @@ export function BibliotecaTemasPanel({
             Arrastra o haz clic para insertar
           </h3>
           <p className="text-[11px] text-muted-foreground">
-            {BIBLIOTECA_TEMAS.length} temas curados con lecturas, actividades, exámenes y glosario.
+            {BIBLIOTECA_TEMAS.length} temas curados con lecturas, actividades, evaluaciones y glosario.
           </p>
         </div>
 

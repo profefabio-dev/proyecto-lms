@@ -143,7 +143,7 @@ export function TutorTemarioConBiblioteca({
                     Se crearon {ultimoResumen.leccionesCreadas}{" "}
                     {ultimoResumen.leccionesCreadas === 1 ? "lección" : "lecciones"}
                     {ultimoResumen.actividadCreada ? ", 1 tarea evaluable" : ""}
-                    {ultimoResumen.quizCreado ? ", 1 examen automático" : ""}
+                    {ultimoResumen.quizCreado ? ", 1 evaluación automática" : ""}
                     {ultimoResumen.terminosAgregados > 0
                       ? ` y ${ultimoResumen.terminosAgregados} términos en el glosario`
                       : ""}

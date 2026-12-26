@@ -18,9 +18,15 @@ describe("ICONO_POR_TIPO y ESTILO_HITO (US66)", () => {
     expect(ICONO_POR_TIPO.ENLACE.etiqueta).toBe("Recurso web");
   });
 
-  it("diferencia las dos familias evaluativas (Tarea y Examen)", () => {
+  // 26/12/2026: la plataforma llama "evaluación" a lo que el modelo de datos
+  // llama Quiz y esta constante llama EXAMEN. Los nombres internos se dejaron
+  // como estaban —renombrarlos es un diff grande sin beneficio para nadie—,
+  // pero **lo que se muestra en pantalla dice "evaluación" en todas partes**,
+  // que era la inconsistencia que notó el docente: el mismo bloque decía
+  // "1 examen" para él y "1 evaluación" para sus estudiantes.
+  it("diferencia las dos familias evaluativas (Tarea y Evaluación)", () => {
     expect(ESTILO_HITO.ACTIVIDAD.etiqueta).toBe("Tarea · Entrega");
-    expect(ESTILO_HITO.EXAMEN.etiqueta).toBe("Examen · Nota automática");
+    expect(ESTILO_HITO.EXAMEN.etiqueta).toBe("Evaluación · Nota automática");
     expect(ESTILO_HITO.ACTIVIDAD.bordeIzquierdo).toContain("--tipo-actividad");
     expect(ESTILO_HITO.EXAMEN.bordeIzquierdo).toContain("--tipo-examen");
   });

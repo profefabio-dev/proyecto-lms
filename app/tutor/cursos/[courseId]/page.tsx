@@ -224,7 +224,7 @@ export default async function CursoDetallePage({
     intentosMaximos: quiz.intentosMaximos,
   }));
 
-  // US67: el tutor ahora ve lecciones, tareas y exámenes agrupados dentro de
+  // US67: el tutor ahora ve lecciones, tareas y evaluaciones agrupadas dentro de
   // cada bloque, exactamente igual que el estudiante (US64).
   const idsSecciones = new Set<string>(curso.secciones.map((s) => s.id));
   const bloquesParaTaller: TutorBloqueData[] = curso.secciones.map((seccion) => ({

@@ -87,7 +87,7 @@ export const ESTILO_HITO = {
   },
   EXAMEN: {
     Icon: Award,
-    etiqueta: "Examen · Nota automática",
+    etiqueta: "Evaluación · Nota automática",
     iconoClase:
       "bg-[var(--tipo-examen-suave)] text-[var(--tipo-examen)] border border-[var(--tipo-examen)]/25",
     bordeIzquierdo: "border-l-[3px] border-l-[var(--tipo-examen)]",

@@ -118,7 +118,7 @@ function resumenBloque(bloque: TutorBloqueData): string {
   }
   if (bloque.quizzes.length > 0) {
     partes.push(
-      `${bloque.quizzes.length} ${bloque.quizzes.length === 1 ? "examen" : "exámenes"}`
+      `${bloque.quizzes.length} ${bloque.quizzes.length === 1 ? "evaluación" : "evaluaciones"}`
     );
   }
   return partes.length > 0 ? partes.join(" · ") : "Bloque vacío";
@@ -407,7 +407,7 @@ function SortableBloqueCard({
                   courseId={courseId}
                   secciones={opcionesSeccion}
                   seccionIdPorDefecto={bloque.id}
-                  etiquetaBoton="Examen (Quiz)"
+                  etiquetaBoton="Evaluación"
                 />
               </div>
             </div>
@@ -443,7 +443,7 @@ function SortableBloqueCard({
           {hayHitos && (
             <div className="space-y-3 border-t border-border/60 pt-4">
               <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                Tareas y exámenes de este bloque
+                Tareas y evaluaciones de este bloque
               </p>
 
               <ul className="space-y-2.5">

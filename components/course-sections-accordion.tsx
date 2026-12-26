@@ -440,7 +440,7 @@ export function CourseSectionsAccordion({
                   { id: "todo", etiqueta: "Todo" },
                   { id: "lecciones", etiqueta: "Lecciones" },
                   ...(totalEvaluables > 0
-                    ? [{ id: "evaluables" as const, etiqueta: `Tareas y Exámenes (${totalEvaluables})` }]
+                    ? [{ id: "evaluables" as const, etiqueta: `Tareas y evaluaciones (${totalEvaluables})` }]
                     : []),
                   ...(totalPendientes > 0
                     ? [{ id: "pendientes" as const, etiqueta: `Pendientes (${totalPendientes})` }]
