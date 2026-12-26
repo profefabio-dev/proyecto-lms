@@ -354,6 +354,7 @@ function FormularioSubtemaRapido({
 }
 
 function SortableLeccionRow({
+  courseId,
   contenido,
   codigoSubtema,
   seccionId,
@@ -363,6 +364,7 @@ function SortableLeccionRow({
   deshabilitado = false,
   recienAgregado = false,
 }: {
+  courseId: string;
   contenido: TutorContentItemData;
   codigoSubtema: string;
   seccionId: string;
@@ -404,6 +406,7 @@ function SortableLeccionRow({
         )}
       </div>
       <TutorContentItem
+        courseId={courseId}
         contenido={contenido}
         esPrimero={esPrimero}
         esUltimo={esUltimo}
@@ -868,6 +871,7 @@ function SortableBloqueCard({
                 {bloque.lecciones.map((leccion, idx) => (
                   <SortableLeccionRow
                     key={leccion.id}
+                    courseId={courseId}
                     contenido={leccion}
                     codigoSubtema={`${indiceBloque + 1}.${idx + 1}`}
                     seccionId={bloque.id}
@@ -1709,6 +1713,7 @@ export function TutorBlocksWorkshop({
                   {sueltos.lecciones.map((leccion, idx) => (
                     <li key={leccion.id}>
                       <TutorContentItem
+                        courseId={courseId}
                         contenido={leccion}
                         esPrimero={idx === 0}
                         esUltimo={idx === sueltos.lecciones.length - 1}

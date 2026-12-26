@@ -1,17 +1,19 @@
 "use client";
 
 import { useActionState, useState, type HTMLAttributes } from "react";
+import Link from "next/link";
 import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Columns2,
   Eye,
   EyeOff,
   GripVertical,
   MoreHorizontal,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ContentBody } from "@/components/content-body";
 import { ContentOrderControls } from "@/components/content-order-controls";
 import { DeleteContentForm } from "@/components/delete-content-form";
@@ -53,6 +55,7 @@ export type TutorContentItemData = {
  * eliminar), evitando líneas repetitivas debajo de cada lección.
  */
 export function TutorContentItem({
+  courseId,
   contenido,
   esPrimero,
   esUltimo,
@@ -60,6 +63,7 @@ export function TutorContentItem({
   dragHandleProps,
   arrastrando = false,
 }: {
+  courseId?: string;
   contenido: TutorContentItemData;
   esPrimero: boolean;
   esUltimo: boolean;
@@ -213,6 +217,20 @@ export function TutorContentItem({
             contenidoActual={contenido.contenido}
             nombreArchivoActual={contenido.documentosConUrl[0]?.nombre}
           />
+
+          {courseId && (
+            <Link
+              href={`/tutor/cursos/${courseId}/estudio?subtema=${contenido.id}`}
+              title="Abrir este subtema en el Estudio con vista previa Escritorio / Celular"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "min-h-9 gap-1 px-2 text-xs font-semibold text-primary hover:bg-primary/10"
+              )}
+            >
+              <Columns2 className="size-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">Estudio</span>
+            </Link>
+          )}
 
           <Button
             type="button"

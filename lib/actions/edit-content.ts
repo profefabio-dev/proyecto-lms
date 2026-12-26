@@ -138,6 +138,7 @@ export async function editarContenido(
       });
 
       revalidatePath(`/tutor/cursos/${contenido.courseId}`);
+      revalidatePath(`/tutor/cursos/${contenido.courseId}/estudio`);
       revalidatePath(`/estudiante/cursos/${contenido.courseId}`);
 
       return { success: true };
@@ -173,6 +174,7 @@ export async function editarContenido(
       });
 
       revalidatePath(`/tutor/cursos/${contenido.courseId}`);
+      revalidatePath(`/tutor/cursos/${contenido.courseId}/estudio`);
       revalidatePath(`/estudiante/cursos/${contenido.courseId}`);
 
       return { success: true };
@@ -217,6 +219,7 @@ export async function editarContenido(
       });
 
       revalidatePath(`/tutor/cursos/${contenido.courseId}`);
+      revalidatePath(`/tutor/cursos/${contenido.courseId}/estudio`);
       revalidatePath(`/estudiante/cursos/${contenido.courseId}`);
 
       return { success: true };
@@ -252,6 +255,7 @@ export async function editarContenido(
       });
 
       revalidatePath(`/tutor/cursos/${contenido.courseId}`);
+      revalidatePath(`/tutor/cursos/${contenido.courseId}/estudio`);
       revalidatePath(`/estudiante/cursos/${contenido.courseId}`);
 
       return { success: true };
@@ -278,6 +282,7 @@ export async function editarContenido(
       });
 
       revalidatePath(`/tutor/cursos/${contenido.courseId}`);
+      revalidatePath(`/tutor/cursos/${contenido.courseId}/estudio`);
       revalidatePath(`/estudiante/cursos/${contenido.courseId}`);
 
       return { success: true };
@@ -364,6 +369,7 @@ export async function editarContenido(
   }
 
   revalidatePath(`/tutor/cursos/${contenido.courseId}`);
+  revalidatePath(`/tutor/cursos/${contenido.courseId}/estudio`);
   revalidatePath(`/estudiante/cursos/${contenido.courseId}`);
 
   return { success: true };

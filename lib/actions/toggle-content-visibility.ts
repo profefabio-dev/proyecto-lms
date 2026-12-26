@@ -65,6 +65,7 @@ export async function alternarVisibilidadContenido(
     });
 
     revalidatePath(`/tutor/cursos/${contenido.courseId}`);
+    revalidatePath(`/tutor/cursos/${contenido.courseId}/estudio`);
     revalidatePath(`/estudiante/cursos/${contenido.courseId}`);
 
     return { success: true };

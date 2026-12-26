@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   BookA,
   BookOpen,
+  Columns2,
   Eye,
   GraduationCap,
   Layers,
@@ -350,6 +351,16 @@ export default async function CursoDetallePage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/tutor/cursos/${curso.id}/estudio`}
+                className={cn(
+                  buttonVariants({ variant: "default", size: "sm" }),
+                  "min-h-11 gap-2 font-bold"
+                )}
+              >
+                <Columns2 className="size-4" aria-hidden="true" />
+                Abrir Estudio
+              </Link>
               <Link
                 href={`/tutor/cursos/${curso.id}/seguimiento`}
                 className={cn(
