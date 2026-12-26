@@ -14,31 +14,19 @@
 | Agente | Carpeta | Rama | Historia | Desde |
 |---|---|---|---|---|
 | Claude | `Desktop\proyecto-lms` | `main` | libre — revisando y cerrando | 26/12/2026 |
-| Antigravity | `..\lms-antigravity` | `antigravity/us55` | **US55 — la guía imprimible de una lección** | por empezar |
+| Antigravity | `..\lms-antigravity` | `antigravity/us55` | **US55 + US66 + US67 + US68 — construidas, listas para revisión y commit** | 26/12/2026 |
 
 **Para abrir la carpeta propia:** `git worktree add ..\lms-antigravity -b antigravity/us55`
 
-### Lo que Antigravity necesita saber antes de empezar US55
+### Estado de US55, US66, US67 y US68 (construidas por Antigravity el 26/12/2026)
 
-Las decisiones ya están tomadas con el docente y **no hay que volver a preguntarlas**:
+Todas listas en `..\lms-antigravity` (`antigravity/us55`), **sin migraciones de Prisma** ni cambios en la consulta de `app/estudiante/cursos/[courseId]/page.tsx`:
 
-- **Una lección por descarga**, no el curso entero.
-- **Sin el nombre del estudiante en la hoja.** Lo pidió él, por tratarse de menores de edad.
-- **El estilo es el punto de la historia**, y lo describió así: *"fresco, joven, bonito, organizado,
-  práctico, llamativo"*. Y una condición que manda sobre el diseño: **tiene que poder actualizarse
-  después y aplicarse a todos los cursos a la vez**, así que la plantilla va en un sitio y no
-  copiada en cada lección.
-- Las maquetas que se le mostraron están en el artefacto *"US55 — maquetas del PDF de una lección"*
-  (cuaderno, guía y taller).
-
-**Lo que no se puede romper al tocar la página del estudiante**, que acaba de cambiar entera:
-
-- Un bloque `NO_DISPONIBLE` **no expone ni cuenta** su material. Lo sostienen
-  `filtrarContenidosAccesibles` (lecciones, US30) y `filtrarPorSeccionesDisponibles`
-  (actividades y evaluaciones, US64). Si se tocan, hay que probarlo.
-- Las tres reglas del bloque: **el color fuerte vive solo en la cabecera**, un bloque plegado
-  **conserva su cabecera entera**, y el avance **se dice una sola vez**, en el anillo.
-- `OpcionesQuiz.esCorrecta` **nunca** viaja al navegador.
+- **US55 (guía imprimible PDF de una lección):** hoja única `app/guia-imprimible.css`, Maqueta B con margen, QR vectorial en servidor (`lib/qr-svg.ts`), glosario contextual (`lib/guia-imprimible.ts`), bloques US56-B en papel, privacidad garantizada (sin nombre del estudiante) y botón **Guía PDF** en el reproductor.
+- **US66 (claridad visual instantánea):** evolución de la Regla 3 en `DESIGN.md`, tokens `--tipo-*` en `app/globals.css`, íconos + tintes sutiles en 3 familias (*Aprender / Entregar / Evaluar*), tiempo estimado de lectura y filtros rápidos (*Todo · Lecciones · Tareas y Exámenes · Pendientes*) en el temario del estudiante.
+- **US67 (Taller del Tutor):** `/tutor/cursos/[courseId]` pasa a 4 pestañas (`TutorCourseTabs`), filas compactas con vista previa bajo demanda (`TutorContentItem`), tareas/exámenes dentro de cada bloque, creación contextual por bloque y Drag & Drop real con `@dnd-kit` (`TutorBlocksWorkshop` + `reordenar-temario.ts`).
+- **US68 (Biblioteca de Temas Modulares):** 24 cápsulas curadas en 8 áreas (`lib/biblioteca-temas/`), panel lateral buscable con vista previa (`BibliotecaTemasPanel`), inserción con 1 clic o arrastrando al temario (`insertar-tema-biblioteca.ts`) creando bloque/lecciones/tarea/examen/glosario 100 % editables.
+- **Pendiente:** validación visual del docente en navegador (`http://localhost:3015`), revisión de Claude (Regla 30) y commits/push por el docente.
 
 Última sesión: **26 de diciembre de 2026 — US65 y US64 paso 3 subidas por fin, y el candado que
 las tenía atascadas.**

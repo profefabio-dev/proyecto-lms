@@ -34,12 +34,7 @@ aire. El color lo ponen las portadas de los cursos, no la interfaz.
    queda apagada con su visto bueno; la siguiente, destacada con el acento. Además de verse más
    ordenado, funciona para alguien daltónico (el proyecto es para estudiantes de 10 a 18 años, donde
    un daltónico por aula es lo normal).
-3. **El tipo de contenido lo dice el ícono, no el color.** Video, lectura, documento, enlace y código
-   comparten chip; cambia el ícono. Antes eran cuatro colores peleando con el acento.
-   **Y lo dice un ícono, no un emoji** (27/11/2026): clasificar por emoji cumple exactamente la misma
-   función que cumplían los colores `duo-*`, y además cada sistema operativo los dibuja distinto. Los
-   iconos salen todos de `lucide-react`. El emoji sobrevive **solo como celebración** — el 🎉 de
-   "curso terminado" —, igual que el verde vivo.
+3. **El tipo de recurso se reconoce en menos de 2 segundos: ícono expresivo, etiqueta clara y tinte sutil en tres familias** (evolucionada el 26/12/2026 con aprobación del docente — US66). En OP09 (21/11/2026) se retiraron los cuatro colores saturados `duo-*` y todo pasó a gris neutro; eso eliminó el ruido pero volvió lenta la lectura rápida entre videos, lecturas, entregas y exámenes. La síntesis definitiva usa **tintes muy suaves (tokens `--tipo-*` y `--tipo-*-suave` en `globals.css`)** agrupados en tres familias: **Aprender** (Lectura `BookOpen`, Video `PlayCircle`, Documento `FileText`, Código `Code2`, Recurso web `ExternalLink`), **Entregar** (Tarea/Actividad con franja lateral ámbar suave) y **Evaluar** (Examen/Quiz con franja lateral índigo). El ícono y la etiqueta siempre acompañan al tinte para garantizar accesibilidad y daltonismo. Los iconos salen todos de `lucide-react`; el emoji sobrevive **solo como celebración** — el 🎉 de "curso terminado" —, igual que el verde vivo.
 4. **Una sola decoración por elemento.** Borde *o* fondo distinto *o* sombra — nunca las tres encima
    de la misma tarjeta, y ningún degradado. En fondo oscuro la separación entre superficies la hace
    la diferencia de tono; las sombras no se ven.

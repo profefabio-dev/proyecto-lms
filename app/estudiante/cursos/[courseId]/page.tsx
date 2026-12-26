@@ -43,6 +43,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { etiquetaDuracionLeccion } from "@/lib/content-type-icon";
 import { formatearFecha } from "@/lib/zona-horaria";
 
 /**
@@ -303,6 +304,7 @@ export default async function CursoEstudiantePage({
       tipo: leccion.tipo,
       visto: idsVistos.has(leccion.id),
       numero: numeroPorContenido.get(leccion.id) ?? 0,
+      duracionTexto: etiquetaDuracionLeccion(leccion.tipo, leccion.contenido),
     })),
     actividades: bloque.actividades.map(serializarActividad),
     quizzes: bloque.quizzes.map(serializarQuiz),

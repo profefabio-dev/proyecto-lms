@@ -6,9 +6,9 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  ClipboardList,
-  ListChecks,
+  Clock,
   Lock,
+  Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BloqueIcono } from "@/components/bloque-icono";
@@ -17,7 +17,11 @@ import { SubmitActivityForm } from "@/components/submit-activity-form";
 import type { TipoEntrega } from "@/lib/activity-submission";
 import { claseColorBloque } from "@/lib/bloques";
 import { bloqueAbiertoPorDefecto } from "@/lib/bloques-curso-estudiante";
-import { ICONO_POR_TIPO, type TipoContenidoConIcono } from "@/lib/content-type-icon";
+import {
+  ESTILO_HITO,
+  ICONO_POR_TIPO,
+  type TipoContenidoConIcono,
+} from "@/lib/content-type-icon";
 import { cn } from "@/lib/utils";
 
 export type LeccionItem = {
@@ -28,6 +32,8 @@ export type LeccionItem = {
   tipo: TipoContenidoConIcono;
   visto: boolean;
   numero: number;
+  /** US66: duración o tamaño estimado ("~3 min de lectura", "12 líneas"). */
+  duracionTexto?: string | null;
 };
 
 export type ActividadHitoItem = {
@@ -167,20 +173,34 @@ export function ActividadHitoCard({
 }) {
   const entrega = actividad.entrega;
   const calificada = entrega !== null && entrega.nota !== null;
+  const IconoActividad = ESTILO_HITO.ACTIVIDAD.Icon;
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-5 sm:p-6">
+    <div
+      className={cn(
+        "space-y-4 rounded-2xl border border-border/80 bg-card p-5 sm:p-6",
+        ESTILO_HITO.ACTIVIDAD.bordeIzquierdo
+      )}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <span
-            className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+            className={cn(
+              "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl",
+              ESTILO_HITO.ACTIVIDAD.iconoClase
+            )}
             aria-hidden="true"
           >
-            <ClipboardList className="size-4" />
+            <IconoActividad className="size-4" />
           </span>
           <div className="space-y-0.5">
-            <span className="block text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-              Actividad evaluable
+            <span
+              className={cn(
+                "block text-[11px] font-bold tracking-wider uppercase",
+                ESTILO_HITO.ACTIVIDAD.etiquetaClase
+              )}
+            >
+              {ESTILO_HITO.ACTIVIDAD.etiqueta}
             </span>
             <h3 className="font-heading text-base font-bold text-foreground">
               {actividad.titulo}
@@ -247,21 +267,34 @@ export function QuizHitoCard({
   courseId: string;
   quiz: QuizHitoItem;
 }) {
+  const IconoExamen = ESTILO_HITO.EXAMEN.Icon;
+
   return (
     <Link
       href={`/estudiante/cursos/${courseId}/quizzes/${quiz.id}`}
-      className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-5 transition-colors hover:border-primary/40 sm:p-6"
+      className={cn(
+        "group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-5 transition-colors hover:border-primary/40 sm:p-6",
+        ESTILO_HITO.EXAMEN.bordeIzquierdo
+      )}
     >
       <div className="flex items-center gap-3 min-w-0">
         <span
-          className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+          className={cn(
+            "flex size-9 shrink-0 items-center justify-center rounded-2xl",
+            ESTILO_HITO.EXAMEN.iconoClase
+          )}
           aria-hidden="true"
         >
-          <ListChecks className="size-4" />
+          <IconoExamen className="size-4" />
         </span>
         <div className="min-w-0 space-y-0.5">
-          <span className="block text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-            Evaluación automática
+          <span
+            className={cn(
+              "block text-[11px] font-bold tracking-wider uppercase",
+              ESTILO_HITO.EXAMEN.etiquetaClase
+            )}
+          >
+            {ESTILO_HITO.EXAMEN.etiqueta}
           </span>
           <p className="truncate font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">
             {quiz.titulo}
@@ -317,6 +350,8 @@ export function QuizHitoCard({
  * apagado, para que el estudiante sepa que existe y viene después sin que
  * parezca un error.
  */
+type FiltroTemario = "todo" | "lecciones" | "evaluables" | "pendientes";
+
 export function CourseSectionsAccordion({
   courseId,
   secciones,
@@ -326,6 +361,7 @@ export function CourseSectionsAccordion({
   secciones: SeccionItem[];
   vistaPrevia?: boolean;
 }) {
+  const [filtro, setFiltro] = useState<FiltroTemario>("todo");
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>(() => {
     const idInicial = bloqueAbiertoPorDefecto(
       secciones.map((s) => ({
@@ -342,6 +378,19 @@ export function CourseSectionsAccordion({
   });
 
   const disponibles = secciones.filter((s) => s.disponible);
+  const totalEvaluables = disponibles.reduce(
+    (acc, s) => acc + s.actividades.length + s.quizzes.length,
+    0
+  );
+  const totalPendientes = disponibles.reduce(
+    (acc, s) =>
+      acc +
+      s.lecciones.filter((l) => !l.visto).length +
+      s.actividades.filter((a) => a.entrega === null).length +
+      s.quizzes.filter((q) => q.mejorPuntaje === null).length,
+    0
+  );
+  const hayMaterial = disponibles.some((s) => s.total > 0);
 
   const alternarSeccion = (id: string) => {
     setAbiertas((prev) => ({
@@ -366,25 +415,77 @@ export function CourseSectionsAccordion({
     setAbiertas(nuevo);
   };
 
+  const elegirFiltro = (nuevoFiltro: FiltroTemario) => {
+    setFiltro(nuevoFiltro);
+    // Al filtrar por evaluables o pendientes, abrimos los bloques disponibles
+    // para que el estudiante vea sus resultados sin tener que desplegar uno a uno.
+    if (nuevoFiltro !== "todo") {
+      expandirTodas();
+    }
+  };
+
   return (
     <div className="space-y-4">
-      {disponibles.length > 1 && (
-        <div className="flex justify-end gap-2 text-xs">
-          <button
-            type="button"
-            onClick={expandirTodas}
-            className="min-h-10 touch:min-h-11 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
-          >
-            Expandir todos los bloques
-          </button>
-          <span className="self-center text-muted-foreground">·</span>
-          <button
-            type="button"
-            onClick={colapsarTodas}
-            className="min-h-10 touch:min-h-11 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
-          >
-            Colapsar todos
-          </button>
+      {(hayMaterial || disponibles.length > 1) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {hayMaterial && (
+            <div
+              role="group"
+              aria-label="Filtrar temario del curso"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {(
+                [
+                  { id: "todo", etiqueta: "Todo" },
+                  { id: "lecciones", etiqueta: "Lecciones" },
+                  ...(totalEvaluables > 0
+                    ? [{ id: "evaluables" as const, etiqueta: `Tareas y Exámenes (${totalEvaluables})` }]
+                    : []),
+                  ...(totalPendientes > 0
+                    ? [{ id: "pendientes" as const, etiqueta: `Pendientes (${totalPendientes})` }]
+                    : []),
+                ] as const
+              ).map((opcion) => {
+                const activo = filtro === opcion.id;
+                return (
+                  <button
+                    key={opcion.id}
+                    type="button"
+                    onClick={() => elegirFiltro(opcion.id)}
+                    aria-pressed={activo}
+                    className={cn(
+                      "min-h-10 touch:min-h-11 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                      activo
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border/80 bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                    )}
+                  >
+                    {opcion.etiqueta}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {disponibles.length > 1 && (
+            <div className="flex justify-end gap-2 text-xs">
+              <button
+                type="button"
+                onClick={expandirTodas}
+                className="min-h-10 touch:min-h-11 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+              >
+                Expandir todos
+              </button>
+              <span className="self-center text-muted-foreground">·</span>
+              <button
+                type="button"
+                onClick={colapsarTodas}
+                className="min-h-10 touch:min-h-11 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+              >
+                Colapsar todos
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -393,8 +494,38 @@ export function CourseSectionsAccordion({
           const bloqueada = !seccion.disponible;
           const estaAbierta = !bloqueada && !!abiertas[seccion.id];
           const resumen = resumenDeComposicion(seccion);
-          const hayHitos = seccion.actividades.length > 0 || seccion.quizzes.length > 0;
           const numeroFormateado = String(seccion.numeroBloque).padStart(2, "0");
+
+          const leccionesVisibles =
+            filtro === "evaluables"
+              ? []
+              : filtro === "pendientes"
+                ? seccion.lecciones.filter((l) => !l.visto)
+                : seccion.lecciones;
+
+          const actividadesVisibles =
+            filtro === "lecciones"
+              ? []
+              : filtro === "pendientes"
+                ? seccion.actividades.filter((a) => a.entrega === null)
+                : seccion.actividades;
+
+          const quizzesVisibles =
+            filtro === "lecciones"
+              ? []
+              : filtro === "pendientes"
+                ? seccion.quizzes.filter((q) => q.mejorPuntaje === null)
+                : seccion.quizzes;
+
+          const hayHitosVisibles = actividadesVisibles.length > 0 || quizzesVisibles.length > 0;
+          const totalFiltrado =
+            leccionesVisibles.length + actividadesVisibles.length + quizzesVisibles.length;
+
+          // Cuando el estudiante aplica un filtro específico, ocultamos bloques
+          // que no tengan coincidencias para ir directo al grano.
+          if (filtro !== "todo" && (bloqueada || totalFiltrado === 0)) {
+            return null;
+          }
 
           if (bloqueada) {
             return (
@@ -468,6 +599,12 @@ export function CourseSectionsAccordion({
                           Bloque actual
                         </Badge>
                       )}
+                      {seccion.total > 0 && seccion.porcentaje === 100 && (
+                        <Badge variant="secondary" className="gap-1 text-[11px] font-semibold">
+                          <Sparkles className="size-3 text-[var(--bloque)]" aria-hidden="true" />
+                          Completado
+                        </Badge>
+                      )}
                     </div>
                     <h3 className="font-heading text-lg font-bold text-foreground sm:text-xl">
                       {seccion.titulo}
@@ -507,7 +644,7 @@ export function CourseSectionsAccordion({
                     </p>
                   ) : (
                     <>
-                      {seccion.lecciones.length > 0 && (
+                      {leccionesVisibles.length > 0 && (
                         <ol className="relative space-y-2.5 pl-8">
                           {/* Línea vertical del recorrido en tono apagado (`--bloque-linea`) */}
                           <span
@@ -515,8 +652,9 @@ export function CourseSectionsAccordion({
                             aria-hidden="true"
                           />
 
-                          {seccion.lecciones.map((leccion) => {
-                            const { Icon, etiqueta } = ICONO_POR_TIPO[leccion.tipo];
+                          {leccionesVisibles.map((leccion) => {
+                            const { Icon, clase, badgeClase, etiqueta } =
+                              ICONO_POR_TIPO[leccion.tipo];
                             const esSiguiente = leccion.id === seccion.siguienteLeccionId;
 
                             return (
@@ -548,20 +686,39 @@ export function CourseSectionsAccordion({
                                   )}
                                 >
                                   <span
-                                    className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+                                    className={cn(
+                                      "flex size-9 shrink-0 items-center justify-center rounded-2xl",
+                                      leccion.visto ? "bg-muted text-muted-foreground" : clase
+                                    )}
                                     aria-hidden="true"
                                   >
                                     <Icon className="size-4" />
                                   </span>
 
-                                  <span className="min-w-0 flex-1 space-y-0.5">
+                                  <span className="min-w-0 flex-1 space-y-1">
                                     <span className="flex flex-wrap items-center gap-2">
-                                      <span className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-                                        Lección {leccion.numero} · {etiqueta}
+                                      <span
+                                        className={cn(
+                                          "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase",
+                                          leccion.visto
+                                            ? "border-border bg-muted/60 text-muted-foreground"
+                                            : badgeClase
+                                        )}
+                                      >
+                                        {etiqueta}
                                       </span>
+                                      <span className="text-[11px] font-semibold text-muted-foreground">
+                                        Lección {leccion.numero}
+                                      </span>
+                                      {leccion.duracionTexto && (
+                                        <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                                          <Clock className="size-3" aria-hidden="true" />
+                                          {leccion.duracionTexto}
+                                        </span>
+                                      )}
                                       {leccion.visto && (
                                         <span className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-                                          Completada
+                                          · Completada
                                         </span>
                                       )}
                                     </span>
@@ -594,20 +751,25 @@ export function CourseSectionsAccordion({
                       )}
 
                       {/* HITOS DE CIERRE DEL BLOQUE (actividades y evaluaciones juntas) */}
-                      {hayHitos && (
-                        <div className="space-y-3 border-t border-border/60 pt-5">
+                      {hayHitosVisibles && (
+                        <div
+                          className={cn(
+                            "space-y-3",
+                            leccionesVisibles.length > 0 && "border-t border-border/60 pt-5"
+                          )}
+                        >
                           <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
                             Para cerrar este bloque
                           </p>
                           <div className="space-y-3">
-                            {seccion.actividades.map((actividad) => (
+                            {actividadesVisibles.map((actividad) => (
                               <ActividadHitoCard
                                 key={actividad.id}
                                 actividad={actividad}
                                 vistaPrevia={vistaPrevia}
                               />
                             ))}
-                            {seccion.quizzes.map((quiz) => (
+                            {quizzesVisibles.map((quiz) => (
                               <QuizHitoCard key={quiz.id} courseId={courseId} quiz={quiz} />
                             ))}
                           </div>

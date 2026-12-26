@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
 import { useRouter } from "next/navigation";
-import { ListChecks } from "lucide-react";
+import { Award } from "lucide-react";
 import { crearQuiz } from "@/lib/actions/create-quiz";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +16,13 @@ const estadoInicial = null;
 export function CreateQuizForm({
   courseId,
   secciones,
+  seccionIdPorDefecto,
+  etiquetaBoton = "Crear examen",
 }: {
   courseId: string;
   secciones: { id: string; titulo: string }[];
+  seccionIdPorDefecto?: string;
+  etiquetaBoton?: string;
 }) {
   const [estado, accion, enviando] = useActionState(crearQuiz, estadoInicial);
   const [abierto, setAbierto] = useState(false);
@@ -43,9 +47,9 @@ export function CreateQuizForm({
       }}>
       <DialogTrigger
         render={
-          <Button type="button" variant="outline">
-            <ListChecks className="size-4 text-muted-foreground" aria-hidden="true" />
-            Crear evaluación
+          <Button type="button" variant="outline" size="sm" className="min-h-10 gap-2">
+            <Award className="size-4 text-[var(--tipo-examen)]" aria-hidden="true" />
+            {etiquetaBoton}
           </Button>
         }
       />
@@ -99,13 +103,12 @@ export function CreateQuizForm({
 
           {secciones.length > 0 && (
             <div className="space-y-2">
-              <Label htmlFor="seccionId-quiz">Sección (opcional)</Label>
+              <Label htmlFor="seccionId-quiz">Bloque del curso</Label>
               <Select
                 id="seccionId-quiz"
                 name="seccionId"
-                defaultValue={previos?.seccionId ?? ""}
+                defaultValue={previos?.seccionId ?? seccionIdPorDefecto ?? secciones[0]?.id ?? ""}
               >
-                <option value="">Sin sección</option>
                 {secciones.map((seccion) => (
                   <option key={seccion.id} value={seccion.id}>
                     {seccion.titulo}

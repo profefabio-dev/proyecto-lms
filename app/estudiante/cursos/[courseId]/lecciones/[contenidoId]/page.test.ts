@@ -316,4 +316,12 @@ describe("LeccionEstudiantePage — modo de lectura (US56-A)", () => {
 
     expect(propsConLaClave(arbol, "variante")?.variante).toBe("lectura");
   });
+
+  it("US55: enlaza la guía imprimible / PDF de la lección desde el reproductor", async () => {
+    const arbol = await LeccionEstudiantePage({ params: params("abierta") });
+
+    expect(propsConLaClave(arbol, "hrefGuia")?.hrefGuia).toBe(
+      "/estudiante/cursos/curso-1/lecciones/abierta/guia"
+    );
+  });
 });

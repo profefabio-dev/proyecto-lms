@@ -13,7 +13,15 @@ import { Dialog, DialogTrigger, DialogContent, DialogClose } from "@/components/
 const estadoInicial = null;
 
 /** US45: publicar un fragmento de código como lección propia del curso. */
-export function CreateCodeContentForm({ courseId }: { courseId: string }) {
+export function CreateCodeContentForm({
+  courseId,
+  seccionIdPorDefecto,
+  etiquetaBoton = "Publicar código",
+}: {
+  courseId: string;
+  seccionIdPorDefecto?: string;
+  etiquetaBoton?: string;
+}) {
   const [estado, accion, enviando] = useActionState(crearContenidoCodigo, estadoInicial);
   const [abierto, setAbierto] = useState(false);
 
@@ -33,9 +41,9 @@ export function CreateCodeContentForm({ courseId }: { courseId: string }) {
       }}>
       <DialogTrigger
         render={
-          <Button type="button" variant="outline">
-            <Code2 className="size-4 text-primary" aria-hidden="true" />
-            Publicar código
+          <Button type="button" variant="outline" size="sm" className="min-h-10 gap-2">
+            <Code2 className="size-4 text-[var(--tipo-codigo)]" aria-hidden="true" />
+            {etiquetaBoton}
           </Button>
         }
       />
@@ -46,6 +54,9 @@ export function CreateCodeContentForm({ courseId }: { courseId: string }) {
       >
         <form key={llave} action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
+          {seccionIdPorDefecto && (
+            <input type="hidden" name="seccionId" value={seccionIdPorDefecto} />
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="titulo-codigo">Título</Label>

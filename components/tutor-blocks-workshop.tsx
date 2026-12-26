@@ -1,0 +1,980 @@
+"use client";
+
+import { useState, useTransition, type ReactNode } from "react";
+import Link from "next/link";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCorners,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  ChevronDown,
+  GripVertical,
+  Inbox,
+  Plus,
+  Settings2,
+  Sparkles,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { BloqueIcono } from "@/components/bloque-icono";
+import { EmptyState } from "@/components/empty-state";
+import { TutorContentItem, type TutorContentItemData } from "@/components/tutor-content-item";
+import { CreateSectionForm } from "@/components/create-section-form";
+import { CreateTextContentForm } from "@/components/create-text-content-form";
+import { CreateVideoContentForm } from "@/components/create-video-content-form";
+import { UploadDocumentForm } from "@/components/upload-document-form";
+import { CreateLinkContentForm } from "@/components/create-link-content-form";
+import { CreateCodeContentForm } from "@/components/create-code-content-form";
+import { CreateActivityForm } from "@/components/create-activity-form";
+import { CreateQuizForm } from "@/components/create-quiz-form";
+import { RenameSectionForm } from "@/components/rename-section-form";
+import { SectionAppearanceForm } from "@/components/section-appearance-form";
+import { SectionControls } from "@/components/section-controls";
+import { DeleteEvaluacionForm } from "@/components/delete-evaluacion-form";
+import { claseColorBloque } from "@/lib/bloques";
+import { ESTILO_HITO } from "@/lib/content-type-icon";
+import {
+  moverYReordenarLeccion,
+  reordenarBloques,
+} from "@/lib/actions/reordenar-temario";
+import { cn } from "@/lib/utils";
+
+export type TutorActividadItem = {
+  id: string;
+  seccionId: string | null;
+  titulo: string;
+  puntajeMaximo: number;
+  fechaLimiteTexto: string | null;
+  entregasCount: number;
+};
+
+export type TutorQuizItem = {
+  id: string;
+  seccionId: string | null;
+  titulo: string;
+  visible: boolean;
+  preguntasCount: number;
+  intentosCount: number;
+  intentosMaximos: number | null;
+};
+
+export type TutorBloqueData = {
+  id: string;
+  titulo: string;
+  estado: "DISPONIBLE" | "NO_DISPONIBLE";
+  esActual: boolean;
+  color: string;
+  icono: string;
+  lecciones: TutorContentItemData[];
+  actividades: TutorActividadItem[];
+  quizzes: TutorQuizItem[];
+};
+
+type ItemArrastrado =
+  | { tipo: "bloque"; titulo: string }
+  | { tipo: "leccion"; titulo: string }
+  | { tipo: "tema"; titulo: string }
+  | null;
+
+function firmaDeBloques(bloques: TutorBloqueData[]): string {
+  return bloques
+    .map(
+      (b) =>
+        `${b.id}:${b.titulo}:${b.estado}:${b.esActual}:${b.color}:${b.icono}:` +
+        `${b.lecciones.map((l) => `${l.id}:${l.titulo}:${l.visible}`).join(",")}|` +
+        `${b.actividades.map((a) => a.id).join(",")}|` +
+        `${b.quizzes.map((q) => `${q.id}:${q.visible}`).join(",")}`
+    )
+    .join("||");
+}
+
+function resumenBloque(bloque: TutorBloqueData): string {
+  const partes: string[] = [];
+  if (bloque.lecciones.length > 0) {
+    partes.push(
+      `${bloque.lecciones.length} ${bloque.lecciones.length === 1 ? "lección" : "lecciones"}`
+    );
+  }
+  if (bloque.actividades.length > 0) {
+    partes.push(
+      `${bloque.actividades.length} ${bloque.actividades.length === 1 ? "tarea" : "tareas"}`
+    );
+  }
+  if (bloque.quizzes.length > 0) {
+    partes.push(
+      `${bloque.quizzes.length} ${bloque.quizzes.length === 1 ? "examen" : "exámenes"}`
+    );
+  }
+  return partes.length > 0 ? partes.join(" · ") : "Bloque vacío";
+}
+
+function SortableLeccionRow({
+  contenido,
+  seccionId,
+  esPrimero,
+  esUltimo,
+  secciones,
+}: {
+  contenido: TutorContentItemData;
+  seccionId: string;
+  esPrimero: boolean;
+  esUltimo: boolean;
+  secciones: { id: string; titulo: string }[];
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: `leccion:${contenido.id}`,
+    data: { tipo: "leccion", contentId: contenido.id, seccionId, titulo: contenido.titulo },
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <li ref={setNodeRef} style={style} className={cn(isDragging && "opacity-40")}>
+      <TutorContentItem
+        contenido={contenido}
+        esPrimero={esPrimero}
+        esUltimo={esUltimo}
+        secciones={secciones}
+        arrastrando={isDragging}
+        dragHandleProps={{ ...attributes, ...listeners }}
+      />
+    </li>
+  );
+}
+
+function ZonaSoltarNuevoBloque({ visible }: { visible: boolean }) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: "drop-tema-nuevo-bloque",
+    data: { tipo: "nuevo-bloque" },
+  });
+
+  if (!visible) return null;
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={cn(
+        "flex min-h-20 items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-5 text-sm font-semibold transition-colors",
+        isOver
+          ? "border-primary bg-primary/10 text-primary"
+          : "border-primary/40 bg-primary/5 text-muted-foreground"
+      )}
+    >
+      <Sparkles className="size-4 text-primary" aria-hidden="true" />
+      <span>Suelta el tema aquí para crear un nuevo bloque completo en este curso</span>
+    </div>
+  );
+}
+
+function SortableBloqueCard({
+  courseId,
+  bloque,
+  indiceBloque,
+  totalBloques,
+  totalInscritos,
+  opcionesSeccion,
+  abierto,
+  onAlternar,
+  arrastrandoTema,
+}: {
+  courseId: string;
+  bloque: TutorBloqueData;
+  indiceBloque: number;
+  totalBloques: number;
+  totalInscritos: number;
+  opcionesSeccion: { id: string; titulo: string }[];
+  abierto: boolean;
+  onAlternar: () => void;
+  arrastrandoTema: boolean;
+}) {
+  const [mostrarAgregar, setMostrarAgregar] = useState(false);
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef: setSortableRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: `bloque:${bloque.id}`,
+    data: { tipo: "bloque", seccionId: bloque.id, titulo: bloque.titulo },
+  });
+
+  const { setNodeRef: setDropRef, isOver } = useDroppable({
+    id: `drop-bloque:${bloque.id}`,
+    data: { tipo: "drop-bloque", seccionId: bloque.id },
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  const numeroFormateado = String(indiceBloque + 1).padStart(2, "0");
+  const IconoActividad = ESTILO_HITO.ACTIVIDAD.Icon;
+  const IconoExamen = ESTILO_HITO.EXAMEN.Icon;
+  const hayHitos = bloque.actividades.length > 0 || bloque.quizzes.length > 0;
+
+  return (
+    <article
+      ref={setSortableRef}
+      style={style}
+      className={cn(
+        claseColorBloque(bloque.color),
+        "overflow-hidden rounded-2xl border bg-card transition-all",
+        bloque.esActual ? "border-[var(--bloque)]/50" : "border-border/80",
+        isDragging && "opacity-45 ring-2 ring-primary/40",
+        isOver && "border-primary ring-2 ring-primary/35"
+      )}
+    >
+      {/* CABECERA DE BLOQUE (mismo lenguaje visual US64 que el estudiante) */}
+      <div className="flex items-center gap-3 bg-[var(--bloque-suave)] p-4 sm:p-5">
+        <button
+          type="button"
+          aria-label={`Arrastrar bloque ${bloque.titulo}`}
+          title="Arrastra para cambiar el orden de los bloques"
+          className="flex size-10 shrink-0 cursor-grab items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground active:cursor-grabbing touch:size-11"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="size-4" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onAlternar}
+          aria-expanded={abierto}
+          className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left"
+        >
+          <div className="flex min-w-0 items-center gap-3.5">
+            <span
+              className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--bloque)]/25 bg-card/85 text-[var(--bloque)]"
+              aria-hidden="true"
+            >
+              <BloqueIcono icono={bloque.icono} className="size-5" />
+            </span>
+
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold tracking-wider text-[var(--bloque)] uppercase">
+                  Bloque {numeroFormateado}
+                </span>
+                {bloque.esActual && (
+                  <Badge variant="success" className="text-[11px] font-semibold">
+                    Semana actual
+                  </Badge>
+                )}
+                {bloque.estado === "NO_DISPONIBLE" && (
+                  <Badge variant="secondary" className="text-[11px]">
+                    Oculto para estudiantes
+                  </Badge>
+                )}
+              </div>
+              <h3 className="truncate font-heading text-lg font-bold text-foreground sm:text-xl">
+                {bloque.titulo}
+              </h3>
+              <p className="text-xs font-medium text-muted-foreground">{resumenBloque(bloque)}</p>
+            </div>
+          </div>
+
+          <span
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-2xl text-muted-foreground transition-transform duration-200",
+              abierto && "rotate-180 text-foreground"
+            )}
+            aria-hidden="true"
+          >
+            <ChevronDown className="size-4" />
+          </span>
+        </button>
+      </div>
+
+      {/* CUERPO DEL BLOQUE (zona droppable para lecciones o temas de la biblioteca) */}
+      {abierto && (
+        <div ref={setDropRef} className="space-y-5 border-t border-border/60 p-5 sm:p-6">
+          {arrastrandoTema && (
+            <div
+              className={cn(
+                "rounded-2xl border-2 border-dashed px-4 py-3 text-center text-xs font-semibold transition-colors",
+                isOver
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-[var(--bloque)]/40 bg-[var(--bloque-suave)]/60 text-foreground"
+              )}
+            >
+              Suelta aquí para insertar el tema dentro de «{bloque.titulo}»
+            </div>
+          )}
+
+          {/* Barra contextual superior del bloque: + Agregar aquí y Opciones plegadas */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Button
+              type="button"
+              variant={mostrarAgregar ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => setMostrarAgregar((v) => !v)}
+              className="min-h-10 gap-1.5 text-xs font-semibold"
+              aria-expanded={mostrarAgregar}
+            >
+              <Plus className="size-4 text-primary" aria-hidden="true" />
+              {mostrarAgregar ? "Cerrar menú de creación" : "Agregar contenido a este bloque"}
+            </Button>
+
+            <details className="group/opciones">
+              <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-2xl px-2.5 text-xs font-semibold text-muted-foreground select-none hover:bg-muted/40 hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <Settings2 className="size-3.5" aria-hidden="true" />
+                Opciones del bloque
+              </summary>
+
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-muted/20 p-4">
+                <RenameSectionForm seccionId={bloque.id} tituloActual={bloque.titulo} />
+                <SectionAppearanceForm
+                  seccionId={bloque.id}
+                  titulo={bloque.titulo}
+                  colorActual={bloque.color}
+                  iconoActual={bloque.icono}
+                />
+                <SectionControls
+                  seccionId={bloque.id}
+                  esPrimera={indiceBloque === 0}
+                  esUltima={indiceBloque === totalBloques - 1}
+                  estado={bloque.estado}
+                  esActual={bloque.esActual}
+                />
+              </div>
+            </details>
+          </div>
+
+          {/* Creación contextual dentro del bloque: preasigna `seccionIdPorDefecto` */}
+          {mostrarAgregar && (
+            <div className="space-y-3 rounded-2xl border border-primary/25 bg-primary/5 p-4">
+              <p className="text-xs font-semibold text-foreground">
+                Lo que crees aquí quedará automáticamente dentro de «{bloque.titulo}»:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <CreateTextContentForm
+                  courseId={courseId}
+                  seccionIdPorDefecto={bloque.id}
+                  etiquetaBoton="Lectura"
+                />
+                <CreateVideoContentForm
+                  courseId={courseId}
+                  seccionIdPorDefecto={bloque.id}
+                  etiquetaBoton="Video"
+                />
+                <UploadDocumentForm
+                  courseId={courseId}
+                  seccionIdPorDefecto={bloque.id}
+                  etiquetaBoton="Documento"
+                />
+                <CreateCodeContentForm
+                  courseId={courseId}
+                  seccionIdPorDefecto={bloque.id}
+                  etiquetaBoton="Código"
+                />
+                <CreateLinkContentForm
+                  courseId={courseId}
+                  seccionIdPorDefecto={bloque.id}
+                  etiquetaBoton="Recurso web"
+                />
+                <CreateActivityForm
+                  courseId={courseId}
+                  secciones={opcionesSeccion}
+                  seccionIdPorDefecto={bloque.id}
+                  etiquetaBoton="Tarea evaluable"
+                  varianteBoton="outline"
+                />
+                <CreateQuizForm
+                  courseId={courseId}
+                  secciones={opcionesSeccion}
+                  seccionIdPorDefecto={bloque.id}
+                  etiquetaBoton="Examen (Quiz)"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* LECCIONES ORDENABLES POR DRAG & DROP */}
+          <SortableContext
+            items={bloque.lecciones.map((l) => `leccion:${l.id}`)}
+            strategy={verticalListSortingStrategy}
+          >
+            {bloque.lecciones.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-border/70 bg-muted/15 px-4 py-5 text-center text-xs text-muted-foreground">
+                Aún no hay lecciones en este bloque. Usa <strong>Agregar contenido</strong>, arrastra
+                una lección de otro bloque o suelta un tema de la biblioteca.
+              </p>
+            ) : (
+              <ul className="space-y-2.5">
+                {bloque.lecciones.map((leccion, idx) => (
+                  <SortableLeccionRow
+                    key={leccion.id}
+                    contenido={leccion}
+                    seccionId={bloque.id}
+                    esPrimero={idx === 0}
+                    esUltimo={idx === bloque.lecciones.length - 1}
+                    secciones={opcionesSeccion}
+                  />
+                ))}
+              </ul>
+            )}
+          </SortableContext>
+
+          {/* HITOS EVALUABLES INTEGRADOS EN EL MISMO BLOQUE (espejo de la vista estudiante) */}
+          {hayHitos && (
+            <div className="space-y-3 border-t border-border/60 pt-4">
+              <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                Tareas y exámenes de este bloque
+              </p>
+
+              <ul className="space-y-2.5">
+                {bloque.actividades.map((actividad) => (
+                  <li
+                    key={actividad.id}
+                    className={cn(
+                      "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-background/90 p-4 transition-colors hover:border-primary/40",
+                      ESTILO_HITO.ACTIVIDAD.bordeIzquierdo
+                    )}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={cn(
+                          "flex size-9 shrink-0 items-center justify-center rounded-2xl",
+                          ESTILO_HITO.ACTIVIDAD.iconoClase
+                        )}
+                        aria-hidden="true"
+                      >
+                        <IconoActividad className="size-4" />
+                      </span>
+                      <div className="min-w-0 space-y-0.5">
+                        <span
+                          className={cn(
+                            "block text-[10px] font-bold tracking-wider uppercase",
+                            ESTILO_HITO.ACTIVIDAD.etiquetaClase
+                          )}
+                        >
+                          {ESTILO_HITO.ACTIVIDAD.etiqueta}
+                        </span>
+                        <Link
+                          href={`/tutor/cursos/${courseId}/actividades/${actividad.id}`}
+                          className="block truncate font-heading text-sm font-bold text-foreground transition-colors hover:text-primary"
+                        >
+                          {actividad.titulo}
+                        </Link>
+                        <p className="text-xs text-muted-foreground">
+                          {actividad.puntajeMaximo} pts
+                          {actividad.fechaLimiteTexto ? ` · hasta el ${actividad.fechaLimiteTexto}` : ""}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <Badge
+                        variant={actividad.entregasCount > 0 ? "success" : "secondary"}
+                        className="font-semibold"
+                      >
+                        {actividad.entregasCount} de {totalInscritos} entregaron
+                      </Badge>
+                      <DeleteEvaluacionForm
+                        tipo="actividad"
+                        id={actividad.id}
+                        titulo={actividad.titulo}
+                        trabajoAsociado={actividad.entregasCount}
+                      />
+                    </div>
+                  </li>
+                ))}
+
+                {bloque.quizzes.map((quiz) => (
+                  <li
+                    key={quiz.id}
+                    className={cn(
+                      "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-background/90 p-4 transition-colors hover:border-primary/40",
+                      ESTILO_HITO.EXAMEN.bordeIzquierdo
+                    )}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={cn(
+                          "flex size-9 shrink-0 items-center justify-center rounded-2xl",
+                          ESTILO_HITO.EXAMEN.iconoClase
+                        )}
+                        aria-hidden="true"
+                      >
+                        <IconoExamen className="size-4" />
+                      </span>
+                      <div className="min-w-0 space-y-0.5">
+                        <span
+                          className={cn(
+                            "block text-[10px] font-bold tracking-wider uppercase",
+                            ESTILO_HITO.EXAMEN.etiquetaClase
+                          )}
+                        >
+                          {ESTILO_HITO.EXAMEN.etiqueta}
+                        </span>
+                        <Link
+                          href={`/tutor/cursos/${courseId}/quizzes/${quiz.id}`}
+                          className="block truncate font-heading text-sm font-bold text-foreground transition-colors hover:text-primary"
+                        >
+                          {quiz.titulo}
+                        </Link>
+                        <p className="text-xs text-muted-foreground">
+                          {quiz.preguntasCount}{" "}
+                          {quiz.preguntasCount === 1 ? "pregunta" : "preguntas"} ·{" "}
+                          {quiz.intentosCount}{" "}
+                          {quiz.intentosCount === 1 ? "intento" : "intentos"}
+                          {quiz.intentosMaximos ? ` · máx. ${quiz.intentosMaximos}` : ""}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <Badge
+                        variant={quiz.visible ? "success" : "secondary"}
+                        className="font-semibold"
+                      >
+                        {quiz.visible ? "Publicado" : "Oculto"}
+                      </Badge>
+                      <DeleteEvaluacionForm
+                        tipo="evaluacion"
+                        id={quiz.id}
+                        titulo={quiz.titulo}
+                        trabajoAsociado={quiz.intentosCount}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
+
+/**
+ * US67 (26/12/2026) — Taller interactivo de bloques del Tutor.
+ *
+ * Permite reordenar bloques, arrastrar lecciones dentro de un bloque o hacia
+ * otro bloque, ver tareas y exámenes dentro de su temática y crear material
+ * contextual sin perder la posición. Además expone el mismo `DndContext` para
+ * que la Biblioteca de Temas (US68) se pueda arrastrar directo al temario.
+ */
+export function TutorBlocksWorkshop({
+  courseId,
+  bloquesIniciales,
+  sueltos,
+  totalInscritos,
+  panelBiblioteca,
+  alSoltarTemaDeBiblioteca,
+  avisoExterno,
+}: {
+  courseId: string;
+  bloquesIniciales: TutorBloqueData[];
+  sueltos: {
+    lecciones: TutorContentItemData[];
+    actividades: TutorActividadItem[];
+    quizzes: TutorQuizItem[];
+  };
+  totalInscritos: number;
+  /** Slot para el panel lateral arrastrable de US68 (Biblioteca de Temas). */
+  panelBiblioteca?: ReactNode;
+  alSoltarTemaDeBiblioteca?: (temaId: string, seccionDestinoId: string | null) => void;
+  avisoExterno?: ReactNode;
+}) {
+  const firmaActual = firmaDeBloques(bloquesIniciales);
+  const [firmaVista, setFirmaVista] = useState(firmaActual);
+  const [bloques, setBloques] = useState<TutorBloqueData[]>(bloquesIniciales);
+  const [errorDnd, setErrorDnd] = useState<string | null>(null);
+  const [arrastrado, setArrastrado] = useState<ItemArrastrado>(null);
+  const [guardando, startTransition] = useTransition();
+
+  // Sincroniza estado local con props del servidor al revalidar tras crear/editar
+  // (patrón oficial de React sin `setState` dentro de `useEffect`, Regla 2).
+  if (firmaActual !== firmaVista) {
+    setFirmaVista(firmaActual);
+    setBloques(bloquesIniciales);
+  }
+
+  const [abiertos, setAbiertos] = useState<Record<string, boolean>>(() => {
+    const mapa: Record<string, boolean> = {};
+    for (const b of bloquesIniciales) {
+      mapa[b.id] = true;
+    }
+    return mapa;
+  });
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  const opcionesSeccion = bloques.map((b) => ({ id: b.id, titulo: b.titulo }));
+
+  const alternarBloque = (id: string) => {
+    setAbiertos((prev) => ({ ...prev, [id]: !(prev[id] ?? true) }));
+  };
+
+  const expandirTodos = () => {
+    const nuevo: Record<string, boolean> = {};
+    for (const b of bloques) nuevo[b.id] = true;
+    setAbiertos(nuevo);
+  };
+
+  const colapsarTodos = () => {
+    const nuevo: Record<string, boolean> = {};
+    for (const b of bloques) nuevo[b.id] = false;
+    setAbiertos(nuevo);
+  };
+
+  const handleDragStart = (event: DragStartEvent) => {
+    const data = event.active.data.current as
+      | { tipo?: string; titulo?: string }
+      | undefined;
+
+    if (data?.tipo === "bloque" && data.titulo) {
+      setArrastrado({ tipo: "bloque", titulo: data.titulo });
+    } else if (data?.tipo === "leccion" && data.titulo) {
+      setArrastrado({ tipo: "leccion", titulo: data.titulo });
+    } else if (data?.tipo === "tema-biblioteca" && data.titulo) {
+      setArrastrado({ tipo: "tema", titulo: data.titulo });
+    } else {
+      setArrastrado(null);
+    }
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setArrastrado(null);
+    setErrorDnd(null);
+
+    if (!over) return;
+
+    const activeData = active.data.current as
+      | { tipo?: string; seccionId?: string; contentId?: string; temaId?: string }
+      | undefined;
+    const overData = over.data.current as
+      | { tipo?: string; seccionId?: string; contentId?: string }
+      | undefined;
+
+    // 1. Soltar un tema de la Biblioteca de Temas (US68)
+    if (activeData?.tipo === "tema-biblioteca" && activeData.temaId && alSoltarTemaDeBiblioteca) {
+      if (over.id === "drop-tema-nuevo-bloque") {
+        alSoltarTemaDeBiblioteca(activeData.temaId, null);
+        return;
+      }
+      const destinoBloque = overData?.seccionId ?? null;
+      alSoltarTemaDeBiblioteca(activeData.temaId, destinoBloque);
+      return;
+    }
+
+    if (active.id === over.id) return;
+
+    // 2. Reordenar bloques completos
+    if (activeData?.tipo === "bloque" && overData?.seccionId) {
+      const idxOrigen = bloques.findIndex((b) => b.id === activeData.seccionId);
+      const idxDestino = bloques.findIndex((b) => b.id === overData.seccionId);
+      if (idxOrigen === -1 || idxDestino === -1 || idxOrigen === idxDestino) return;
+
+      const previos = bloques;
+      const reordenados = arrayMove(bloques, idxOrigen, idxDestino);
+      setBloques(reordenados);
+
+      startTransition(async () => {
+        const res = await reordenarBloques({
+          courseId,
+          ordenSeccionIds: reordenados.map((b) => b.id),
+        });
+        if (!res.success) {
+          setBloques(previos);
+          setErrorDnd(res.error);
+        }
+      });
+      return;
+    }
+
+    // 3. Reordenar o mover lección (mismo bloque u otro bloque)
+    if (activeData?.tipo === "leccion" && activeData.contentId && activeData.seccionId) {
+      const seccionOrigenId = activeData.seccionId;
+      const seccionDestinoId = overData?.seccionId;
+      if (!seccionDestinoId) return;
+
+      const bloqueOrigen = bloques.find((b) => b.id === seccionOrigenId);
+      const bloqueDestino = bloques.find((b) => b.id === seccionDestinoId);
+      if (!bloqueOrigen || !bloqueDestino) return;
+
+      const leccionMovida = bloqueOrigen.lecciones.find((l) => l.id === activeData.contentId);
+      if (!leccionMovida) return;
+
+      const previos = bloques;
+      let ordenIdsEnDestino: string[] = [];
+
+      if (seccionOrigenId === seccionDestinoId) {
+        const idxOrigen = bloqueOrigen.lecciones.findIndex((l) => l.id === activeData.contentId);
+        const idxDestino = overData.contentId
+          ? bloqueOrigen.lecciones.findIndex((l) => l.id === overData.contentId)
+          : bloqueOrigen.lecciones.length - 1;
+        if (idxOrigen === -1 || idxDestino === -1 || idxOrigen === idxDestino) return;
+
+        const nuevasLecciones = arrayMove(bloqueOrigen.lecciones, idxOrigen, idxDestino);
+        ordenIdsEnDestino = nuevasLecciones.map((l) => l.id);
+
+        setBloques(
+          bloques.map((b) =>
+            b.id === seccionOrigenId ? { ...b, lecciones: nuevasLecciones } : b
+          )
+        );
+      } else {
+        const leccionesOrigen = bloqueOrigen.lecciones.filter(
+          (l) => l.id !== activeData.contentId
+        );
+        const sinMovida = bloqueDestino.lecciones.filter((l) => l.id !== activeData.contentId);
+        const idxInsercion = overData.contentId
+          ? sinMovida.findIndex((l) => l.id === overData.contentId)
+          : sinMovida.length;
+        const pos = idxInsercion === -1 ? sinMovida.length : idxInsercion;
+        const actualizadasDestino = [
+          ...sinMovida.slice(0, pos),
+          { ...leccionMovida, seccionId: seccionDestinoId },
+          ...sinMovida.slice(pos),
+        ];
+        ordenIdsEnDestino = actualizadasDestino.map((l) => l.id);
+
+        setBloques(
+          bloques.map((b) => {
+            if (b.id === seccionOrigenId) return { ...b, lecciones: leccionesOrigen };
+            if (b.id === seccionDestinoId) return { ...b, lecciones: actualizadasDestino };
+            return b;
+          })
+        );
+      }
+
+      startTransition(async () => {
+        const res = await moverYReordenarLeccion({
+          courseId,
+          contentId: activeData.contentId!,
+          seccionDestinoId,
+          ordenIdsEnDestino,
+        });
+        if (!res.success) {
+          setBloques(previos);
+          setErrorDnd(res.error);
+        }
+      });
+    }
+  };
+
+  const haySueltos =
+    sueltos.lecciones.length > 0 ||
+    sueltos.actividades.length > 0 ||
+    sueltos.quizzes.length > 0;
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+    >
+      <div
+        className={cn(
+          "grid gap-6",
+          panelBiblioteca ? "grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start" : ""
+        )}
+      >
+        <div className="min-w-0 space-y-6">
+          {/* Cabecera del taller de bloques */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="font-heading text-2xl font-bold text-foreground">
+                Temario por Bloques
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Arrastra bloques o lecciones para reorganizar el curso. Tus estudiantes verán este
+                mismo recorrido.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {bloques.length > 1 && (
+                <div className="flex items-center gap-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={expandirTodos}
+                    className="min-h-10 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                  >
+                    Expandir
+                  </button>
+                  <span className="text-muted-foreground">·</span>
+                  <button
+                    type="button"
+                    onClick={colapsarTodos}
+                    className="min-h-10 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                  >
+                    Colapsar
+                  </button>
+                </div>
+              )}
+              <CreateSectionForm courseId={courseId} />
+            </div>
+          </div>
+
+          {guardando && (
+            <p className="text-xs font-semibold text-primary">Guardando nuevo orden…</p>
+          )}
+
+          {errorDnd && (
+            <p
+              role="alert"
+              className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive"
+            >
+              {errorDnd}
+            </p>
+          )}
+
+          {avisoExterno}
+
+          <ZonaSoltarNuevoBloque visible={arrastrado?.tipo === "tema"} />
+
+          {bloques.length === 0 && !haySueltos ? (
+            <div className="space-y-4">
+              <EmptyState
+                icon={Inbox}
+                message="Este curso aún no tiene bloques ni lecciones. Crea tu primer bloque o inserta un tema listo de la biblioteca."
+              />
+              <div className="flex flex-wrap justify-center gap-2">
+                <CreateTextContentForm courseId={courseId} />
+                <CreateVideoContentForm courseId={courseId} />
+                <UploadDocumentForm courseId={courseId} />
+                <CreateCodeContentForm courseId={courseId} />
+                <CreateLinkContentForm courseId={courseId} />
+              </div>
+            </div>
+          ) : (
+            <SortableContext
+              items={bloques.map((b) => `bloque:${b.id}`)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-5">
+                {bloques.map((bloque, idx) => (
+                  <SortableBloqueCard
+                    key={bloque.id}
+                    courseId={courseId}
+                    bloque={bloque}
+                    indiceBloque={idx}
+                    totalBloques={bloques.length}
+                    totalInscritos={totalInscritos}
+                    opcionesSeccion={opcionesSeccion}
+                    abierto={abiertos[bloque.id] ?? true}
+                    onAlternar={() => alternarBloque(bloque.id)}
+                    arrastrandoTema={arrastrado?.tipo === "tema"}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          )}
+
+          {/* Respaldo para material heredado anterior a US64 sin bloque */}
+          {haySueltos && (
+            <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-6">
+              <div>
+                <h3 className="font-heading text-lg font-bold text-foreground">
+                  Material sin bloque asignado
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Puedes mover cada elemento a un bloque desde sus opciones.
+                </p>
+              </div>
+              {sueltos.lecciones.length > 0 && (
+                <ul className="space-y-2.5">
+                  {sueltos.lecciones.map((leccion, idx) => (
+                    <li key={leccion.id}>
+                      <TutorContentItem
+                        contenido={leccion}
+                        esPrimero={idx === 0}
+                        esUltimo={idx === sueltos.lecciones.length - 1}
+                        secciones={opcionesSeccion}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {sueltos.actividades.map((actividad) => (
+                <div
+                  key={actividad.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background p-4"
+                >
+                  <Link
+                    href={`/tutor/cursos/${courseId}/actividades/${actividad.id}`}
+                    className="font-heading text-sm font-bold text-foreground hover:text-primary"
+                  >
+                    {actividad.titulo}
+                  </Link>
+                  <DeleteEvaluacionForm
+                    tipo="actividad"
+                    id={actividad.id}
+                    titulo={actividad.titulo}
+                    trabajoAsociado={actividad.entregasCount}
+                  />
+                </div>
+              ))}
+              {sueltos.quizzes.map((quiz) => (
+                <div
+                  key={quiz.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background p-4"
+                >
+                  <Link
+                    href={`/tutor/cursos/${courseId}/quizzes/${quiz.id}`}
+                    className="font-heading text-sm font-bold text-foreground hover:text-primary"
+                  >
+                    {quiz.titulo}
+                  </Link>
+                  <DeleteEvaluacionForm
+                    tipo="evaluacion"
+                    id={quiz.id}
+                    titulo={quiz.titulo}
+                    trabajoAsociado={quiz.intentosCount}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Panel lateral de Biblioteca de Temas (US68) cuando está abierto */}
+        {panelBiblioteca && (
+          <aside className="xl:sticky xl:top-6">{panelBiblioteca}</aside>
+        )}
+      </div>
+
+      <DragOverlay>
+        {arrastrado && (
+          <div className="flex items-center gap-2 rounded-2xl border border-primary bg-card px-4 py-3 text-sm font-bold text-foreground shadow-xl">
+            <GripVertical className="size-4 text-primary" aria-hidden="true" />
+            <span className="truncate max-w-xs">{arrastrado.titulo}</span>
+          </div>
+        )}
+      </DragOverlay>
+    </DndContext>
+  );
+}

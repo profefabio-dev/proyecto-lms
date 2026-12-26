@@ -10,7 +10,15 @@ import { Dialog, DialogTrigger, DialogContent, DialogClose } from "@/components/
 
 const estadoInicial = null;
 
-export function UploadDocumentForm({ courseId }: { courseId: string }) {
+export function UploadDocumentForm({
+  courseId,
+  seccionIdPorDefecto,
+  etiquetaBoton = "Subir documento",
+}: {
+  courseId: string;
+  seccionIdPorDefecto?: string;
+  etiquetaBoton?: string;
+}) {
   const [estado, accion, enviando] = useActionState(subirDocumento, estadoInicial);
 
   // Mismo patrón que los otros formularios de material: vive dentro de un
@@ -31,9 +39,9 @@ export function UploadDocumentForm({ courseId }: { courseId: string }) {
     <Dialog open={abierto} onOpenChange={setAbierto}>
       <DialogTrigger
         render={
-          <Button type="button" variant="outline">
-            <FileUp className="size-4 text-muted-foreground" aria-hidden="true" />
-            Subir documento
+          <Button type="button" variant="outline" size="sm" className="min-h-10 gap-2">
+            <FileUp className="size-4 text-[var(--tipo-documento)]" aria-hidden="true" />
+            {etiquetaBoton}
           </Button>
         }
       />
@@ -44,6 +52,9 @@ export function UploadDocumentForm({ courseId }: { courseId: string }) {
       >
         <form action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
+          {seccionIdPorDefecto && (
+            <input type="hidden" name="seccionId" value={seccionIdPorDefecto} />
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="titulo-doc">Título</Label>

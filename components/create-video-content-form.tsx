@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Video } from "lucide-react";
+import { PlayCircle } from "lucide-react";
 import { crearContenidoVideo } from "@/lib/actions/create-video-content";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,15 @@ import { Dialog, DialogTrigger, DialogContent, DialogClose } from "@/components/
 
 const estadoInicial = null;
 
-export function CreateVideoContentForm({ courseId }: { courseId: string }) {
+export function CreateVideoContentForm({
+  courseId,
+  seccionIdPorDefecto,
+  etiquetaBoton = "Publicar video",
+}: {
+  courseId: string;
+  seccionIdPorDefecto?: string;
+  etiquetaBoton?: string;
+}) {
   const [estado, accion, enviando] = useActionState(crearContenidoVideo, estadoInicial);
 
   // El formulario vive dentro de un diálogo (rediseño de 2026-11). Antes los
@@ -36,9 +44,9 @@ export function CreateVideoContentForm({ courseId }: { courseId: string }) {
     <Dialog open={abierto} onOpenChange={setAbierto}>
       <DialogTrigger
         render={
-          <Button type="button" variant="outline">
-            <Video className="size-4 text-muted-foreground" aria-hidden="true" />
-            Publicar video
+          <Button type="button" variant="outline" size="sm" className="min-h-10 gap-2">
+            <PlayCircle className="size-4 text-[var(--tipo-video)]" aria-hidden="true" />
+            {etiquetaBoton}
           </Button>
         }
       />
@@ -49,6 +57,9 @@ export function CreateVideoContentForm({ courseId }: { courseId: string }) {
       >
         <form action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
+          {seccionIdPorDefecto && (
+            <input type="hidden" name="seccionId" value={seccionIdPorDefecto} />
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="titulo">Título</Label>

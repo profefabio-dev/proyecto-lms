@@ -1,0 +1,746 @@
+/* ==========================================================================
+   US55 — Hoja de estilos única para la guía imprimible de una lección
+   ==========================================================================
+   Decisión de arquitectura (22/12/2026):
+   TODO el aspecto visual y las reglas de impresión del PDF viven en ESTE
+   único archivo. No hay plantillas por curso ni estilos sueltos por lección:
+   cambiar un margen, una tipografía o un acento aquí actualiza a la vez la
+   guía imprimible de todos los cursos de la plataforma.
+
+   Estilo elegido por el docente: Maqueta B — Guía con margen (fresco, joven,
+   bonito, organizado, práctico y llamativo), con casilla en blanco para
+   escribir el nombre a mano y SIN imprimir nunca el nombre del estudiante.
+   ========================================================================== */
+
+@page {
+  size: letter;
+  margin: 12mm 12mm 14mm 12mm;
+}
+
+/* Escenario en pantalla: la hoja Carta reposa sobre el fondo del LMS. */
+.guia-escenario {
+  min-height: 100vh;
+  background: var(--background);
+  padding: 1.5rem 1rem 3.5rem;
+}
+
+/* Barra superior de acciones: visible solo en pantalla, invisible en PDF. */
+.guia-toolbar {
+  margin: 0 auto 1.25rem;
+  max-width: 816px;
+}
+
+/* Hoja Carta (8.5in ≈ 816px a 96dpi): SIEMPRE papel blanco y tinta oscura,
+   incluso cuando el <html> lleva `.dark` (OP09). */
+.guia-hoja {
+  color-scheme: light;
+  margin: 0 auto;
+  max-width: 816px;
+  background: #ffffff;
+  color: #161925;
+  border: 1px solid #dde2ef;
+  border-radius: 16px;
+  box-shadow: 0 22px 48px -20px rgb(0 0 0 / 0.55);
+  overflow: hidden;
+
+  /* Tokens de tinta y papel propios de la guía (si se cambian aquí, cambian
+     en todos los cursos). */
+  --guia-papel: #ffffff;
+  --guia-superficie: #f7f8fc;
+  --guia-tinta: #161925;
+  --guia-tinta-suave: #4a5168;
+  --guia-borde: #dce1ee;
+  --guia-borde-suave: #e9edf6;
+  --guia-renglon: #cbd3e6;
+  --guia-oro: #b4690e;
+  --guia-oro-suave: #fef8eb;
+  --guia-oro-borde: #f0cf85;
+}
+
+/* Forzamos los tonos CLAROS de la paleta de bloques de US64 dentro de la
+   hoja, con mayor especificidad que `.dark .bloque-*` en `globals.css`.
+   Así el color del bloque en papel es vivo, limpio y con contraste alto. */
+.dark .guia-hoja.bloque-cian,
+.guia-hoja.bloque-cian {
+  --bloque: oklch(0.50 0.14 215);
+  --bloque-suave: oklch(0.96 0.028 215);
+  --bloque-linea: oklch(0.76 0.09 215);
+}
+
+.dark .guia-hoja.bloque-ambar,
+.guia-hoja.bloque-ambar {
+  --bloque: oklch(0.54 0.14 60);
+  --bloque-suave: oklch(0.97 0.032 68);
+  --bloque-linea: oklch(0.78 0.10 64);
+}
+
+.dark .guia-hoja.bloque-violeta,
+.guia-hoja.bloque-violeta {
+  --bloque: oklch(0.50 0.17 302);
+  --bloque-suave: oklch(0.96 0.028 302);
+  --bloque-linea: oklch(0.76 0.11 302);
+}
+
+.dark .guia-hoja.bloque-verde,
+.guia-hoja.bloque-verde {
+  --bloque: oklch(0.46 0.13 152);
+  --bloque-suave: oklch(0.96 0.030 152);
+  --bloque-linea: oklch(0.74 0.10 152);
+}
+
+.dark .guia-hoja.bloque-rosa,
+.guia-hoja.bloque-rosa {
+  --bloque: oklch(0.53 0.17 352);
+  --bloque-suave: oklch(0.96 0.028 352);
+  --bloque-linea: oklch(0.77 0.11 352);
+}
+
+.dark .guia-hoja.bloque-lima,
+.guia-hoja.bloque-lima {
+  --bloque: oklch(0.48 0.14 115);
+  --bloque-suave: oklch(0.96 0.032 115);
+  --bloque-linea: oklch(0.75 0.10 115);
+}
+
+/* Cabecera editorial de la guía: el color del bloque vive acá arriba. */
+.guia-cabecera {
+  border-top: 5px solid var(--bloque);
+  background: var(--bloque-suave);
+  border-bottom: 1px solid var(--bloque-linea);
+  padding: 22px 28px 20px;
+}
+
+.guia-cabecera-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.guia-identidad {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.guia-ceja {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.guia-icono-bloque {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--bloque);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.guia-etiqueta-bloque {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bloque);
+}
+
+.guia-titulo {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 26px;
+  line-height: 1.16;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--guia-tinta);
+  margin: 0;
+}
+
+.guia-descripcion {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--guia-tinta-suave);
+}
+
+.guia-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--guia-tinta-suave);
+}
+
+.guia-chip-leccion {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid var(--bloque-linea);
+  color: var(--bloque);
+  font-weight: 700;
+}
+
+.guia-chip-neutro {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.78);
+  border: 1px solid var(--guia-borde);
+  color: var(--guia-tinta-suave);
+  font-weight: 600;
+}
+
+/* Casilla de nombre a mano (decisión 22/12/2026: NUNCA se prellena). */
+.guia-casilla-nombre {
+  width: 215px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid var(--guia-borde);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 10.5px;
+  color: var(--guia-tinta-suave);
+}
+
+.guia-campo-mano {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.guia-campo-mano:first-child {
+  margin-top: 0;
+}
+
+.guia-campo-mano-etiqueta {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 9.5px;
+  color: var(--guia-tinta-suave);
+  flex-shrink: 0;
+}
+
+.guia-campo-mano-linea {
+  flex: 1;
+  border-bottom: 1px solid var(--guia-renglon);
+  height: 13px;
+}
+
+.guia-campos-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+/* Cuerpo de dos columnas asimétricas (Maqueta B — Guía con margen). */
+.guia-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 216px;
+  gap: 24px;
+  padding: 24px 28px 26px;
+  align-items: start;
+}
+
+.guia-principal {
+  min-width: 0;
+}
+
+.guia-margen {
+  border-left: 1px dashed var(--guia-borde);
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Tipografía de lectura dentro del papel: ajusta `MarkdownContent` en un solo
+   lugar para que se lea limpio en Carta sin desperdiciar hojas. */
+.guia-prosa {
+  color: var(--guia-tinta);
+}
+
+.guia-prosa > div {
+  font-size: 14.5px;
+  line-height: 1.68;
+}
+
+.guia-prosa > div > * + * {
+  margin-top: 0.85rem;
+}
+
+.guia-prosa h1 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin-top: 0.25rem;
+  color: var(--guia-tinta);
+  break-after: avoid;
+}
+
+.guia-prosa h2 {
+  font-size: 17px;
+  line-height: 1.3;
+  margin-top: 1.4rem;
+  border-left-color: var(--bloque);
+  border-left-width: 3px;
+  padding-left: 10px;
+  color: var(--guia-tinta);
+  break-after: avoid;
+}
+
+.guia-prosa h3 {
+  font-size: 15px;
+  line-height: 1.35;
+  margin-top: 1.1rem;
+  color: var(--guia-tinta);
+  break-after: avoid;
+}
+
+.guia-prosa p {
+  max-width: none;
+  color: #202536;
+}
+
+.guia-prosa > div > p:first-of-type {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--guia-tinta);
+}
+
+.guia-prosa li {
+  max-width: none;
+  color: #202536;
+}
+
+.guia-prosa ul::marker,
+.guia-prosa ol::marker,
+.guia-prosa li::marker {
+  color: var(--bloque);
+}
+
+.guia-prosa pre {
+  background: var(--guia-superficie);
+  border-color: var(--guia-borde);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+.guia-prosa table {
+  font-size: 12.5px;
+}
+
+.guia-prosa th {
+  font-size: 11px;
+  padding: 7px 10px;
+}
+
+.guia-prosa td {
+  padding: 7px 10px;
+}
+
+.guia-prosa img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  break-inside: avoid;
+}
+
+/* Tarjetas de bloques interactivos en versión papel (US56-B -> US55). */
+.guia-bloque-actividad {
+  margin: 18px 0;
+  border: 1.5px solid var(--bloque-linea);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 14px 16px;
+  break-inside: avoid;
+}
+
+.guia-bloque-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.guia-bloque-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bloque);
+}
+
+.guia-bloque-enunciado {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--guia-tinta);
+  margin: 0 0 10px;
+}
+
+.guia-opciones-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.guia-opcion-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--guia-borde-suave);
+  border-radius: 9px;
+  background: var(--guia-superficie);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--guia-tinta);
+}
+
+.guia-opcion-circulo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--bloque);
+  background: #ffffff;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--bloque);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Tarjeta de dato curioso en papel. */
+.guia-dato {
+  margin: 18px 0;
+  display: flex;
+  gap: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--guia-oro-borde);
+  border-left: 4px solid var(--guia-oro);
+  background: var(--guia-oro-suave);
+  padding: 12px 14px;
+  break-inside: avoid;
+}
+
+.guia-dato-titulo {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--guia-oro);
+  margin: 0 0 4px;
+}
+
+/* Renglones para escribir a mano (retos, bitácora, apuntes del margen). */
+.guia-renglones {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 8px;
+}
+
+.guia-renglon {
+  height: 25px;
+  border-bottom: 1px dashed var(--guia-renglon);
+}
+
+/* Tarjetas del margen derecho (QR, glosario, apuntes). */
+.guia-qr-caja {
+  border: 1px solid var(--bloque-linea);
+  border-top: 3px solid var(--bloque);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.guia-qr-svg {
+  width: 112px;
+  height: 112px;
+  margin: 6px auto 8px;
+  display: block;
+}
+
+.guia-qr-titulo {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--guia-tinta);
+  margin: 0;
+}
+
+.guia-qr-url {
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: var(--guia-tinta-suave);
+  word-break: break-all;
+  margin: 4px 0 0;
+}
+
+.guia-margen-bloque {
+  break-inside: avoid;
+}
+
+.guia-margen-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bloque);
+  margin: 0 0 8px;
+}
+
+.guia-glosario-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guia-glosario-item {
+  border-radius: 10px;
+  border: 1px solid var(--guia-borde-suave);
+  background: var(--guia-superficie);
+  padding: 8px 10px;
+  break-inside: avoid;
+}
+
+.guia-glosario-termino {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--bloque);
+  margin: 0 0 3px;
+}
+
+.guia-glosario-def {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--guia-tinta-suave);
+}
+
+.guia-glosario-def p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.guia-notas-margen {
+  border-radius: 12px;
+  border: 1px solid var(--guia-borde);
+  background: #ffffff;
+  padding: 11px 12px 13px;
+  break-inside: avoid;
+}
+
+/* Tarjetas para VIDEO / CODIGO / ENLACE / DOCUMENTO. */
+.guia-recurso-ficha {
+  border-radius: 12px;
+  border: 1.5px solid var(--bloque-linea);
+  background: var(--bloque-suave);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  break-inside: avoid;
+}
+
+.guia-codigo-caja {
+  border-radius: 12px;
+  border: 1px solid var(--guia-borde);
+  overflow: hidden;
+  margin-bottom: 18px;
+  break-inside: avoid;
+}
+
+.guia-codigo-barra {
+  background: var(--guia-superficie);
+  border-bottom: 1px solid var(--guia-borde);
+  padding: 7px 14px;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bloque);
+}
+
+.guia-codigo-pre {
+  margin: 0;
+  padding: 14px 16px;
+  background: #fcfdff;
+  color: #161925;
+  font-family: var(--font-mono), monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Clave de respuestas al pie con línea de doblez. */
+.guia-respuestas {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--guia-renglon);
+  break-inside: avoid;
+}
+
+.guia-respuestas-doblez {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--guia-tinta-suave);
+  margin-bottom: 10px;
+}
+
+.guia-respuestas-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guia-respuestas-item {
+  border-radius: 10px;
+  border: 1px solid var(--guia-borde-suave);
+  background: var(--guia-superficie);
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--guia-tinta);
+  break-inside: avoid;
+}
+
+/* Pie editorial de la hoja. */
+.guia-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--guia-borde-suave);
+  background: var(--guia-superficie);
+  padding: 11px 28px;
+  font-size: 10.5px;
+  color: var(--guia-tinta-suave);
+}
+
+/* En celular se apilan las dos columnas para que se lea cómodo en vista previa. */
+@media screen and (max-width: 720px) {
+  .guia-cabecera {
+    padding: 18px 18px 16px;
+  }
+
+  .guia-casilla-nombre {
+    width: 100%;
+  }
+
+  .guia-cuerpo {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .guia-margen {
+    border-left: none;
+    border-top: 1px dashed var(--guia-borde);
+    padding-left: 0;
+    padding-top: 16px;
+  }
+
+  .guia-pie {
+    padding: 11px 18px;
+  }
+}
+
+/* ==========================================================================
+   Reglas de impresión real / "Guardar como PDF"
+   ========================================================================== */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #161925 !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .guia-no-imprimir {
+    display: none !important;
+  }
+
+  .guia-escenario {
+    min-height: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .guia-hoja {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .guia-cabecera {
+    padding: 14px 18px 14px !important;
+  }
+
+  /* En papel Carta siempre se conserva la Maqueta B de dos columnas. */
+  .guia-cuerpo {
+    grid-template-columns: minmax(0, 1fr) 54mm !important;
+    gap: 16px !important;
+    padding: 16px 18px 18px !important;
+  }
+
+  .guia-margen {
+    border-left: 1px dashed var(--guia-borde) !important;
+    border-top: none !important;
+    padding-left: 14px !important;
+    padding-top: 0 !important;
+  }
+
+  .guia-pie {
+    padding: 9px 18px !important;
+  }
+}

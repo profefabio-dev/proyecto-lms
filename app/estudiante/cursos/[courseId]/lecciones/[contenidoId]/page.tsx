@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, List } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock, List } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { ContentBody } from "@/components/content-body";
@@ -23,7 +23,11 @@ import {
 } from "@/lib/course-lessons";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { ICONO_POR_TIPO } from "@/lib/content-type-icon";
+import {
+  ICONO_POR_TIPO,
+  etiquetaDuracionLeccion,
+  type TipoContenidoConIcono,
+} from "@/lib/content-type-icon";
 import { COOKIE_MODO_LECTURA, leerModoLectura } from "@/lib/reading-mode";
 import { ReadingModeToggle } from "@/components/reading-mode-toggle";
 import { cn } from "@/lib/utils";
@@ -202,8 +206,15 @@ export default async function LeccionEstudiantePage({
   const galletas = await cookies();
   const modoLectura = leerModoLectura(galletas.get(COOKIE_MODO_LECTURA)?.value);
 
-  const { Icon, clase, etiqueta } = ICONO_POR_TIPO[actual.tipo];
-  const seccionDeLaLeccion = curso.secciones.find((seccion) => seccion.id === actual.seccionId);
+  const { Icon, clase, badgeClase, etiqueta } =
+    ICONO_POR_TIPO[actual.tipo as TipoContenidoConIcono];
+  const duracionLeccion = etiquetaDuracionLeccion(
+    actual.tipo as TipoContenidoConIcono,
+    actual.contenido
+  );
+  const seccionDeLaLeccion = curso.secciones.find(
+    (seccion: SeccionDelCurso) => seccion.id === actual.seccionId
+  );
 
   return (
     <AppShell
@@ -247,16 +258,27 @@ export default async function LeccionEstudiantePage({
                 <div className="flex flex-wrap items-center gap-3">
                   <span
                     className={cn(
-                      "flex size-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs",
+                      "flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-xs",
                       clase
                     )}
                     aria-hidden="true"
                   >
                     <Icon className="size-6" />
                   </span>
-                  <Badge variant="outline" className="text-xs font-semibold">
+                  <span
+                    className={cn(
+                      "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase",
+                      badgeClase
+                    )}
+                  >
                     {etiqueta}
-                  </Badge>
+                  </span>
+                  {duracionLeccion && (
+                    <Badge variant="outline" className="gap-1 text-xs font-medium">
+                      <Clock className="size-3" aria-hidden="true" />
+                      {duracionLeccion}
+                    </Badge>
+                  )}
                   {yaVista && (
                     <Badge variant="success" className="gap-1 text-xs font-semibold">
                       <Check className="size-3" aria-hidden="true" /> Completada
@@ -345,6 +367,7 @@ export default async function LeccionEstudiantePage({
           tituloAnterior={anterior ? anterior.titulo : null}
           modoLectura={modoLectura}
           controlDeLectura={<ReadingModeToggle modo={modoLectura} />}
+          hrefGuia={`/estudiante/cursos/${curso.id}/lecciones/${actual.id}/guia`}
           botonCompletar={
             <CompleteLessonButton
               contentId={actual.id}

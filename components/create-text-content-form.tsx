@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useFormularioRecordado } from "@/lib/use-formulario-recordado";
-import { FileText } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { crearContenidoTexto } from "@/lib/actions/create-text-content";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,15 @@ import { Dialog, DialogTrigger, DialogContent, DialogClose } from "@/components/
 
 const estadoInicial = null;
 
-export function CreateTextContentForm({ courseId }: { courseId: string }) {
+export function CreateTextContentForm({
+  courseId,
+  seccionIdPorDefecto,
+  etiquetaBoton = "Publicar lectura",
+}: {
+  courseId: string;
+  seccionIdPorDefecto?: string;
+  etiquetaBoton?: string;
+}) {
   const [estado, accion, enviando] = useActionState(crearContenidoTexto, estadoInicial);
 
   // Mismo patrón que los otros formularios de material (rediseño de
@@ -37,19 +45,22 @@ export function CreateTextContentForm({ courseId }: { courseId: string }) {
       }}>
       <DialogTrigger
         render={
-          <Button type="button" variant="outline">
-            <FileText className="size-4 text-muted-foreground" aria-hidden="true" />
-            Publicar texto
+          <Button type="button" variant="outline" size="sm" className="min-h-10 gap-2">
+            <BookOpen className="size-4 text-[var(--tipo-lectura)]" aria-hidden="true" />
+            {etiquetaBoton}
           </Button>
         }
       />
 
       <DialogContent
-        titulo="Publicar texto"
-        descripcion="Redacta explicaciones con formato Markdown."
+        titulo="Publicar lectura"
+        descripcion="Redacta explicaciones con formato Markdown y bloques interactivos."
       >
         <form key={llave} action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
+          {seccionIdPorDefecto && (
+            <input type="hidden" name="seccionId" value={seccionIdPorDefecto} />
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="titulo-texto">Título</Label>

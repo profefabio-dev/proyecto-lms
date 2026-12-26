@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Link2 } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { crearContenidoEnlace } from "@/lib/actions/create-link-content";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,15 @@ import { Dialog, DialogTrigger, DialogContent, DialogClose } from "@/components/
 const estadoInicial = null;
 
 /** US45: publicar un recurso externo como lección propia del curso. */
-export function CreateLinkContentForm({ courseId }: { courseId: string }) {
+export function CreateLinkContentForm({
+  courseId,
+  seccionIdPorDefecto,
+  etiquetaBoton = "Recurso web",
+}: {
+  courseId: string;
+  seccionIdPorDefecto?: string;
+  etiquetaBoton?: string;
+}) {
   const [estado, accion, enviando] = useActionState(crearContenidoEnlace, estadoInicial);
   const [abierto, setAbierto] = useState(false);
 
@@ -27,9 +35,9 @@ export function CreateLinkContentForm({ courseId }: { courseId: string }) {
     <Dialog open={abierto} onOpenChange={setAbierto}>
       <DialogTrigger
         render={
-          <Button type="button" variant="outline">
-            <Link2 className="size-4 text-muted-foreground" aria-hidden="true" />
-            Publicar enlace
+          <Button type="button" variant="outline" size="sm" className="min-h-10 gap-2">
+            <ExternalLink className="size-4 text-[var(--tipo-enlace)]" aria-hidden="true" />
+            {etiquetaBoton}
           </Button>
         }
       />
@@ -40,6 +48,9 @@ export function CreateLinkContentForm({ courseId }: { courseId: string }) {
       >
         <form action={accion} className="space-y-5">
           <input type="hidden" name="courseId" value={courseId} />
+          {seccionIdPorDefecto && (
+            <input type="hidden" name="seccionId" value={seccionIdPorDefecto} />
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="titulo-enlace">Título</Label>

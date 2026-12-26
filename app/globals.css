@@ -184,6 +184,24 @@
   --duo-gold-shadow: oklch(0.68 0.14 75);
   --duo-blue: oklch(0.68 0.16 235);
   --duo-blue-shadow: oklch(0.54 0.15 250);
+
+  /* US66 (26/12/2026) — tintes suaves por tipo de recurso (Aprender / Entregar / Evaluar).
+     Contraste legible y fondo apenas tintado (~10%) para distinguir en <2 segundos
+     lecturas, videos, código, documentos, tareas y exámenes sin competir con el bloque. */
+  --tipo-lectura: oklch(0.42 0.10 250);
+  --tipo-lectura-suave: oklch(0.95 0.020 250);
+  --tipo-video: oklch(0.45 0.13 215);
+  --tipo-video-suave: oklch(0.95 0.025 215);
+  --tipo-documento: oklch(0.44 0.05 264);
+  --tipo-documento-suave: oklch(0.95 0.010 264);
+  --tipo-codigo: oklch(0.46 0.15 302);
+  --tipo-codigo-suave: oklch(0.95 0.025 302);
+  --tipo-enlace: oklch(0.42 0.12 162);
+  --tipo-enlace-suave: oklch(0.95 0.025 162);
+  --tipo-actividad: oklch(0.48 0.14 62);
+  --tipo-actividad-suave: oklch(0.96 0.030 68);
+  --tipo-examen: oklch(0.46 0.17 268);
+  --tipo-examen-suave: oklch(0.95 0.028 268);
 }
 
 /* OP09 (21/11/2026) — el tema oscuro pasa a ser EL tema de la plataforma.
@@ -247,6 +265,23 @@
   --duo-gold-shadow: oklch(0.6 0.13 75);
   --duo-blue: oklch(0.66 0.16 235);
   --duo-blue-shadow: oklch(0.48 0.15 250);
+
+  /* US66 (26/12/2026) — tintes suaves en tema oscuro: luminosidad legible sobre
+     tarjetas oscuras (`--card`) y fondo apenas sugerido para nunca generar ruido. */
+  --tipo-lectura: oklch(0.78 0.10 248);
+  --tipo-lectura-suave: oklch(0.27 0.032 250);
+  --tipo-video: oklch(0.78 0.13 212);
+  --tipo-video-suave: oklch(0.27 0.038 215);
+  --tipo-documento: oklch(0.78 0.04 264);
+  --tipo-documento-suave: oklch(0.28 0.015 264);
+  --tipo-codigo: oklch(0.78 0.14 302);
+  --tipo-codigo-suave: oklch(0.27 0.040 302);
+  --tipo-enlace: oklch(0.78 0.13 162);
+  --tipo-enlace-suave: oklch(0.27 0.036 162);
+  --tipo-actividad: oklch(0.82 0.14 65);
+  --tipo-actividad-suave: oklch(0.28 0.040 65);
+  --tipo-examen: oklch(0.76 0.16 270);
+  --tipo-examen-suave: oklch(0.27 0.045 270);
 }
 
 /* La hoja clara ademas le avisa al navegador: con esto las barras de scroll

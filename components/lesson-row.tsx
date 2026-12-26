@@ -28,7 +28,7 @@ export function LessonRow({
   tipo: TipoContenidoConIcono;
   visto: boolean;
 }) {
-  const { Icon, clase, etiqueta } = ICONO_POR_TIPO[tipo];
+  const { Icon, clase, badgeClase, etiqueta } = ICONO_POR_TIPO[tipo];
 
   return (
     <li>
@@ -38,9 +38,8 @@ export function LessonRow({
       >
         <span
           className={cn(
-            // OP09 (21/11/2026): el chulo de "completada" era verde vivo y
-            // pesaba mas que la leccion que sigue. Pasa a un verde apagado:
-            // se sigue leyendo como logro, deja de competir.
+            // OP09 + US66: el chulo de "completada" va en verde apagado y las
+            // pendientes usan el tinte sutil de su tipo para escaneo rápido.
             "flex size-11 shrink-0 items-center justify-center rounded-2xl shadow-xs",
             visto ? "bg-success/15 text-success" : clase
           )}
@@ -49,16 +48,24 @@ export function LessonRow({
           {visto ? <Check className="size-5" /> : <Icon className="size-5" />}
         </span>
 
-        <span className="min-w-0 flex-1 space-y-0.5">
+        <span className="min-w-0 flex-1 space-y-1">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-              Lección {numero} · {etiqueta}
+            <span
+              className={cn(
+                "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase",
+                visto ? "border-border bg-muted/60 text-muted-foreground" : badgeClase
+              )}
+            >
+              {etiqueta}
+            </span>
+            <span className="text-[11px] font-semibold text-muted-foreground">
+              Lección {numero}
             </span>
             {/* OP09: en gris. El chulo ya dio la senal; repetirla en verde
                 era el tercer verde de la misma fila. */}
             {visto && (
               <span className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-                Completada
+                · Completada
               </span>
             )}
           </span>

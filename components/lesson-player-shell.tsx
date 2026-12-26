@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Maximize2, Minimize2, ArrowLeft, Trophy } from "lucide-react";
+import { Maximize2, Minimize2, ArrowLeft, Printer, Trophy } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,7 @@ export function LessonPlayerShell({
   botonCompletar,
   modoLectura,
   controlDeLectura,
+  hrefGuia,
 }: {
   header: React.ReactNode;
   content: React.ReactNode;
@@ -46,6 +47,8 @@ export function LessonPlayerShell({
   modoLectura: ModoLectura;
   /** El interruptor, que es un Server Component con su propio `<form>`. */
   controlDeLectura: React.ReactNode;
+  /** US55 (26/12/2026): enlace a la versión imprimible / PDF de esta lección. */
+  hrefGuia?: string;
 }) {
   const [modoEnfoque, setModoEnfoque] = useState(false);
 
@@ -93,10 +96,22 @@ export function LessonPlayerShell({
           )}
         </div>
 
-        {/* Los dos controles de cómo se VE la lección, juntos: el modo de
-            lectura (US56-A, 28/11/2026) y el modo enfoque. */}
-        <div className="flex items-center gap-2">
+        {/* Los controles de cómo se ve y se lleva la lección, juntos: el modo de
+            lectura (US56-A, 28/11/2026), la guía imprimible / PDF (US55) y el
+            modo enfoque. */}
+        <div className="flex flex-wrap items-center gap-2">
           {controlDeLectura}
+
+          {hrefGuia && (
+            <Link
+              href={hrefGuia}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-border/80 bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-xs transition-all hover:bg-muted/40 hover:text-foreground"
+              title="Abrir guía imprimible o descargar en PDF"
+            >
+              <Printer className="size-3.5" aria-hidden="true" />
+              <span>Guía PDF</span>
+            </Link>
+          )}
 
           <button
             type="button"

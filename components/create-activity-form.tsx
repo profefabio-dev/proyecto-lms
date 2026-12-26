@@ -16,9 +16,15 @@ const estadoInicial = null;
 export function CreateActivityForm({
   courseId,
   secciones,
+  seccionIdPorDefecto,
+  etiquetaBoton = "Crear tarea",
+  varianteBoton = "default",
 }: {
   courseId: string;
   secciones: { id: string; titulo: string }[];
+  seccionIdPorDefecto?: string;
+  etiquetaBoton?: string;
+  varianteBoton?: "default" | "outline";
 }) {
   const [estado, accion, enviando] = useActionState(crearActividad, estadoInicial);
   const [abierto, setAbierto] = useState(false);
@@ -41,9 +47,12 @@ export function CreateActivityForm({
     >
       <DialogTrigger
         render={
-          <Button type="button">
-            <ClipboardList className="size-4" aria-hidden="true" />
-            Crear actividad
+          <Button type="button" variant={varianteBoton} size="sm" className="min-h-10 gap-2">
+            <ClipboardList
+              className={varianteBoton === "outline" ? "size-4 text-[var(--tipo-actividad)]" : "size-4"}
+              aria-hidden="true"
+            />
+            {etiquetaBoton}
           </Button>
         }
       />
@@ -158,9 +167,12 @@ export function CreateActivityForm({
 
           {secciones.length > 0 && (
             <div className="space-y-2">
-              <Label htmlFor="seccionId">Sección (opcional)</Label>
-              <Select id="seccionId" name="seccionId" defaultValue={previos?.seccionId ?? ""}>
-                <option value="">Sin sección</option>
+              <Label htmlFor="seccionId">Bloque del curso</Label>
+              <Select
+                id="seccionId"
+                name="seccionId"
+                defaultValue={previos?.seccionId ?? seccionIdPorDefecto ?? secciones[0]?.id ?? ""}
+              >
                 {secciones.map((seccion) => (
                   <option key={seccion.id} value={seccion.id}>
                     {seccion.titulo}
