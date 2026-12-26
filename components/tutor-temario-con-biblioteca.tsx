@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, Library, Sparkles } from "lucide-react";
+import { ArrowDown, CheckCircle2, Library, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   TutorBlocksWorkshop,
@@ -55,7 +55,10 @@ export function TutorTemarioConBiblioteca({
 
   const seccionesDestino = bloquesIniciales.map((b) => ({ id: b.id, titulo: b.titulo }));
 
-  const manejarInsertarTema = (temaId: string, seccionDestinoId: string | null) => {
+  const manejarInsertarTema = (
+    temaId: string,
+    destino: { seccionDestinoId: string | null; posicionBloque?: number | null }
+  ) => {
     if (temasYaIncluidos.has(temaId)) {
       setErrorInsercion("Este tema ya está incluido en el curso. No se agregó para evitar duplicados.");
       return;
@@ -69,7 +72,8 @@ export function TutorTemarioConBiblioteca({
       const resultado = await insertarTemaBiblioteca({
         courseId,
         temaId,
-        seccionDestinoId,
+        seccionDestinoId: destino.seccionDestinoId,
+        posicionBloque: destino.posicionBloque ?? null,
       });
 
       setInsertandoId(null);
@@ -88,6 +92,20 @@ export function TutorTemarioConBiblioteca({
     });
   };
 
+  const titulosRecienAgregados = ultimoResumen
+    ? new Set<string>([
+        ...ultimoResumen.titulosLecciones,
+        ...(ultimoResumen.actividadTitulo ? [ultimoResumen.actividadTitulo] : []),
+        ...(ultimoResumen.quizTitulo ? [ultimoResumen.quizTitulo] : []),
+      ])
+    : undefined;
+
+  const irAlBloqueDestacado = () => {
+    if (!ultimoResumen) return;
+    const nodo = document.getElementById(`bloque-${ultimoResumen.seccionId}`);
+    nodo?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   const abrirBibliotecaParaBloque = (seccionId: string) => {
     setDestinoGlobal(seccionId);
     setBibliotecaAbierta(true);
@@ -100,6 +118,7 @@ export function TutorTemarioConBiblioteca({
       sueltos={sueltos}
       totalInscritos={totalInscritos}
       bloqueDestacadoId={ultimoResumen?.seccionId ?? null}
+      titulosRecienAgregados={titulosRecienAgregados}
       alSoltarTemaDeBiblioteca={manejarInsertarTema}
       alAbrirBibliotecaParaBloque={abrirBibliotecaParaBloque}
       botonBiblioteca={
@@ -137,29 +156,41 @@ export function TutorTemarioConBiblioteca({
           {ultimoResumen && (
             <div
               role="status"
-              className="flex items-start gap-3 rounded-2xl border border-success-border bg-success-soft px-4 py-3 text-sm text-foreground"
+              className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-success-border bg-success-soft px-4 py-3 text-sm text-foreground"
             >
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-              <div>
-                <p className="font-bold text-success">
-                  Tema «{ultimoResumen.temaTitulo}» agregado{" "}
-                  {ultimoResumen.bloqueNuevo
-                    ? `como nuevo bloque «${ultimoResumen.bloqueTitulo}»`
-                    : `dentro de «${ultimoResumen.bloqueTitulo}»`}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Se agregaron:{" "}
-                  <strong className="text-foreground">
-                    {ultimoResumen.titulosLecciones.join(" · ")}
-                  </strong>
-                  {ultimoResumen.actividadCreada ? " + 1 tarea evaluable" : ""}
-                  {ultimoResumen.quizCreado ? " + 1 evaluación automática" : ""}
-                  {ultimoResumen.terminosAgregados > 0
-                    ? ` + ${ultimoResumen.terminosAgregados} términos en Glosario`
-                    : ""}
-                  .
-                </p>
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
+                <div className="min-w-0 space-y-0.5">
+                  <p className="font-bold text-success">
+                    Tema «{ultimoResumen.temaTitulo}» agregado {ultimoResumen.ubicacionTexto}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Se agregaron:{" "}
+                    <strong className="text-foreground">
+                      {ultimoResumen.titulosLecciones.join(" · ")}
+                    </strong>
+                    {ultimoResumen.actividadTitulo
+                      ? ` · Tarea: ${ultimoResumen.actividadTitulo}`
+                      : ""}
+                    {ultimoResumen.quizTitulo ? ` · Evaluación: ${ultimoResumen.quizTitulo}` : ""}
+                    {ultimoResumen.terminosAgregados > 0
+                      ? ` · +${ultimoResumen.terminosAgregados} términos en Glosario`
+                      : ""}
+                    .
+                  </p>
+                </div>
               </div>
+
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={irAlBloqueDestacado}
+                className="min-h-9 shrink-0 gap-1.5 border-success/40 bg-background text-xs font-bold text-success hover:bg-success/10"
+              >
+                <ArrowDown className="size-3.5" aria-hidden="true" />
+                Ir al Bloque {String(ultimoResumen.numeroBloque).padStart(2, "0")}
+              </Button>
             </div>
           )}
         </>

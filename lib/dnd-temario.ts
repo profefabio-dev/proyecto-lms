@@ -36,7 +36,11 @@ export function detectarColisionTemario(
   if (tipo === "tema-biblioteca") {
     const destinosTema = args.droppableContainers.filter((c) => {
       const id = String(c.id);
-      return id === "drop-tema-nuevo-bloque" || id.startsWith("drop-bloque:");
+      return (
+        id === "drop-tema-nuevo-bloque" ||
+        id.startsWith("drop-posicion:") ||
+        id.startsWith("drop-bloque:")
+      );
     });
 
     // Solo colisiona cuando el puntero está DENTRO de una zona explícita.
@@ -83,27 +87,43 @@ export function detectarColisionTemario(
   return closestCorners(args);
 }
 
+export type DestinoTemaResuelto =
+  | { valido: true; seccionDestinoId: string; posicionBloque: null }
+  | { valido: true; seccionDestinoId: null; posicionBloque: number | null }
+  | { valido: false };
+
 /**
  * Resuelve de forma explícita y sin ambigüedad a qué destino corresponde
- * soltar un tema de la biblioteca. Devuelve `{ valido: false }` si el drop no
- * cayó sobre una zona explícita (evitando inserciones accidentales).
+ * soltar un tema de la biblioteca:
+ *   - `drop-posicion:<n>` -> crea un bloque nuevo exactamente en el índice `n` (0 = comienzo).
+ *   - `drop-tema-nuevo-bloque` -> crea un bloque nuevo al final (`posicionBloque: null`).
+ *   - `drop-bloque:<id>` -> inserta dentro de ese bloque existente.
+ * Devuelve `{ valido: false }` si el drop no cayó sobre una zona explícita.
  */
-export function resolverDestinoTema(overId: string | number | null | undefined):
-  | { valido: true; seccionDestinoId: string | null }
-  | { valido: false } {
+export function resolverDestinoTema(
+  overId: string | number | null | undefined
+): DestinoTemaResuelto {
   if (overId === null || overId === undefined) {
     return { valido: false };
   }
 
   const id = String(overId);
   if (id === "drop-tema-nuevo-bloque") {
-    return { valido: true, seccionDestinoId: null };
+    return { valido: true, seccionDestinoId: null, posicionBloque: null };
+  }
+
+  if (id.startsWith("drop-posicion:")) {
+    const crudo = id.slice("drop-posicion:".length).trim();
+    if (/^\d+$/.test(crudo)) {
+      return { valido: true, seccionDestinoId: null, posicionBloque: Number(crudo) };
+    }
+    return { valido: false };
   }
 
   if (id.startsWith("drop-bloque:")) {
     const seccionId = id.slice("drop-bloque:".length).trim();
     if (seccionId.length > 0) {
-      return { valido: true, seccionDestinoId: seccionId };
+      return { valido: true, seccionDestinoId: seccionId, posicionBloque: null };
     }
   }
 

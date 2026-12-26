@@ -51,6 +51,21 @@ function resumenCapsula(tema: TemaBiblioteca): string {
   return partes.join(" · ");
 }
 
+const DESTINO_COMIENZO = "__COMIENZO__";
+
+function convertirDestinoGlobal(destinoGlobal: string): {
+  seccionDestinoId: string | null;
+  posicionBloque: number | null;
+} {
+  if (!destinoGlobal) {
+    return { seccionDestinoId: null, posicionBloque: null };
+  }
+  if (destinoGlobal === DESTINO_COMIENZO) {
+    return { seccionDestinoId: null, posicionBloque: 0 };
+  }
+  return { seccionDestinoId: destinoGlobal, posicionBloque: null };
+}
+
 function TarjetaTemaArrastrable({
   tema,
   destinoGlobal,
@@ -62,7 +77,10 @@ function TarjetaTemaArrastrable({
   destinoGlobal: string;
   insertandoId: string | null;
   yaAgregado: boolean;
-  onInsertar: (temaId: string, seccionDestinoId: string | null) => void;
+  onInsertar: (
+    temaId: string,
+    destino: { seccionDestinoId: string | null; posicionBloque?: number | null }
+  ) => void;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `tema-biblioteca:${tema.id}`,
@@ -174,7 +192,7 @@ function TarjetaTemaArrastrable({
             tema={tema}
             ocupada={algunaOcupada}
             yaAgregado={yaAgregado}
-            onInsertar={() => onInsertar(tema.id, destinoGlobal || null)}
+            onInsertar={() => onInsertar(tema.id, convertirDestinoGlobal(destinoGlobal))}
           />
 
           <Button
@@ -182,7 +200,7 @@ function TarjetaTemaArrastrable({
             size="sm"
             variant={yaAgregado ? "outline" : "default"}
             disabled={algunaOcupada || yaAgregado}
-            onClick={() => onInsertar(tema.id, destinoGlobal || null)}
+            onClick={() => onInsertar(tema.id, convertirDestinoGlobal(destinoGlobal))}
             title={
               yaAgregado
                 ? "Este tema ya está incluido en el curso y no se puede duplicar"
@@ -370,7 +388,10 @@ export function BibliotecaTemasPanel({
   onCambiarDestinoGlobal: (id: string) => void;
   insertandoId: string | null;
   temasAgregadosIds: ReadonlySet<string>;
-  onInsertar: (temaId: string, seccionDestinoId: string | null) => void;
+  onInsertar: (
+    temaId: string,
+    destino: { seccionDestinoId: string | null; posicionBloque?: number | null }
+  ) => void;
   onCerrar: () => void;
 }) {
   const [consulta, setConsulta] = useState("");
@@ -395,7 +416,8 @@ export function BibliotecaTemasPanel({
             Biblioteca de Temas ({BIBLIOTECA_TEMAS.length})
           </p>
           <p className="text-xs text-muted-foreground">
-            Pulsa <strong>+ Agregar</strong> o arrastra una tarjeta al temario.
+            Arrastra a una zona punteada (<strong>al comienzo</strong>, <strong>entre bloques</strong>{" "}
+            o <strong>al final</strong>) o sobre un bloque, o pulsa <strong>+ Agregar</strong>.
           </p>
         </div>
 
@@ -411,14 +433,14 @@ export function BibliotecaTemasPanel({
         </Button>
       </div>
 
-      {/* Destino único arriba: limpia el ruido de repetir un selector en 24 tarjetas */}
+      {/* Destino único arriba: aclara con número exacto si va al final, al comienzo o dentro de un bloque */}
       {seccionesDestino.length > 0 && (
         <div className="space-y-1 rounded-2xl border border-border/70 bg-muted/20 p-2.5">
           <label
             htmlFor="destino-global-biblioteca"
             className="block text-[10px] font-bold tracking-wider text-muted-foreground uppercase"
           >
-            Al pulsar + Agregar, insertar en:
+            Al pulsar + Agregar, ubicar en:
           </label>
           <Select
             id="destino-global-biblioteca"
@@ -426,10 +448,13 @@ export function BibliotecaTemasPanel({
             onChange={(e) => onCambiarDestinoGlobal(e.target.value)}
             className="h-9 text-xs"
           >
-            <option value="">Crear como bloque nuevo</option>
-            {seccionesDestino.map((s) => (
+            <option value="">
+              Al final (como Bloque {String(seccionesDestino.length + 1).padStart(2, "0")})
+            </option>
+            <option value={DESTINO_COMIENZO}>Al comienzo (como Bloque 01)</option>
+            {seccionesDestino.map((s, idx) => (
               <option key={s.id} value={s.id}>
-                Dentro de: {s.titulo}
+                Dentro del Bloque {String(idx + 1).padStart(2, "0")}: {s.titulo}
               </option>
             ))}
           </Select>

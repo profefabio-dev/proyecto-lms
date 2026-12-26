@@ -9,7 +9,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 const txMock = {
-  secciones: { create: vi.fn() },
+  secciones: { create: vi.fn(), update: vi.fn() },
   contents: { create: vi.fn() },
   actividades: { create: vi.fn() },
   quizzes: { create: vi.fn() },
@@ -162,9 +162,70 @@ describe("insertarTemaBiblioteca (US68)", () => {
     expect(txMock.secciones.create).not.toHaveBeenCalled();
   });
 
+  it("inserta al comienzo (posicionBloque: 0) desplazando los bloques existentes", async () => {
+    (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { id: "sec-1", titulo: "Unidad 1", orden: 0 },
+      { id: "sec-2", titulo: "Unidad 2", orden: 1 },
+    ]);
+
+    const res = await insertarTemaBiblioteca({
+      courseId: "curso-1",
+      temaId: "python-variables-condicionales",
+      posicionBloque: 0,
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.resumen.numeroBloque).toBe(1);
+      expect(res.resumen.ubicacionTexto).toContain("al comienzo");
+    }
+    expect(txMock.secciones.update).toHaveBeenCalledWith({
+      where: { id: "sec-1" },
+      data: { orden: 1 },
+    });
+    expect(txMock.secciones.update).toHaveBeenCalledWith({
+      where: { id: "sec-2" },
+      data: { orden: 2 },
+    });
+    expect(txMock.secciones.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ orden: 0 }),
+      })
+    );
+  });
+
+  it("inserta entre bloques existentes (posicionBloque: 1) dejando el nuevo como Bloque 02", async () => {
+    (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { id: "sec-1", titulo: "Unidad 1", orden: 0 },
+      { id: "sec-2", titulo: "Unidad 2", orden: 1 },
+    ]);
+
+    const res = await insertarTemaBiblioteca({
+      courseId: "curso-1",
+      temaId: "python-variables-condicionales",
+      posicionBloque: 1,
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.resumen.numeroBloque).toBe(2);
+      expect(res.resumen.ubicacionTexto).toBe("como Bloque 02");
+    }
+    expect(txMock.secciones.update).toHaveBeenCalledTimes(1);
+    expect(txMock.secciones.update).toHaveBeenCalledWith({
+      where: { id: "sec-2" },
+      data: { orden: 2 },
+    });
+    expect(txMock.secciones.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ orden: 1 }),
+      })
+    );
+  });
+
   it("impide duplicar un tema que ya existe como bloque en el curso", async () => {
     (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
-      { titulo: "Algoritmos y pensamiento paso a paso", orden: 0 },
+      { id: "sec-1", titulo: "Algoritmos y pensamiento paso a paso", orden: 0 },
     ]);
 
     const res = await insertarTemaBiblioteca({
@@ -181,7 +242,7 @@ describe("insertarTemaBiblioteca (US68)", () => {
 
   it("impide duplicar un tema aunque se haya agregado antes dentro de otro bloque", async () => {
     (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
-      { titulo: "Unidad 1", orden: 0 },
+      { id: "sec-1", titulo: "Unidad 1", orden: 0 },
     ]);
     (prisma.contents.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
       { titulo: "Variables: cajas con nombre para guardar información", orden: 0 },

@@ -28,17 +28,22 @@ const insertarTemaSchema = z.object({
   courseId: z.string().min(1, "Curso inválido"),
   temaId: z.string().min(1, "Tema inválido"),
   seccionDestinoId: z.string().nullable().optional(),
+  posicionBloque: z.number().int().min(0).nullable().optional(),
 });
 
 export type ResumenInsercionTema = {
   seccionId: string;
+  numeroBloque: number;
   temaTitulo: string;
   bloqueTitulo: string;
   bloqueNuevo: boolean;
+  ubicacionTexto: string;
   leccionesCreadas: number;
   titulosLecciones: string[];
   actividadCreada: boolean;
+  actividadTitulo: string | null;
   quizCreado: boolean;
+  quizTitulo: string | null;
   terminosAgregados: number;
 };
 
@@ -50,6 +55,7 @@ export async function insertarTemaBiblioteca(entrada: {
   courseId: string;
   temaId: string;
   seccionDestinoId?: string | null;
+  posicionBloque?: number | null;
 }): Promise<ResultadoInsertarTema> {
   const parsed = insertarTemaSchema.safeParse(entrada);
   if (!parsed.success) {
@@ -58,6 +64,7 @@ export async function insertarTemaBiblioteca(entrada: {
 
   const { courseId, temaId } = parsed.data;
   const seccionDestinoPedida = parsed.data.seccionDestinoId?.trim() || null;
+  const posicionBloquePedida = parsed.data.posicionBloque ?? null;
 
   const tema = buscarTemaPorId(temaId);
   if (!tema) {
@@ -111,8 +118,8 @@ export async function insertarTemaBiblioteca(entrada: {
     ] = await Promise.all([
       prisma.secciones.findMany({
         where: { courseId },
-        orderBy: { orden: "desc" },
-        select: { titulo: true, orden: true },
+        orderBy: { orden: "asc" },
+        select: { id: true, titulo: true, orden: true },
       }),
       prisma.contents.findMany({
         where: { courseId },
@@ -149,7 +156,6 @@ export async function insertarTemaBiblioteca(entrada: {
       };
     }
 
-    const ultimaSeccion = seccionesCurso[0] ?? null;
     const ultimoContenido = contenidosCurso[0] ?? null;
 
     const existentes = glosarioActual.map((g) => g.termino);
@@ -170,17 +176,51 @@ export async function insertarTemaBiblioteca(entrada: {
       let seccionId: string;
       let bloqueTitulo: string;
       let bloqueNuevo = false;
+      let numeroBloque = 1;
+      let ubicacionTexto = "";
 
       if (seccionDestinoExistente) {
         seccionId = seccionDestinoExistente.id;
         bloqueTitulo = seccionDestinoExistente.titulo;
+        const idxExistente = seccionesCurso.findIndex((s) => s.id === seccionDestinoExistente.id);
+        numeroBloque = idxExistente >= 0 ? idxExistente + 1 : 1;
+        const numTxt = String(numeroBloque).padStart(2, "0");
+        ubicacionTexto = `dentro del Bloque ${numTxt} («${bloqueTitulo}»)`;
       } else {
+        const totalPrevio = seccionesCurso.length;
+        const indiceInsercion =
+          posicionBloquePedida === null
+            ? totalPrevio
+            : Math.max(0, Math.min(posicionBloquePedida, totalPrevio));
+
+        // Si el docente eligió insertar al comienzo o entre dos bloques,
+        // normalizamos el `orden` contiguo de los bloques existentes para
+        // abrir exactamente la ranura elegida sin desordenar nada.
+        if (indiceInsercion < totalPrevio) {
+          for (let i = 0; i < totalPrevio; i += 1) {
+            const nuevoOrden = i < indiceInsercion ? i : i + 1;
+            if (seccionesCurso[i].orden !== nuevoOrden) {
+              await tx.secciones.update({
+                where: { id: seccionesCurso[i].id },
+                data: { orden: nuevoOrden },
+              });
+            }
+          }
+        }
+
+        const ordenNuevo =
+          indiceInsercion < totalPrevio
+            ? indiceInsercion
+            : totalPrevio === 0
+              ? 0
+              : Math.max(totalPrevio, seccionesCurso[totalPrevio - 1].orden + 1);
+
         const creada = await tx.secciones.create({
           data: {
             courseId,
             titulo: tema.titulo,
-            orden: (ultimaSeccion?.orden ?? -1) + 1,
-            esActual: ultimaSeccion === null,
+            orden: ordenNuevo,
+            esActual: totalPrevio === 0,
             color: tema.colorBloque,
             icono: tema.iconoBloque,
           },
@@ -189,6 +229,17 @@ export async function insertarTemaBiblioteca(entrada: {
         seccionId = creada.id;
         bloqueTitulo = creada.titulo;
         bloqueNuevo = true;
+        numeroBloque = indiceInsercion + 1;
+        const numTxt = String(numeroBloque).padStart(2, "0");
+        if (totalPrevio === 0) {
+          ubicacionTexto = `como Bloque ${numTxt}`;
+        } else if (indiceInsercion === 0) {
+          ubicacionTexto = `al comienzo (Bloque ${numTxt})`;
+        } else if (indiceInsercion === totalPrevio) {
+          ubicacionTexto = `al final (Bloque ${numTxt})`;
+        } else {
+          ubicacionTexto = `como Bloque ${numTxt}`;
+        }
       }
 
       let ordenContenido = (ultimoContenido?.orden ?? -1) + 1;
@@ -279,13 +330,17 @@ export async function insertarTemaBiblioteca(entrada: {
 
       return {
         seccionId,
+        numeroBloque,
         temaTitulo: tema.titulo,
         bloqueTitulo,
         bloqueNuevo,
+        ubicacionTexto,
         leccionesCreadas: tema.lecciones.length,
         titulosLecciones: tema.lecciones.map((l) => l.titulo),
         actividadCreada,
+        actividadTitulo: tema.actividad?.titulo ?? null,
         quizCreado,
+        quizTitulo: tema.quiz?.titulo ?? null,
         terminosAgregados: terminosNuevos.length,
       };
     });
