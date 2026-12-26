@@ -278,6 +278,24 @@ function TextoImprimible({
           );
         }
 
+        if (bloque.tipo === "video") {
+          const urlWatch = construirUrlWatch(bloque.url) ?? bloque.url;
+          return (
+            <section key={indice} className="guia-recurso-ficha my-4">
+              <div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--bloque)]">
+                <PlayCircle className="size-4 shrink-0" aria-hidden="true" />
+                {bloque.titulo ?? "Video de apoyo"}
+              </div>
+              <p className="text-xs text-[#4a5168]">
+                Observa este video complementario desde la plataforma o en este enlace:
+              </p>
+              <p className="mt-1.5 break-all rounded-lg border border-[#dce1ee] bg-white px-3 py-1.5 font-mono text-[11px] text-[#161925]">
+                {urlWatch}
+              </p>
+            </section>
+          );
+        }
+
         return (
           <aside key={indice} className="guia-dato">
             <Lightbulb

@@ -10,7 +10,11 @@ import {
 
 vi.mock("@/lib/supabase/server");
 vi.mock("@/lib/prisma", () => ({
-  prisma: { users: { findUnique: vi.fn() }, courses: { create: vi.fn() } },
+  prisma: {
+    users: { findUnique: vi.fn() },
+    courses: { create: vi.fn() },
+    secciones: { createMany: vi.fn() },
+  },
 }));
 vi.mock("@/lib/supabase/storage", () => ({
   esTipoImagenPermitido: vi.fn(),
@@ -249,5 +253,36 @@ describe("crearCurso", () => {
 
     expect(resultado.success).toBe(false);
     expect(eliminarImagenCursoDeStorage).toHaveBeenCalledWith("abc-portada.png");
+  });
+
+  it("siembra los temas iniciales cuando el tutor elige una plantilla de libro (Paso 5)", async () => {
+    vi.mocked(createClient).mockResolvedValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "auth-1" } } }) },
+    } as any);
+    vi.mocked(prisma.users.findUnique).mockResolvedValue({ id: "u1", rol: "TUTOR" } as any);
+    vi.mocked(prisma.courses.create).mockResolvedValue({ id: "curso-steam" } as any);
+
+    const resultado = await crearCurso(
+      null,
+      buildFormData({ ...datosValidos, plantilla: "proyecto_steam" })
+    );
+
+    expect(resultado.success).toBe(true);
+    expect(prisma.secciones.createMany).toHaveBeenCalledWith({
+      data: expect.arrayContaining([
+        expect.objectContaining({
+          courseId: "curso-steam",
+          titulo: "Explora el problema",
+          orden: 0,
+          esActual: true,
+        }),
+        expect.objectContaining({
+          courseId: "curso-steam",
+          titulo: "Evalúa y presenta",
+          orden: 3,
+          esActual: false,
+        }),
+      ]),
+    });
   });
 });

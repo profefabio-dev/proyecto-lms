@@ -5,7 +5,11 @@ import { z } from "zod";
 import { Rol, TipoContenido, TipoEntrega } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { buscarTemaPorId, temaYaEstaEnCurso } from "@/lib/biblioteca-temas";
+import {
+  buscarTemaPorId,
+  temaYaEstaEnCurso,
+  type TemaBiblioteca,
+} from "@/lib/biblioteca-temas";
 import { terminoRepetido } from "@/lib/glosario";
 
 /**
@@ -355,6 +359,337 @@ export async function insertarTemaBiblioteca(entrada: {
     return {
       success: false,
       error: "No se pudo insertar el tema en el curso. Intenta de nuevo.",
+    };
+  }
+}
+
+const insertarVariosTemasSchema = z.object({
+  courseId: z.string().min(1, "Curso inválido"),
+  temaIds: z
+    .array(z.string().min(1))
+    .min(1, "Selecciona al menos un tema.")
+    .max(12, "Puedes agregar hasta 12 temas a la vez."),
+  alComienzo: z.boolean().optional(),
+});
+
+export type TemaInsertadoEnLote = {
+  temaId: string;
+  seccionId: string;
+  temaTitulo: string;
+  numeroBloque: number;
+  titulosLecciones: string[];
+  actividadTitulo: string | null;
+  quizTitulo: string | null;
+};
+
+export type ResumenInsercionLoteTemas = {
+  temasInsertados: TemaInsertadoEnLote[];
+  temasOmitidos: string[];
+  totalLecciones: number;
+  totalActividades: number;
+  totalQuizzes: number;
+  totalTerminosGlosario: number;
+  alComienzo: boolean;
+};
+
+export type ResultadoInsertarVariosTemas =
+  | { success: true; resumen: ResumenInsercionLoteTemas }
+  | { success: false; error: string };
+
+/**
+ * Paso 2 (Catálogo Amplio multi-selección) — inserta varios temas de la
+ * biblioteca como nuevos capítulos del curso en una sola transacción.
+ *
+ * Respeta las mismas garantías de seguridad que `insertarTemaBiblioteca`:
+ *   - Solo TUTOR dueño del curso.
+ *   - Todos los `temaIds` deben existir en la lista cerrada `BIBLIOTECA_TEMAS`.
+ *   - Omite en el servidor cualquier tema que ya esté presente en el curso
+ *     (Regla 9) y deduplica términos de glosario contra el curso y dentro
+ *     del propio lote.
+ */
+export async function insertarVariosTemasBiblioteca(entrada: {
+  courseId: string;
+  temaIds: string[];
+  alComienzo?: boolean;
+}): Promise<ResultadoInsertarVariosTemas> {
+  const parsed = insertarVariosTemasSchema.safeParse(entrada);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+  }
+
+  const { courseId, alComienzo = false } = parsed.data;
+  const idsUnicos = Array.from(new Set(parsed.data.temaIds));
+
+  const temasSolicitados = idsUnicos.map((id) => buscarTemaPorId(id));
+  if (temasSolicitados.some((t) => !t)) {
+    return { success: false, error: "Uno de los temas seleccionados no existe en la biblioteca." };
+  }
+
+  const temasValidos = temasSolicitados.filter(
+    (t): t is NonNullable<typeof t> => t !== undefined
+  );
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Debes iniciar sesión para realizar esta acción." };
+  }
+
+  const usuarioActual = await prisma.users.findUnique({ where: { authId: user.id } });
+  if (!usuarioActual || usuarioActual.rol !== Rol.TUTOR) {
+    return { success: false, error: "Solo un tutor puede agregar temas a un curso." };
+  }
+
+  const curso = await prisma.courses.findUnique({
+    where: { id: courseId },
+    select: { id: true, tutorId: true },
+  });
+
+  if (!curso || curso.tutorId !== usuarioActual.id) {
+    return { success: false, error: "Este curso no existe o no te pertenece." };
+  }
+
+  try {
+    const [
+      seccionesCurso,
+      contenidosCurso,
+      ultimaActividad,
+      ultimoQuiz,
+      glosarioActual,
+    ] = await Promise.all([
+      prisma.secciones.findMany({
+        where: { courseId },
+        orderBy: { orden: "asc" },
+        select: { id: true, titulo: true, orden: true },
+      }),
+      prisma.contents.findMany({
+        where: { courseId },
+        orderBy: { orden: "desc" },
+        select: { titulo: true, orden: true },
+      }),
+      prisma.actividades.findFirst({
+        where: { courseId },
+        orderBy: { orden: "desc" },
+        select: { orden: true },
+      }),
+      prisma.quizzes.findFirst({
+        where: { courseId },
+        orderBy: { orden: "desc" },
+        select: { orden: true },
+      }),
+      prisma.glosario.findMany({
+        where: { courseId },
+        select: { termino: true },
+      }),
+    ]);
+
+    const inventario = {
+      titulosBloques: seccionesCurso.map((s) => s.titulo),
+      titulosLecciones: contenidosCurso.map((c) => c.titulo),
+    };
+
+    const temasNuevos: TemaBiblioteca[] = [];
+    const temasOmitidos: string[] = [];
+    for (const tema of temasValidos) {
+      if (temaYaEstaEnCurso(tema, inventario)) {
+        temasOmitidos.push(tema.titulo);
+      } else {
+        temasNuevos.push(tema);
+      }
+    }
+
+    if (temasNuevos.length === 0) {
+      return {
+        success: false,
+        error: "Todos los temas seleccionados ya están incluidos en este curso.",
+      };
+    }
+
+    const glosarioExistente = glosarioActual.map((g) => g.termino);
+    const terminosPorInsertar: { termino: string; definicion: string }[] = [];
+    for (const tema of temasNuevos) {
+      for (const item of tema.glosario) {
+        if (
+          !terminoRepetido(item.termino, glosarioExistente) &&
+          !terminoRepetido(
+            item.termino,
+            terminosPorInsertar.map((t) => t.termino)
+          )
+        ) {
+          terminosPorInsertar.push(item);
+        }
+      }
+    }
+
+    const resumen = await prisma.$transaction(async (tx) => {
+      const totalPrevio = seccionesCurso.length;
+      const cantidadNueva = temasNuevos.length;
+
+      // Si el docente pide agregarlos al comienzo, corremos los temas existentes
+      // hacia abajo dejando exactamente `0 .. cantidadNueva - 1` libres.
+      if (alComienzo && totalPrevio > 0) {
+        for (let i = 0; i < totalPrevio; i += 1) {
+          const nuevoOrden = i + cantidadNueva;
+          if (seccionesCurso[i].orden !== nuevoOrden) {
+            await tx.secciones.update({
+              where: { id: seccionesCurso[i].id },
+              data: { orden: nuevoOrden },
+            });
+          }
+        }
+      }
+
+      const ordenBaseSeccion = alComienzo
+        ? 0
+        : totalPrevio === 0
+          ? 0
+          : Math.max(totalPrevio, seccionesCurso[totalPrevio - 1].orden + 1);
+
+      let ordenContenido = (contenidosCurso[0]?.orden ?? -1) + 1;
+      let ordenActividad = (ultimaActividad?.orden ?? -1) + 1;
+      let ordenQuiz = (ultimoQuiz?.orden ?? -1) + 1;
+
+      const temasInsertados: TemaInsertadoEnLote[] = [];
+      let totalLecciones = 0;
+      let totalActividades = 0;
+      let totalQuizzes = 0;
+
+      for (let idxTema = 0; idxTema < temasNuevos.length; idxTema += 1) {
+        const tema = temasNuevos[idxTema];
+        const creada = await tx.secciones.create({
+          data: {
+            courseId,
+            titulo: tema.titulo,
+            orden: ordenBaseSeccion + idxTema,
+            esActual: totalPrevio === 0 && idxTema === 0,
+            color: tema.colorBloque,
+            icono: tema.iconoBloque,
+          },
+          select: { id: true, titulo: true },
+        });
+
+        for (const leccion of tema.lecciones) {
+          await tx.contents.create({
+            data: {
+              courseId,
+              seccionId: creada.id,
+              titulo: leccion.titulo,
+              descripcion: leccion.descripcion,
+              tipo: leccion.tipo as TipoContenido,
+              contenido: leccion.contenido,
+              orden: ordenContenido,
+              visible: true,
+            },
+          });
+          ordenContenido += 1;
+          totalLecciones += 1;
+        }
+
+        if (tema.actividad) {
+          await tx.actividades.create({
+            data: {
+              courseId,
+              seccionId: creada.id,
+              titulo: tema.actividad.titulo,
+              descripcion: tema.actividad.descripcion,
+              instrucciones: tema.actividad.instrucciones,
+              puntajeMaximo: tema.actividad.puntajeMaximo,
+              tipoEntrega: TipoEntrega.AMBOS,
+              visible: true,
+              orden: ordenActividad,
+            },
+          });
+          ordenActividad += 1;
+          totalActividades += 1;
+        }
+
+        if (tema.quiz) {
+          const quiz = await tx.quizzes.create({
+            data: {
+              courseId,
+              seccionId: creada.id,
+              titulo: tema.quiz.titulo,
+              descripcion: tema.quiz.descripcion,
+              intentosMaximos: tema.quiz.intentosMaximos,
+              visible: true,
+              orden: ordenQuiz,
+            },
+            select: { id: true },
+          });
+          ordenQuiz += 1;
+          totalQuizzes += 1;
+
+          for (let i = 0; i < tema.quiz.preguntas.length; i += 1) {
+            const preg = tema.quiz.preguntas[i];
+            const preguntaCreada = await tx.preguntasQuiz.create({
+              data: {
+                quizId: quiz.id,
+                enunciado: preg.enunciado,
+                orden: i,
+              },
+              select: { id: true },
+            });
+
+            for (let j = 0; j < preg.opciones.length; j += 1) {
+              const opc = preg.opciones[j];
+              await tx.opcionesQuiz.create({
+                data: {
+                  preguntaId: preguntaCreada.id,
+                  texto: opc.texto,
+                  esCorrecta: opc.esCorrecta,
+                  orden: j,
+                },
+              });
+            }
+          }
+        }
+
+        const numeroBloque = alComienzo ? idxTema + 1 : totalPrevio + idxTema + 1;
+        temasInsertados.push({
+          temaId: tema.id,
+          seccionId: creada.id,
+          temaTitulo: tema.titulo,
+          numeroBloque,
+          titulosLecciones: tema.lecciones.map((l) => l.titulo),
+          actividadTitulo: tema.actividad?.titulo ?? null,
+          quizTitulo: tema.quiz?.titulo ?? null,
+        });
+      }
+
+      for (const item of terminosPorInsertar) {
+        await tx.glosario.create({
+          data: {
+            courseId,
+            termino: item.termino,
+            definicion: item.definicion,
+          },
+        });
+      }
+
+      return {
+        temasInsertados,
+        temasOmitidos,
+        totalLecciones,
+        totalActividades,
+        totalQuizzes,
+        totalTerminosGlosario: terminosPorInsertar.length,
+        alComienzo,
+      };
+    });
+
+    revalidatePath(`/tutor/cursos/${courseId}`);
+    revalidatePath(`/estudiante/cursos/${courseId}`);
+    revalidatePath(`/estudiante/cursos/${courseId}/glosario`);
+
+    return { success: true, resumen };
+  } catch (error) {
+    console.error("Error insertando lote de temas de biblioteca:", error);
+    return {
+      success: false,
+      error: "No se pudieron insertar los temas seleccionados. Intenta de nuevo.",
     };
   }
 }

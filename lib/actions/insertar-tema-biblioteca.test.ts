@@ -31,7 +31,10 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { insertarTemaBiblioteca } from "./insertar-tema-biblioteca";
+import {
+  insertarTemaBiblioteca,
+  insertarVariosTemasBiblioteca,
+} from "./insertar-tema-biblioteca";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -252,6 +255,97 @@ describe("insertarTemaBiblioteca (US68)", () => {
     const res = await insertarTemaBiblioteca({
       courseId: "curso-1",
       temaId: "python-variables-condicionales",
+    });
+
+    expect(res).toMatchObject({ success: false });
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("insertarVariosTemasBiblioteca (Catálogo Amplio multi-selección)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockTutor("tutor-1");
+    (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    (prisma.contents.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    (prisma.actividades.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    (prisma.quizzes.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    (prisma.glosario.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    let secCount = 0;
+    txMock.secciones.create.mockImplementation(async ({ data }: { data: { titulo: string } }) => {
+      secCount += 1;
+      return { id: `sec-lote-${secCount}`, titulo: data.titulo };
+    });
+    txMock.quizzes.create.mockResolvedValue({ id: "quiz-lote" });
+    txMock.preguntasQuiz.create.mockResolvedValue({ id: "preg-lote" });
+  });
+
+  it("inserta varios temas en una sola transacción y devuelve conteos reales", async () => {
+    const res = await insertarVariosTemasBiblioteca({
+      courseId: "curso-1",
+      temaIds: ["algoritmos-vida-diaria", "python-variables-condicionales"],
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.resumen.temasInsertados).toHaveLength(2);
+      expect(res.resumen.temasInsertados.map((t) => t.numeroBloque)).toEqual([1, 2]);
+      expect(res.resumen.temasOmitidos).toEqual([]);
+      expect(res.resumen.totalLecciones).toBeGreaterThanOrEqual(4);
+    }
+    expect(txMock.secciones.create).toHaveBeenCalledTimes(2);
+    expect(revalidatePath).toHaveBeenCalledWith("/tutor/cursos/curso-1");
+  });
+
+  it("omite automáticamente los temas que ya existen en el curso y solo inserta los nuevos", async () => {
+    (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { id: "sec-1", titulo: "Algoritmos y pensamiento paso a paso", orden: 0 },
+    ]);
+
+    const res = await insertarVariosTemasBiblioteca({
+      courseId: "curso-1",
+      temaIds: ["algoritmos-vida-diaria", "python-variables-condicionales"],
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.resumen.temasInsertados).toHaveLength(1);
+      expect(res.resumen.temasInsertados[0].temaId).toBe("python-variables-condicionales");
+      expect(res.resumen.temasInsertados[0].numeroBloque).toBe(2);
+      expect(res.resumen.temasOmitidos).toEqual(["Algoritmos y pensamiento paso a paso"]);
+    }
+    expect(txMock.secciones.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("desplaza los temas existentes cuando el tutor elige insertar el lote al comienzo", async () => {
+    (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { id: "sec-1", titulo: "Unidad existente", orden: 0 },
+    ]);
+
+    const res = await insertarVariosTemasBiblioteca({
+      courseId: "curso-1",
+      temaIds: ["algoritmos-vida-diaria", "python-variables-condicionales"],
+      alComienzo: true,
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.resumen.temasInsertados.map((t) => t.numeroBloque)).toEqual([1, 2]);
+    }
+    expect(txMock.secciones.update).toHaveBeenCalledWith({
+      where: { id: "sec-1" },
+      data: { orden: 2 },
+    });
+  });
+
+  it("rechaza el lote si todos los temas seleccionados ya existen en el curso", async () => {
+    (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { id: "sec-1", titulo: "Algoritmos y pensamiento paso a paso", orden: 0 },
+    ]);
+
+    const res = await insertarVariosTemasBiblioteca({
+      courseId: "curso-1",
+      temaIds: ["algoritmos-vida-diaria"],
     });
 
     expect(res).toMatchObject({ success: false });

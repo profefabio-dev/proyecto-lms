@@ -1,20 +1,34 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Plus } from "lucide-react";
+import { Check, Plus, Sparkles } from "lucide-react";
 import { crearCurso } from "@/lib/actions/create-course";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CoverPicker } from "@/components/cover-picker";
 import { sugerirPortada } from "@/lib/portadas";
+import { PLANTILLAS_CURSO, type PlantillaCurso } from "@/lib/plantillas-curso";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Dialog, DialogTrigger, DialogContent, DialogClose } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
 const estadoInicial = null;
 
-const valoresIniciales = { titulo: "", descripcion: "", imagenUrl: "", estado: "BORRADOR" };
+const valoresIniciales: {
+  titulo: string;
+  descripcion: string;
+  imagenUrl: string;
+  estado: string;
+  plantilla: PlantillaCurso["id"];
+} = {
+  titulo: "",
+  descripcion: "",
+  imagenUrl: "",
+  estado: "BORRADOR",
+  plantilla: "en_blanco",
+};
 
 export function CreateCourseForm() {
   const [estado, accion, enviando] = useActionState(crearCurso, estadoInicial);
@@ -61,9 +75,11 @@ export function CreateCourseForm() {
 
       <DialogContent
         titulo="Crear curso"
-        descripcion="Queda guardado como borrador hasta que lo publiques."
+        descripcion="Queda guardado como borrador hasta que lo publiques. Puedes arrancar en blanco o con una estructura de temas lista."
+        className="sm:max-w-2xl"
       >
         <form action={accion} className="space-y-5">
+          <input type="hidden" name="plantilla" value={valores.plantilla} />
           <div className="space-y-2">
             <Label htmlFor="titulo">Título</Label>
             <Input
@@ -89,6 +105,54 @@ export function CreateCourseForm() {
                 setValores((actuales) => ({ ...actuales, descripcion: evento.target.value }))
               }
             />
+          </div>
+
+          {/* Paso 5 (Ola 2): estructura inicial opcional del libro */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+              <Label>Estructura inicial del libro (opcional)</Label>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {PLANTILLAS_CURSO.map((plantilla) => {
+                const activa = valores.plantilla === plantilla.id;
+                return (
+                  <button
+                    key={plantilla.id}
+                    type="button"
+                    aria-pressed={activa}
+                    onClick={() =>
+                      setValores((actuales) => ({ ...actuales, plantilla: plantilla.id }))
+                    }
+                    className={cn(
+                      "flex flex-col justify-between gap-2 rounded-2xl border p-3 text-left transition-colors",
+                      activa
+                        ? "border-primary bg-primary/8 ring-2 ring-primary/25"
+                        : "border-border/80 bg-background hover:border-primary/40"
+                    )}
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-heading text-xs font-bold text-foreground">
+                          {plantilla.nombre}
+                        </span>
+                        {activa && (
+                          <Check className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                        )}
+                      </div>
+                      <p className="text-[11px] leading-snug text-muted-foreground">
+                        {plantilla.descripcion}
+                      </p>
+                    </div>
+                    {plantilla.secciones.length > 0 && (
+                      <p className="truncate text-[10px] font-semibold text-primary/90">
+                        {plantilla.secciones.map((s) => s.titulo).join(" · ")}
+                      </p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* US58 (01/12/2026): la portada sale de la biblioteca y viene

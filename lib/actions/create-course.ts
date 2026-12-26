@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { conCodigoLibre } from "@/lib/codigo-unico";
 import { esPortadaDeBiblioteca, rutaDePortada } from "@/lib/portadas";
+import { seccionesDePlantilla } from "@/lib/plantillas-curso";
 import {
   esTipoImagenPermitido,
   subirImagenCursoAStorage,
@@ -118,6 +119,25 @@ export async function crearCurso(
         },
       })
     );
+
+    // Paso 5 (Ola 2): si el tutor eligió una plantilla de libro (4 periodos,
+    // Proyecto STEAM o Módulo práctico), sembramos sus temas iniciales.
+    const plantillaElegida = formData.get("plantilla");
+    const temasIniciales = seccionesDePlantilla(
+      typeof plantillaElegida === "string" ? plantillaElegida : null
+    );
+    if (temasIniciales.length > 0) {
+      await prisma.secciones.createMany({
+        data: temasIniciales.map((tema, idx) => ({
+          courseId: curso.id,
+          titulo: tema.titulo,
+          orden: idx,
+          esActual: idx === 0,
+          color: tema.color,
+          icono: tema.icono,
+        })),
+      });
+    }
 
     revalidatePath("/tutor/cursos");
 

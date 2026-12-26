@@ -57,6 +57,8 @@
  * dos cosas.
  */
 
+import { esUrlDeYoutubeValida } from "@/lib/youtube";
+
 export type OpcionDePregunta = {
   texto: string;
   correcta: boolean;
@@ -71,10 +73,11 @@ export type BloqueDeLeccion =
       explicacion: string | null;
     }
   | { tipo: "intentalo"; enunciado: string; reto: string; solucion: string | null }
-  | { tipo: "dato"; titulo: string | null; cuerpo: string };
+  | { tipo: "dato"; titulo: string | null; cuerpo: string }
+  | { tipo: "video"; titulo: string | null; url: string };
 
 /** Los nombres que se reconocen después de `:::`. */
-const NOMBRES = ["pregunta", "intentalo", "dato"] as const;
+const NOMBRES = ["pregunta", "intentalo", "dato", "video"] as const;
 
 type Nombre = (typeof NOMBRES)[number];
 
@@ -166,11 +169,41 @@ function leerDato(titulo: string, cuerpo: string[]): BloqueDeLeccion | null {
   return { tipo: "dato", titulo: titulo.length > 0 ? titulo : null, cuerpo: texto };
 }
 
+/**
+ * Permite incrustar un video de YouTube dentro de una lección de texto
+ * (combinando explicación + video + código + ejercicios en un solo subtema).
+ * Solo acepta URLs válidas de YouTube (`esUrlDeYoutubeValida`): si el enlace
+ * está mal escrito o es de otro dominio, vuelve a texto plano.
+ */
+function leerVideo(cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
+  const primeraLineaCuerpo = cuerpo.map((l) => l.trim()).find((l) => l.length > 0) ?? "";
+
+  if (esUrlDeYoutubeValida(primeraLineaCuerpo)) {
+    return {
+      tipo: "video",
+      titulo: cabecera.length > 0 ? cabecera : null,
+      url: primeraLineaCuerpo,
+    };
+  }
+
+  // También admite escribir la URL directo en la cabecera: `::: video https://youtu.be/...`
+  if (esUrlDeYoutubeValida(cabecera)) {
+    return {
+      tipo: "video",
+      titulo: primeraLineaCuerpo.length > 0 ? primeraLineaCuerpo : null,
+      url: cabecera,
+    };
+  }
+
+  return null;
+}
+
 function construir(nombre: Nombre, cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
   const enunciado = cabecera.trim();
 
   if (nombre === "pregunta") return leerPregunta(enunciado, cuerpo);
   if (nombre === "intentalo") return leerIntentalo(enunciado, cuerpo);
+  if (nombre === "video") return leerVideo(enunciado, cuerpo);
   return leerDato(enunciado, cuerpo);
 }
 

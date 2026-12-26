@@ -23,6 +23,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+  AlertCircle,
   CheckCircle2,
   ChevronDown,
   GripVertical,
@@ -37,6 +38,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { BloqueIcono } from "@/components/bloque-icono";
 import { EmptyState } from "@/components/empty-state";
 import { TutorContentItem, type TutorContentItemData } from "@/components/tutor-content-item";
@@ -51,6 +53,10 @@ import { CreateQuizForm } from "@/components/create-quiz-form";
 import { RenameSectionForm } from "@/components/rename-section-form";
 import { SectionAppearanceForm } from "@/components/section-appearance-form";
 import { SectionControls } from "@/components/section-controls";
+import {
+  DuplicateSectionControls,
+  type CursoDestinoResumen,
+} from "@/components/duplicate-section-controls";
 import { DeleteEvaluacionForm } from "@/components/delete-evaluacion-form";
 import { claseColorBloque } from "@/lib/bloques";
 import { ESTILO_HITO } from "@/lib/content-type-icon";
@@ -58,7 +64,10 @@ import {
   moverYReordenarLeccion,
   reordenarBloques,
 } from "@/lib/actions/reordenar-temario";
+import { crearSeccion } from "@/lib/actions/create-section";
+import { crearContenidoTexto } from "@/lib/actions/create-text-content";
 import { detectarColisionTemario, resolverDestinoTema } from "@/lib/dnd-temario";
+import { calcularSaludCurso } from "@/lib/salud-curso";
 import { cn } from "@/lib/utils";
 
 export type TutorActividadItem = {
@@ -166,6 +175,181 @@ function TarjetaInsercionProvisional({
         <p className="truncate font-heading text-base font-bold text-foreground">{tituloTema}</p>
       </div>
     </div>
+  );
+}
+
+/**
+ * Paso 3 (Ola 1) — bosquejo rápido de un nuevo Tema en una sola línea (estilo
+ * Notion / Teachable): escribe el título y pulsa Enter sin abrir modales.
+ */
+function FormularioTemaRapido({
+  courseId,
+  siguienteNumero,
+}: {
+  courseId: string;
+  siguienteNumero: number;
+}) {
+  const [titulo, setTitulo] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [creando, startTransition] = useTransition();
+
+  const enviar = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const limpio = titulo.trim();
+    if (limpio.length < 3) {
+      setError("Escribe al menos 3 caracteres para el título del tema.");
+      return;
+    }
+
+    setError(null);
+    const datos = new FormData();
+    datos.set("courseId", courseId);
+    datos.set("titulo", limpio);
+
+    startTransition(async () => {
+      const res = await crearSeccion(null, datos);
+      if (!res.success) {
+        setError(res.error);
+        return;
+      }
+      setTitulo("");
+    });
+  };
+
+  const numTxt = String(siguienteNumero).padStart(2, "0");
+
+  return (
+    <form
+      onSubmit={enviar}
+      className="space-y-1.5 rounded-2xl border border-dashed border-border/80 bg-muted/15 p-3 transition-colors focus-within:border-primary/60 focus-within:bg-card"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="shrink-0 rounded-xl bg-muted px-2.5 py-1.5 font-mono text-[11px] font-bold text-muted-foreground">
+          Tema {numTxt}
+        </span>
+        <Input
+          type="text"
+          value={titulo}
+          onChange={(e) => {
+            setTitulo(e.target.value);
+            if (error) setError(null);
+          }}
+          disabled={creando}
+          placeholder="Bosquejo rápido: escribe el título de un nuevo tema y pulsa Enter…"
+          aria-label="Título rápido para nuevo tema"
+          className="h-10 min-w-0 flex-1 border-transparent bg-transparent text-sm shadow-none focus-visible:border-primary/40"
+        />
+        <Button
+          type="submit"
+          size="sm"
+          variant="secondary"
+          disabled={creando || titulo.trim().length < 3}
+          className="min-h-10 shrink-0 gap-1.5 px-3 text-xs font-bold"
+        >
+          {creando ? (
+            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Plus className="size-3.5 text-primary" aria-hidden="true" />
+          )}
+          {creando ? "Creando…" : "Agregar tema"}
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="px-1 text-xs text-destructive">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/**
+ * Paso 3 (Ola 1) — bosquejo rápido de un Subtema (lectura base editable) dentro
+ * de un Tema con solo escribir su título y pulsar Enter.
+ */
+function FormularioSubtemaRapido({
+  courseId,
+  seccionId,
+  codigoSiguiente,
+}: {
+  courseId: string;
+  seccionId: string;
+  codigoSiguiente: string;
+}) {
+  const [titulo, setTitulo] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [creando, startTransition] = useTransition();
+
+  const enviar = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const limpio = titulo.trim();
+    if (limpio.length < 2) {
+      setError("Escribe un título breve para el subtema.");
+      return;
+    }
+
+    setError(null);
+    const datos = new FormData();
+    datos.set("courseId", courseId);
+    datos.set("seccionId", seccionId);
+    datos.set("titulo", limpio);
+    datos.set(
+      "contenido",
+      `## ${limpio}\n\nBorrador inicial. Pulsa **Editar** para redactar el contenido o insertar videos, código y preguntas rápidas.`
+    );
+
+    startTransition(async () => {
+      const res = await crearContenidoTexto(null, datos);
+      if (!res.success) {
+        setError(res.error);
+        return;
+      }
+      setTitulo("");
+    });
+  };
+
+  return (
+    <form
+      onSubmit={enviar}
+      className="space-y-1 rounded-2xl border border-dashed border-border/70 bg-muted/10 px-3 py-2 transition-colors focus-within:border-primary/50 focus-within:bg-background"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="shrink-0 font-mono text-[11px] font-bold text-muted-foreground">
+          {codigoSiguiente}
+        </span>
+        <Input
+          type="text"
+          value={titulo}
+          onChange={(e) => {
+            setTitulo(e.target.value);
+            if (error) setError(null);
+          }}
+          disabled={creando}
+          placeholder="Bosquejo rápido: escribe un subtema y pulsa Enter (luego lo editas)…"
+          aria-label={`Agregar subtema ${codigoSiguiente} rápido`}
+          className="h-9 min-w-0 flex-1 border-transparent bg-transparent text-xs shadow-none focus-visible:border-primary/40"
+        />
+        <Button
+          type="submit"
+          size="xs"
+          variant="ghost"
+          disabled={creando || titulo.trim().length < 2}
+          className="min-h-8 shrink-0 gap-1 px-2.5 text-xs font-bold text-primary hover:bg-primary/10"
+        >
+          {creando ? (
+            <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+          ) : (
+            <Plus className="size-3.5" aria-hidden="true" />
+          )}
+          {creando ? "Creando…" : "Subtema"}
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="px-1 text-[11px] text-destructive">
+          {error}
+        </p>
+      )}
+    </form>
   );
 }
 
@@ -351,6 +535,7 @@ function SortableBloqueCard({
   recienAgregado,
   insertandoEnEsteBloque,
   titulosRecienAgregados,
+  otrosCursos,
   onAbrirBibliotecaParaBloque,
 }: {
   courseId: string;
@@ -366,6 +551,7 @@ function SortableBloqueCard({
   recienAgregado: boolean;
   insertandoEnEsteBloque?: string | null;
   titulosRecienAgregados?: ReadonlySet<string>;
+  otrosCursos: CursoDestinoResumen[];
   onAbrirBibliotecaParaBloque?: (seccionId: string) => void;
 }) {
   const [mostrarAgregar, setMostrarAgregar] = useState(false);
@@ -589,6 +775,7 @@ function SortableBloqueCard({
                   estado={bloque.estado}
                   esActual={bloque.esActual}
                 />
+                <DuplicateSectionControls seccionId={bloque.id} otrosCursos={otrosCursos} />
               </div>
             </details>
           </div>
@@ -673,8 +860,8 @@ function SortableBloqueCard({
           >
             {bloque.lecciones.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-border/70 bg-muted/15 px-4 py-5 text-center text-xs text-muted-foreground">
-                Aún no hay lecciones en este bloque. Usa <strong>Agregar contenido</strong>, arrastra
-                una lección de otro bloque o suelta un tema de la biblioteca.
+                Aún no hay subtemas en este tema. Usa <strong>Agregar subtema</strong>, escribe uno
+                rápido abajo o suelta un tema de la biblioteca.
               </p>
             ) : (
               <ul className="space-y-3">
@@ -696,6 +883,12 @@ function SortableBloqueCard({
               </ul>
             )}
           </SortableContext>
+
+          <FormularioSubtemaRapido
+            courseId={courseId}
+            seccionId={bloque.id}
+            codigoSiguiente={`${indiceBloque + 1}.${bloque.lecciones.length + 1}`}
+          />
 
           {/* HITOS EVALUABLES INTEGRADOS EN EL MISMO BLOQUE (espejo de la vista estudiante) */}
           {hayHitos && (
@@ -873,6 +1066,7 @@ export function TutorBlocksWorkshop({
   bloqueDestacadoId,
   titulosRecienAgregados,
   insercionEnCurso,
+  otrosCursos = [],
   modoVista = "detallado",
   onCambiarModoVista,
   alSoltarTemaDeBiblioteca,
@@ -897,6 +1091,8 @@ export function TutorBlocksWorkshop({
   titulosRecienAgregados?: ReadonlySet<string>;
   /** Estado optimista inmediato al soltar o agregar un tema (evita sensación de rebote). */
   insercionEnCurso?: InsercionTemaEnCurso | null;
+  /** Otros cursos propios del tutor para copiarles un tema (Paso 4). */
+  otrosCursos?: CursoDestinoResumen[];
   /** Vista del libro: "indice" (capítulos compactos con 1.1, 1.2) o "detallado". */
   modoVista?: "indice" | "detallado";
   onCambiarModoVista?: (modo: "indice" | "detallado") => void;
@@ -1189,6 +1385,8 @@ export function TutorBlocksWorkshop({
     sueltos.actividades.length > 0 ||
     sueltos.quizzes.length > 0;
 
+  const salud = calcularSaludCurso(bloques, sueltos);
+
   return (
     <DndContext
       sensors={sensors}
@@ -1286,6 +1484,88 @@ export function TutorBlocksWorkshop({
 
           {avisoExterno}
 
+          {/* Paso 3: Barra serena de «Salud del curso» */}
+          {(salud.totalTemas > 0 || salud.totalSubtemas > 0) && (
+            <div
+              aria-label="Resumen de estado del curso"
+              className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-border/70 bg-card/70 px-4 py-2.5 text-xs"
+            >
+              <div className="flex flex-wrap items-center gap-2 font-medium text-muted-foreground">
+                <span className="font-semibold text-foreground">
+                  {salud.totalTemas} {salud.totalTemas === 1 ? "tema" : "temas"}
+                </span>
+                <span>·</span>
+                <span>
+                  {salud.totalSubtemas} {salud.totalSubtemas === 1 ? "subtema" : "subtemas"}
+                </span>
+                {salud.totalTareas > 0 && (
+                  <>
+                    <span>·</span>
+                    <span>
+                      {salud.totalTareas} {salud.totalTareas === 1 ? "tarea" : "tareas"}
+                    </span>
+                  </>
+                )}
+                {salud.totalEvaluaciones > 0 && (
+                  <>
+                    <span>·</span>
+                    <span>
+                      {salud.totalEvaluaciones}{" "}
+                      {salud.totalEvaluaciones === 1 ? "evaluación" : "evaluaciones"}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {salud.listoParaEstudiantes ? (
+                  <Badge variant="success" className="gap-1 text-[11px] font-semibold">
+                    <CheckCircle2 className="size-3" aria-hidden="true" />
+                    Índice listo para estudiantes
+                  </Badge>
+                ) : (
+                  <>
+                    {salud.temasOcultos > 0 && (
+                      <Badge variant="secondary" className="text-[11px]">
+                        {salud.temasOcultos}{" "}
+                        {salud.temasOcultos === 1 ? "tema oculto" : "temas ocultos"}
+                      </Badge>
+                    )}
+                    {salud.subtemasOcultos > 0 && (
+                      <Badge variant="secondary" className="text-[11px]">
+                        {salud.subtemasOcultos}{" "}
+                        {salud.subtemasOcultos === 1 ? "subtema oculto" : "subtemas ocultos"}
+                      </Badge>
+                    )}
+                    {salud.evaluacionesOcultas > 0 && (
+                      <Badge variant="secondary" className="text-[11px]">
+                        {salud.evaluacionesOcultas}{" "}
+                        {salud.evaluacionesOcultas === 1
+                          ? "evaluación oculta"
+                          : "evaluaciones ocultas"}
+                      </Badge>
+                    )}
+                    {salud.temasVacios > 0 && (
+                      <Badge variant="warning" className="gap-1 text-[11px]">
+                        <AlertCircle className="size-3" aria-hidden="true" />
+                        {salud.temasVacios}{" "}
+                        {salud.temasVacios === 1 ? "tema vacío" : "temas vacíos"}
+                      </Badge>
+                    )}
+                    {salud.temasSinEvaluacion > 0 && (
+                      <Badge variant="outline" className="text-[11px] text-muted-foreground">
+                        {salud.temasSinEvaluacion}{" "}
+                        {salud.temasSinEvaluacion === 1
+                          ? "tema sin evaluación"
+                          : "temas sin evaluación"}
+                      </Badge>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
           {bloques.length === 0 && !haySueltos ? (
             <div className="space-y-4">
               {posicionInsercionProvisional === 0 && insercionEnCurso ? (
@@ -1307,6 +1587,7 @@ export function TutorBlocksWorkshop({
                 icon={Inbox}
                 message="Este curso aún no tiene temas ni subtemas. Crea tu primer tema o inserta uno listo de la biblioteca."
               />
+              <FormularioTemaRapido courseId={courseId} siguienteNumero={1} />
               <div className="flex flex-wrap justify-center gap-2">
                 <CreateTextContentForm courseId={courseId} />
                 <CreateVideoContentForm courseId={courseId} />
@@ -1360,6 +1641,7 @@ export function TutorBlocksWorkshop({
                             : null
                         }
                         titulosRecienAgregados={titulosRecienAgregados}
+                        otrosCursos={otrosCursos}
                         onAbrirBibliotecaParaBloque={alAbrirBibliotecaParaBloque}
                       />
 
@@ -1403,6 +1685,10 @@ export function TutorBlocksWorkshop({
                     variante={bloques.length === 0 ? "vacio" : "final"}
                   />
                 )}
+
+                <div className="mt-4">
+                  <FormularioTemaRapido courseId={courseId} siguienteNumero={bloques.length + 1} />
+                </div>
               </div>
             </SortableContext>
           )}

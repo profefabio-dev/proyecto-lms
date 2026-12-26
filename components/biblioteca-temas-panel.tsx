@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import {
   Check,
@@ -398,6 +398,7 @@ export function BibliotecaTemasPanel({
   onCambiarDestinoGlobal,
   insertandoId,
   temasAgregadosIds,
+  botonCatalogoAmplio,
   onInsertar,
   onCerrar,
 }: {
@@ -406,6 +407,7 @@ export function BibliotecaTemasPanel({
   onCambiarDestinoGlobal: (id: string) => void;
   insertandoId: string | null;
   temasAgregadosIds: ReadonlySet<string>;
+  botonCatalogoAmplio?: ReactNode;
   onInsertar: (
     temaId: string,
     destino: { seccionDestinoId: string | null; posicionBloque?: number | null }
@@ -451,6 +453,8 @@ export function BibliotecaTemasPanel({
           <X className="size-4" aria-hidden="true" />
         </Button>
       </div>
+
+      {botonCatalogoAmplio && <div>{botonCatalogoAmplio}</div>}
 
       {/* Destino único arriba: aclara si se agrega como nuevo Tema o como Subtemas de un tema existente */}
       {seccionesDestino.length > 0 && (

@@ -118,6 +118,36 @@ describe("dato curioso", () => {
   });
 });
 
+describe("video de apoyo (YouTube embebido en lectura)", () => {
+  it("lee título en cabecera y URL de YouTube en el cuerpo", () => {
+    const [bloque] = partirEnBloques(
+      "::: video Explicación de variables\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\n:::"
+    );
+
+    expect(bloque).toEqual({
+      tipo: "video",
+      titulo: "Explicación de variables",
+      url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    });
+  });
+
+  it("acepta URL de YouTube directo en la cabecera", () => {
+    const [bloque] = partirEnBloques("::: video https://youtu.be/dQw4w9WgXcQ\n:::");
+
+    expect(bloque).toEqual({
+      tipo: "video",
+      titulo: null,
+      url: "https://youtu.be/dQw4w9WgXcQ",
+    });
+  });
+
+  it("rechaza enlaces que no sean de YouTube y los devuelve como texto plano", () => {
+    const texto = "::: video Enlace ajeno\nhttps://ejemplo.com/video.mp4\n:::";
+
+    expect(partirEnBloques(texto)).toEqual([{ tipo: "markdown", texto }]);
+  });
+});
+
 describe("los saltos de línea de un formulario", () => {
   it("UN TEXTO CON \\r\\n se lee igual que uno con \\n", () => {
     // **Esta prueba existe por un defecto que llegó a producción.** Un

@@ -124,7 +124,15 @@ export default async function CursoDetallePage({
 
   // US47: cuántos docentes tomaron este curso. Es la señal que hace que
   // compartir se sienta útil, y la que US48 usará para ordenar el catálogo.
-  const adopciones = await prisma.courses.count({ where: { origenCursoId: curso.id } });
+  const [adopciones, otrosCursosDelTutor] = await Promise.all([
+    prisma.courses.count({ where: { origenCursoId: curso.id } }),
+    // Paso 4 (Ola 2): otros cursos propios del tutor para copiarles un tema en 1 clic.
+    prisma.courses.findMany({
+      where: { tutorId: usuarioActual.id, id: { not: curso.id } },
+      select: { id: true, titulo: true },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
 
   const idsInscritos = curso.inscritos.map((inscripcion) => inscripcion.userId);
 
@@ -385,6 +393,7 @@ export default async function CursoDetallePage({
               sueltos={sueltosParaTaller}
               totalInscritos={curso.inscritos.length}
               temasYaEnCursoIds={temasYaEnCursoIds}
+              otrosCursos={otrosCursosDelTutor}
             />
           }
           tabEstudiantes={

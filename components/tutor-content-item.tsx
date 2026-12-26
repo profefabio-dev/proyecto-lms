@@ -1,7 +1,15 @@
 "use client";
 
-import { useState, type HTMLAttributes } from "react";
-import { Clock, Eye, EyeOff, GripVertical, MoreHorizontal } from "lucide-react";
+import { useActionState, useState, type HTMLAttributes } from "react";
+import {
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Eye,
+  EyeOff,
+  GripVertical,
+  MoreHorizontal,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ContentBody } from "@/components/content-body";
@@ -9,6 +17,7 @@ import { ContentOrderControls } from "@/components/content-order-controls";
 import { DeleteContentForm } from "@/components/delete-content-form";
 import { EditContentForm } from "@/components/edit-content-form";
 import { SectionAssignSelect } from "@/components/section-assign-select";
+import { alternarVisibilidadContenido } from "@/lib/actions/toggle-content-visibility";
 import {
   ICONO_POR_TIPO,
   etiquetaDuracionLeccion,
@@ -60,6 +69,10 @@ export function TutorContentItem({
 }) {
   const [verContenido, setVerContenido] = useState(false);
   const [verOpciones, setVerOpciones] = useState(false);
+  const [, alternarVisibilidadAction, alternandoVisibilidad] = useActionState(
+    alternarVisibilidadContenido,
+    null
+  );
 
   const tipo = contenido.tipo as TipoContenidoConIcono;
   const { Icon, clase, badgeClase, etiqueta } = ICONO_POR_TIPO[tipo];
@@ -132,22 +145,61 @@ export function TutorContentItem({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {/* Paso 3: publicar u ocultar en 1 clic directo en la fila (estilo Canvas / Classroom) */}
+          <form action={alternarVisibilidadAction}>
+            <input type="hidden" name="contentId" value={contenido.id} />
+            <Button
+              type="submit"
+              variant="ghost"
+              size="sm"
+              disabled={alternandoVisibilidad}
+              title={
+                contenido.visible
+                  ? "Visible para estudiantes (clic para ocultar)"
+                  : "Oculto para estudiantes (clic para hacer visible)"
+              }
+              aria-label={
+                contenido.visible
+                  ? `Ocultar ${contenido.titulo} a estudiantes`
+                  : `Mostrar ${contenido.titulo} a estudiantes`
+              }
+              className={cn(
+                "min-h-9 gap-1.5 px-2.5 text-xs font-semibold",
+                contenido.visible
+                  ? "text-success hover:bg-success-soft/60 hover:text-success"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {contenido.visible ? (
+                <>
+                  <Eye className="size-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Visible</span>
+                </>
+              ) : (
+                <>
+                  <EyeOff className="size-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Oculto</span>
+                </>
+              )}
+            </Button>
+          </form>
+
           <Button
             type="button"
             variant={verContenido ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setVerContenido((v) => !v)}
-            className="min-h-9 gap-1.5 px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+            className="min-h-9 gap-1 px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
             aria-expanded={verContenido}
           >
             {verContenido ? (
               <>
-                <EyeOff className="size-3.5" aria-hidden="true" />
-                Ocultar
+                <ChevronUp className="size-3.5" aria-hidden="true" />
+                Cerrar
               </>
             ) : (
               <>
-                <Eye className="size-3.5" aria-hidden="true" />
+                <ChevronDown className="size-3.5" aria-hidden="true" />
                 Ver
               </>
             )}

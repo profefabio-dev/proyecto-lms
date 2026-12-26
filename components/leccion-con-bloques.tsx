@@ -1,6 +1,7 @@
-import { Lightbulb, Wrench } from "lucide-react";
+import { Lightbulb, PlayCircle, Wrench } from "lucide-react";
 import { MarkdownContent } from "@/components/markdown-content";
 import { BloquePregunta } from "@/components/bloque-pregunta";
+import { YoutubeEmbed } from "@/components/youtube-embed";
 import { partirEnBloques } from "@/lib/bloques-de-leccion";
 
 /**
@@ -52,6 +53,21 @@ export function LeccionConBloques({
               reto={bloque.reto}
               solucion={bloque.solucion}
             />
+          );
+        }
+
+        if (bloque.tipo === "video") {
+          return (
+            <section
+              key={indice}
+              className="not-prose my-8 space-y-3 rounded-2xl border border-border/80 bg-card p-4 sm:p-5"
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[var(--tipo-video)] uppercase">
+                <PlayCircle className="size-4 shrink-0" aria-hidden="true" />
+                <span>{bloque.titulo ?? "Video de apoyo"}</span>
+              </div>
+              <YoutubeEmbed url={bloque.url} titulo={bloque.titulo ?? "Video de apoyo"} />
+            </section>
           );
         }
 

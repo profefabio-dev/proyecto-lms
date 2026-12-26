@@ -12,9 +12,13 @@ import {
 } from "@/components/tutor-blocks-workshop";
 import type { TutorContentItemData } from "@/components/tutor-content-item";
 import { BibliotecaTemasPanel } from "@/components/biblioteca-temas-panel";
+import { CatalogoAmplioTemasDialog } from "@/components/catalogo-amplio-temas-dialog";
+import type { CursoDestinoResumen } from "@/components/duplicate-section-controls";
 import { BIBLIOTECA_TEMAS, buscarTemaPorId } from "@/lib/biblioteca-temas";
 import {
   insertarTemaBiblioteca,
+  insertarVariosTemasBiblioteca,
+  type ResumenInsercionLoteTemas,
   type ResumenInsercionTema,
 } from "@/lib/actions/insertar-tema-biblioteca";
 
@@ -32,6 +36,7 @@ export function TutorTemarioConBiblioteca({
   sueltos,
   totalInscritos,
   temasYaEnCursoIds = [],
+  otrosCursos = [],
 }: {
   courseId: string;
   bloquesIniciales: TutorBloqueData[];
@@ -42,6 +47,7 @@ export function TutorTemarioConBiblioteca({
   };
   totalInscritos: number;
   temasYaEnCursoIds?: string[];
+  otrosCursos?: CursoDestinoResumen[];
 }) {
   const cursoVacio = bloquesIniciales.length === 0 && sueltos.lecciones.length === 0;
   const [bibliotecaAbierta, setBibliotecaAbierta] = useState(cursoVacio);
@@ -52,9 +58,11 @@ export function TutorTemarioConBiblioteca({
   );
   const [destinoGlobal, setDestinoGlobal] = useState<string>("");
   const [insertandoId, setInsertandoId] = useState<string | null>(null);
+  const [insertandoLote, setInsertandoLote] = useState(false);
   const [insercionEnCurso, setInsercionEnCurso] = useState<InsercionTemaEnCurso | null>(null);
   const [temasAgregadosLocales, setTemasAgregadosLocales] = useState<Set<string>>(() => new Set());
   const [ultimoResumen, setUltimoResumen] = useState<ResumenInsercionTema | null>(null);
+  const [ultimoResumenLote, setUltimoResumenLote] = useState<ResumenInsercionLoteTemas | null>(null);
   const [errorInsercion, setErrorInsercion] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
@@ -86,6 +94,7 @@ export function TutorTemarioConBiblioteca({
     const temaEncontrado = buscarTemaPorId(temaId);
     setErrorInsercion(null);
     setUltimoResumen(null);
+    setUltimoResumenLote(null);
     setInsertandoId(temaId);
     setInsercionEnCurso({
       temaTitulo: temaEncontrado?.titulo ?? "Tema seleccionado",
@@ -118,17 +127,63 @@ export function TutorTemarioConBiblioteca({
     });
   };
 
+  const manejarInsertarLote = (
+    temaIds: string[],
+    alComienzo: boolean,
+    alCompletar: () => void
+  ) => {
+    setErrorInsercion(null);
+    setUltimoResumen(null);
+    setUltimoResumenLote(null);
+    setInsertandoLote(true);
+
+    startTransition(async () => {
+      const resultado = await insertarVariosTemasBiblioteca({
+        courseId,
+        temaIds,
+        alComienzo,
+      });
+
+      setInsertandoLote(false);
+
+      if (!resultado.success) {
+        setErrorInsercion(resultado.error);
+        return;
+      }
+
+      setTemasAgregadosLocales((prev) => {
+        const siguiente = new Set(prev);
+        for (const item of resultado.resumen.temasInsertados) {
+          siguiente.add(item.temaId);
+        }
+        return siguiente;
+      });
+      setUltimoResumenLote(resultado.resumen);
+      setModoVista("indice");
+      alCompletar();
+    });
+  };
+
+  const primerTemaLote = ultimoResumenLote?.temasInsertados[0] ?? null;
+  const bloqueDestacadoId = ultimoResumen?.seccionId ?? primerTemaLote?.seccionId ?? null;
+
   const titulosRecienAgregados = ultimoResumen
     ? new Set<string>([
         ...ultimoResumen.titulosLecciones,
         ...(ultimoResumen.actividadTitulo ? [ultimoResumen.actividadTitulo] : []),
         ...(ultimoResumen.quizTitulo ? [ultimoResumen.quizTitulo] : []),
       ])
-    : undefined;
+    : primerTemaLote
+      ? new Set<string>([
+          ...primerTemaLote.titulosLecciones,
+          ...(primerTemaLote.actividadTitulo ? [primerTemaLote.actividadTitulo] : []),
+          ...(primerTemaLote.quizTitulo ? [primerTemaLote.quizTitulo] : []),
+        ])
+      : undefined;
 
   const irAlBloqueDestacado = () => {
-    if (!ultimoResumen) return;
-    const nodo = document.getElementById(`bloque-${ultimoResumen.seccionId}`);
+    if (!bloqueDestacadoId) return;
+    const nodo = document.getElementById(`bloque-${bloqueDestacadoId}`);
     nodo?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
@@ -143,9 +198,10 @@ export function TutorTemarioConBiblioteca({
       bloquesIniciales={bloquesIniciales}
       sueltos={sueltos}
       totalInscritos={totalInscritos}
-      bloqueDestacadoId={ultimoResumen?.seccionId ?? null}
+      bloqueDestacadoId={bloqueDestacadoId}
       titulosRecienAgregados={titulosRecienAgregados}
       insercionEnCurso={insercionEnCurso}
+      otrosCursos={otrosCursos}
       modoVista={modoVista}
       onCambiarModoVista={setModoVista}
       alSoltarTemaDeBiblioteca={manejarInsertarTema}
@@ -222,6 +278,62 @@ export function TutorTemarioConBiblioteca({
               </Button>
             </div>
           )}
+          {ultimoResumenLote && primerTemaLote && (
+            <div
+              role="status"
+              className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-success-border bg-success-soft px-4 py-3 text-sm text-foreground"
+            >
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
+                <div className="min-w-0 space-y-0.5">
+                  <p className="font-bold text-success">
+                    Se agregaron {ultimoResumenLote.temasInsertados.length}{" "}
+                    {ultimoResumenLote.temasInsertados.length === 1 ? "tema" : "temas"}{" "}
+                    {ultimoResumenLote.alComienzo ? "al comienzo del curso" : "al final del curso"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Temas añadidos:{" "}
+                    <strong className="text-foreground">
+                      {ultimoResumenLote.temasInsertados
+                        .map(
+                          (t) =>
+                            `Tema ${String(t.numeroBloque).padStart(2, "0")}: ${t.temaTitulo}`
+                        )
+                        .join(" · ")}
+                    </strong>{" "}
+                    ({ultimoResumenLote.totalLecciones} subtemas
+                    {ultimoResumenLote.totalActividades > 0
+                      ? `, ${ultimoResumenLote.totalActividades} tareas`
+                      : ""}
+                    {ultimoResumenLote.totalQuizzes > 0
+                      ? `, ${ultimoResumenLote.totalQuizzes} evaluaciones`
+                      : ""}
+                    {ultimoResumenLote.totalTerminosGlosario > 0
+                      ? `, +${ultimoResumenLote.totalTerminosGlosario} glosario`
+                      : ""}
+                    ).
+                  </p>
+                  {ultimoResumenLote.temasOmitidos.length > 0 && (
+                    <p className="text-[11px] text-muted-foreground">
+                      Omitidos por ya estar en el curso:{" "}
+                      {ultimoResumenLote.temasOmitidos.join(", ")}.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={irAlBloqueDestacado}
+                className="min-h-9 shrink-0 gap-1.5 border-success/40 bg-background text-xs font-bold text-success hover:bg-success/10"
+              >
+                <ArrowDown className="size-3.5" aria-hidden="true" />
+                Ir al Tema {String(primerTemaLote.numeroBloque).padStart(2, "0")}
+              </Button>
+            </div>
+          )}
         </>
       }
       panelBiblioteca={
@@ -232,6 +344,14 @@ export function TutorTemarioConBiblioteca({
             onCambiarDestinoGlobal={setDestinoGlobal}
             insertandoId={insertandoId}
             temasAgregadosIds={temasYaIncluidos}
+            botonCatalogoAmplio={
+              <CatalogoAmplioTemasDialog
+                totalTemasActuales={bloquesIniciales.length}
+                temasAgregadosIds={temasYaIncluidos}
+                insertandoLote={insertandoLote}
+                onInsertarLote={manejarInsertarLote}
+              />
+            }
             onInsertar={manejarInsertarTema}
             onCerrar={() => setBibliotecaAbierta(false)}
           />
