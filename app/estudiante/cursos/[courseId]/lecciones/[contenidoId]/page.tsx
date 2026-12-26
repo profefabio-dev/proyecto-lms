@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Clock, List } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { ContentBody } from "@/components/content-body";
@@ -230,74 +230,54 @@ export default async function LeccionEstudiantePage({
 
         <LessonPlayerShell
           header={
-            <>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <Link
-                  href={`/estudiante/cursos/${curso.id}`}
+            <header className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs sm:p-8">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span
                   className={cn(
-                    buttonVariants({ variant: "ghost", size: "sm" }),
-                    "min-h-11 gap-2 text-xs font-semibold"
+                    "flex size-11 shrink-0 items-center justify-center rounded-2xl shadow-xs",
+                    clase
+                  )}
+                  aria-hidden="true"
+                >
+                  <Icon className="size-5" />
+                </span>
+                <span
+                  className={cn(
+                    "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase",
+                    badgeClase
                   )}
                 >
-                  <List className="size-4" aria-hidden="true" />
-                  Temario
-                </Link>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Lección {indice + 1} de {lecciones.length}
+                  {etiqueta}
                 </span>
                 {seccionDeLaLeccion && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>{seccionDeLaLeccion.titulo}</span>
-                  </>
+                  <Badge variant="secondary" className="text-xs font-medium">
+                    {seccionDeLaLeccion.titulo}
+                  </Badge>
+                )}
+                {duracionLeccion && (
+                  <Badge variant="outline" className="gap-1 text-xs font-medium">
+                    <Clock className="size-3" aria-hidden="true" />
+                    {duracionLeccion}
+                  </Badge>
+                )}
+                {yaVista && (
+                  <Badge variant="success" className="gap-1 text-xs font-semibold">
+                    <Check className="size-3" aria-hidden="true" /> Completada
+                  </Badge>
                 )}
               </div>
 
-              <header className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs sm:p-8">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span
-                    className={cn(
-                      "flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-xs",
-                      clase
-                    )}
-                    aria-hidden="true"
-                  >
-                    <Icon className="size-6" />
-                  </span>
-                  <span
-                    className={cn(
-                      "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase",
-                      badgeClase
-                    )}
-                  >
-                    {etiqueta}
-                  </span>
-                  {duracionLeccion && (
-                    <Badge variant="outline" className="gap-1 text-xs font-medium">
-                      <Clock className="size-3" aria-hidden="true" />
-                      {duracionLeccion}
-                    </Badge>
-                  )}
-                  {yaVista && (
-                    <Badge variant="success" className="gap-1 text-xs font-semibold">
-                      <Check className="size-3" aria-hidden="true" /> Completada
-                    </Badge>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <h1 className="font-heading text-3xl font-extrabold tracking-tight text-balance text-foreground sm:text-4xl">
-                    {actual.titulo}
-                  </h1>
-                  {actual.descripcion && (
-                    <p className="text-base leading-relaxed text-muted-foreground">
-                      {actual.descripcion}
-                    </p>
-                  )}
-                </div>
-              </header>
-            </>
+              <div className="space-y-2">
+                <h1 className="font-heading text-3xl font-extrabold tracking-tight text-balance text-foreground sm:text-4xl">
+                  {actual.titulo}
+                </h1>
+                {actual.descripcion && (
+                  <p className="text-base leading-relaxed text-muted-foreground">
+                    {actual.descripcion}
+                  </p>
+                )}
+              </div>
+            </header>
           }
           content={
             <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs sm:p-8">
@@ -367,6 +347,7 @@ export default async function LeccionEstudiantePage({
           tituloAnterior={anterior ? anterior.titulo : null}
           modoLectura={modoLectura}
           controlDeLectura={<ReadingModeToggle modo={modoLectura} />}
+          hrefTemario={`/estudiante/cursos/${curso.id}`}
           hrefGuia={`/estudiante/cursos/${curso.id}/lecciones/${actual.id}/guia`}
           botonCompletar={
             <CompleteLessonButton

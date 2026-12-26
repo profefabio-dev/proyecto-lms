@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Rol, TipoContenido, TipoEntrega } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { buscarTemaPorId } from "@/lib/biblioteca-temas";
+import { buscarTemaPorId, temaYaEstaEnCurso } from "@/lib/biblioteca-temas";
 import { terminoRepetido } from "@/lib/glosario";
 
 /**
@@ -31,10 +31,12 @@ const insertarTemaSchema = z.object({
 });
 
 export type ResumenInsercionTema = {
+  seccionId: string;
   temaTitulo: string;
   bloqueTitulo: string;
   bloqueNuevo: boolean;
   leccionesCreadas: number;
+  titulosLecciones: string[];
   actividadCreada: boolean;
   quizCreado: boolean;
   terminosAgregados: number;
@@ -101,21 +103,21 @@ export async function insertarTemaBiblioteca(entrada: {
 
   try {
     const [
-      ultimaSeccion,
-      ultimoContenido,
+      seccionesCurso,
+      contenidosCurso,
       ultimaActividad,
       ultimoQuiz,
       glosarioActual,
     ] = await Promise.all([
-      prisma.secciones.findFirst({
+      prisma.secciones.findMany({
         where: { courseId },
         orderBy: { orden: "desc" },
-        select: { orden: true },
+        select: { titulo: true, orden: true },
       }),
-      prisma.contents.findFirst({
+      prisma.contents.findMany({
         where: { courseId },
         orderBy: { orden: "desc" },
-        select: { orden: true },
+        select: { titulo: true, orden: true },
       }),
       prisma.actividades.findFirst({
         where: { courseId },
@@ -132,6 +134,23 @@ export async function insertarTemaBiblioteca(entrada: {
         select: { termino: true },
       }),
     ]);
+
+    // Regla 9: la prevención de duplicados se exige también en el servidor,
+    // no solo deshabilitando la tarjeta en la interfaz.
+    if (
+      temaYaEstaEnCurso(tema, {
+        titulosBloques: seccionesCurso.map((s) => s.titulo),
+        titulosLecciones: contenidosCurso.map((c) => c.titulo),
+      })
+    ) {
+      return {
+        success: false,
+        error: `El tema «${tema.titulo}» ya está incluido en este curso. No se agregó de nuevo para evitar duplicados.`,
+      };
+    }
+
+    const ultimaSeccion = seccionesCurso[0] ?? null;
+    const ultimoContenido = contenidosCurso[0] ?? null;
 
     const existentes = glosarioActual.map((g) => g.termino);
     const terminosNuevos: { termino: string; definicion: string }[] = [];
@@ -259,10 +278,12 @@ export async function insertarTemaBiblioteca(entrada: {
       }
 
       return {
+        seccionId,
         temaTitulo: tema.titulo,
         bloqueTitulo,
         bloqueNuevo,
         leccionesCreadas: tema.lecciones.length,
+        titulosLecciones: tema.lecciones.map((l) => l.titulo),
         actividadCreada,
         quizCreado,
         terminosAgregados: terminosNuevos.length,

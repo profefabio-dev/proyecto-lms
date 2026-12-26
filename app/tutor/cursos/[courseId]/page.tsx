@@ -40,6 +40,7 @@ import type {
   TutorQuizItem,
 } from "@/components/tutor-blocks-workshop";
 import { crearUrlDescarga } from "@/lib/supabase/storage";
+import { BIBLIOTECA_TEMAS, idsTemasYaEnCurso } from "@/lib/biblioteca-temas";
 import {
   PORTADA_POR_OMISION,
   esPortadaDeBiblioteca,
@@ -256,6 +257,13 @@ export default async function CursoDetallePage({
   const totalMateriales =
     curso.contenidos.length + curso.actividades.length + curso.quizzes.length;
 
+  // US68: qué temas de la biblioteca ya existen en este curso (para bloquear
+  // duplicados desde la interfaz, además de la guarda en el servidor).
+  const temasYaEnCursoIds = idsTemasYaEnCurso(BIBLIOTECA_TEMAS, {
+    titulosBloques: curso.secciones.map((s) => s.titulo),
+    titulosLecciones: curso.contenidos.map((c) => c.titulo),
+  });
+
   return (
     <AppShell
       usuario={usuarioActual}
@@ -376,6 +384,7 @@ export default async function CursoDetallePage({
               bloquesIniciales={bloquesParaTaller}
               sueltos={sueltosParaTaller}
               totalInscritos={curso.inscritos.length}
+              temasYaEnCursoIds={temasYaEnCursoIds}
             />
           }
           tabEstudiantes={

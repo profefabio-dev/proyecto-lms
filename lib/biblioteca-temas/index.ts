@@ -10,6 +10,8 @@ import {
 } from "./tipos";
 
 export { AREAS_BIBLIOTECA, GRADOS_BIBLIOTECA };
+export { idsTemasYaEnCurso, temaYaEstaEnCurso } from "./duplicados";
+export type { InventarioCursoParaTemas } from "./duplicados";
 export type { AreaTema, NivelGrado, TemaBiblioteca };
 
 /**

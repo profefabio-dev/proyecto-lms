@@ -36,14 +36,12 @@ export type TutorContentItemData = {
 };
 
 /**
- * US66 + US67 (26/12/2026) — fila compacta y escaneable de lección en el
- * Taller del Tutor.
+ * US66 + US67 (26/12/2026) — fila compacta y directa de lección en el Taller
+ * del Tutor.
  *
- * Antes cada fila desplegaba `<ContentBody />` entero (videos embebidos,
- * textos largos, PDFs), convirtiendo un curso de 10 lecciones en un scroll
- * interminable. Ahora cada lección ocupa una tarjeta compacta con identidad
- * visual inmediata (ícono + píldora + tinte sutil) y vista previa bajo
- * demanda al pulsar "Ver contenido".
+ * Todas las acciones principales viven en una sola fila (arrastrar, vista
+ * previa, editar y botón `···` para ordenar por teclado, mover de bloque o
+ * eliminar), evitando líneas repetitivas debajo de cada lección.
  */
 export function TutorContentItem({
   contenido,
@@ -61,6 +59,7 @@ export function TutorContentItem({
   arrastrando?: boolean;
 }) {
   const [verContenido, setVerContenido] = useState(false);
+  const [verOpciones, setVerOpciones] = useState(false);
 
   const tipo = contenido.tipo as TipoContenidoConIcono;
   const { Icon, clase, badgeClase, etiqueta } = ICONO_POR_TIPO[tipo];
@@ -69,18 +68,18 @@ export function TutorContentItem({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border/75 bg-background/90 p-4 transition-all",
-        !contenido.visible && "opacity-65 border-dashed",
+        "rounded-2xl border border-border/75 bg-background/90 px-3.5 py-3 transition-all",
+        !contenido.visible && "border-dashed opacity-65",
         arrastrando && "border-primary/60 shadow-lg ring-2 ring-primary/25"
       )}
     >
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         {dragHandleProps && (
           <button
             type="button"
             aria-label={`Arrastrar lección ${contenido.titulo}`}
             title="Arrastra para reordenar o mover a otro bloque"
-            className="flex size-10 shrink-0 cursor-grab items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground active:cursor-grabbing touch:size-11"
+            className="flex size-9 shrink-0 cursor-grab items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground active:cursor-grabbing touch:size-11"
             {...dragHandleProps}
           >
             <GripVertical className="size-4" aria-hidden="true" />
@@ -89,7 +88,7 @@ export function TutorContentItem({
 
         <span
           className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-2xl",
+            "flex size-9 shrink-0 items-center justify-center rounded-2xl",
             clase
           )}
           aria-hidden="true"
@@ -97,8 +96,8 @@ export function TutorContentItem({
           <Icon className="size-4" />
         </span>
 
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={cn(
                 "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase",
@@ -123,7 +122,7 @@ export function TutorContentItem({
             )}
           </div>
 
-          <h3 className="truncate font-heading text-[15.5px] font-bold text-foreground">
+          <h3 className="truncate font-heading text-[15px] font-bold text-foreground">
             {contenido.titulo}
           </h3>
 
@@ -132,13 +131,13 @@ export function TutorContentItem({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             type="button"
-            variant="ghost"
+            variant={verContenido ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setVerContenido((v) => !v)}
-            className="min-h-10 gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+            className="min-h-9 gap-1.5 px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
             aria-expanded={verContenido}
           >
             {verContenido ? (
@@ -149,7 +148,7 @@ export function TutorContentItem({
             ) : (
               <>
                 <Eye className="size-3.5" aria-hidden="true" />
-                Vista previa
+                Ver
               </>
             )}
           </Button>
@@ -162,17 +161,24 @@ export function TutorContentItem({
             contenidoActual={contenido.contenido}
             nombreArchivoActual={contenido.documentosConUrl[0]?.nombre}
           />
+
+          <Button
+            type="button"
+            variant={verOpciones ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setVerOpciones((v) => !v)}
+            aria-expanded={verOpciones}
+            aria-label={`Más opciones para ${contenido.titulo}`}
+            title="Ordenar, cambiar de bloque, ocultar o eliminar"
+            className="size-9 p-0 text-muted-foreground hover:text-foreground"
+          >
+            <MoreHorizontal className="size-4" aria-hidden="true" />
+          </Button>
         </div>
       </div>
 
-      {/* Controles secundarios plegados: mover con teclado (respaldo del drag&drop),
-          cambiar de bloque y eliminar con doble confirmación. */}
-      <details className="mt-3 border-t border-border/50 pt-2.5">
-        <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-muted-foreground select-none hover:text-foreground [&::-webkit-details-marker]:hidden">
-          <MoreHorizontal className="size-3.5" aria-hidden="true" />
-          Ordenar, mover de bloque o eliminar
-        </summary>
-
+      {/* Bandeja secundaria solo cuando el tutor pulsa `···` */}
+      {verOpciones && (
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-muted/20 p-3">
           <ContentOrderControls
             contentId={contenido.id}
@@ -191,11 +197,11 @@ export function TutorContentItem({
             vistas={contenido.vistas}
           />
         </div>
-      </details>
+      )}
 
-      {/* Vista previa del contenido real bajo demanda (evita el muro de 12 videos abiertos). */}
+      {/* Vista previa del contenido real bajo demanda */}
       {verContenido && (
-        <div className="mt-4 border-t border-border/60 pt-4">
+        <div className="mt-3.5 border-t border-border/60 pt-3.5">
           <ContentBody
             tipo={contenido.tipo}
             titulo={contenido.titulo}

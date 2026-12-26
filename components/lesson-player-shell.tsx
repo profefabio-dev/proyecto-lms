@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Maximize2, Minimize2, ArrowLeft, Printer, Trophy } from "lucide-react";
+import { Maximize2, Minimize2, ArrowLeft, List, Printer, Trophy } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -17,12 +17,13 @@ export function LessonPlayerShell({
   numeroLeccion,
   totalLecciones,
   progreso,
-  yaVista,
+  yaVista: _yaVista,
   hrefAnterior,
   tituloAnterior,
   botonCompletar,
   modoLectura,
   controlDeLectura,
+  hrefTemario,
   hrefGuia,
 }: {
   header: React.ReactNode;
@@ -47,6 +48,8 @@ export function LessonPlayerShell({
   modoLectura: ModoLectura;
   /** El interruptor, que es un Server Component con su propio `<form>`. */
   controlDeLectura: React.ReactNode;
+  /** Volver directo al temario del curso desde la barra superior única. */
+  hrefTemario?: string;
   /** US55 (26/12/2026): enlace a la versión imprimible / PDF de esta lección. */
   hrefGuia?: string;
 }) {
@@ -83,17 +86,24 @@ export function LessonPlayerShell({
 
   return (
     <div className="relative pb-24">
-      {/* Barra de Controles Superiores: Modo Enfoque / Cine */}
-      <div className="flex items-center justify-between pb-4 mb-2 border-b border-border/50">
-        <div className="flex items-center gap-2">
+      {/* Barra única superior: volver al temario + posición + controles de vista */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {hrefTemario && (
+            <Link
+              href={hrefTemario}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "min-h-11 gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <List className="size-4" aria-hidden="true" />
+              Temario
+            </Link>
+          )}
           <Badge variant="outline" className="text-xs font-semibold">
             Lección {numeroLeccion} de {totalLecciones}
           </Badge>
-          {yaVista && (
-            <Badge variant="success" className="text-xs font-semibold">
-              Completada
-            </Badge>
-          )}
         </div>
 
         {/* Los controles de cómo se ve y se lleva la lección, juntos: el modo de

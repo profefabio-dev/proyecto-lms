@@ -22,8 +22,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     users: { findUnique: vi.fn() },
     courses: { findUnique: vi.fn() },
-    secciones: { findUnique: vi.fn(), findFirst: vi.fn() },
-    contents: { findFirst: vi.fn() },
+    secciones: { findUnique: vi.fn(), findMany: vi.fn() },
+    contents: { findMany: vi.fn() },
     actividades: { findFirst: vi.fn() },
     quizzes: { findFirst: vi.fn() },
     glosario: { findMany: vi.fn() },
@@ -56,8 +56,8 @@ describe("insertarTemaBiblioteca (US68)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockTutor("tutor-1");
-    (prisma.secciones.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
-    (prisma.contents.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    (prisma.contents.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (prisma.actividades.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
     (prisma.quizzes.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
     (prisma.glosario.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
@@ -121,8 +121,10 @@ describe("insertarTemaBiblioteca (US68)", () => {
 
     expect(res.success).toBe(true);
     if (res.success) {
+      expect(res.resumen.seccionId).toBe("sec-nueva");
       expect(res.resumen.bloqueNuevo).toBe(true);
       expect(res.resumen.leccionesCreadas).toBe(2);
+      expect(res.resumen.titulosLecciones).toHaveLength(2);
       expect(res.resumen.actividadCreada).toBe(true);
       expect(res.resumen.quizCreado).toBe(true);
       // El tema trae 3 términos; "Variable" ya existía, así que agrega 2.
@@ -158,5 +160,40 @@ describe("insertarTemaBiblioteca (US68)", () => {
       expect(res.resumen.bloqueTitulo).toBe("Unidad 1");
     }
     expect(txMock.secciones.create).not.toHaveBeenCalled();
+  });
+
+  it("impide duplicar un tema que ya existe como bloque en el curso", async () => {
+    (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { titulo: "Algoritmos y pensamiento paso a paso", orden: 0 },
+    ]);
+
+    const res = await insertarTemaBiblioteca({
+      courseId: "curso-1",
+      temaId: "algoritmos-vida-diaria",
+    });
+
+    expect(res).toMatchObject({ success: false });
+    if (!res.success) {
+      expect(res.error).toContain("ya está incluido");
+    }
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("impide duplicar un tema aunque se haya agregado antes dentro de otro bloque", async () => {
+    (prisma.secciones.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { titulo: "Unidad 1", orden: 0 },
+    ]);
+    (prisma.contents.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { titulo: "Variables: cajas con nombre para guardar información", orden: 0 },
+      { titulo: "Ejemplo comentado: calculadora de aprobación en Python", orden: 1 },
+    ]);
+
+    const res = await insertarTemaBiblioteca({
+      courseId: "curso-1",
+      temaId: "python-variables-condicionales",
+    });
+
+    expect(res).toMatchObject({ success: false });
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 });

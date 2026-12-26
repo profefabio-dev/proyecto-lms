@@ -7,7 +7,6 @@ import {
   DragOverlay,
   KeyboardSensor,
   PointerSensor,
-  closestCorners,
   useDroppable,
   useSensor,
   useSensors,
@@ -27,6 +26,7 @@ import {
   ChevronDown,
   GripVertical,
   Inbox,
+  Library,
   Plus,
   Settings2,
   Sparkles,
@@ -54,6 +54,7 @@ import {
   moverYReordenarLeccion,
   reordenarBloques,
 } from "@/lib/actions/reordenar-temario";
+import { detectarColisionTemario, resolverDestinoTema } from "@/lib/dnd-temario";
 import { cn } from "@/lib/utils";
 
 export type TutorActividadItem = {
@@ -140,15 +141,18 @@ function SortableLeccionRow({
   esPrimero,
   esUltimo,
   secciones,
+  deshabilitado = false,
 }: {
   contenido: TutorContentItemData;
   seccionId: string;
   esPrimero: boolean;
   esUltimo: boolean;
   secciones: { id: string; titulo: string }[];
+  deshabilitado?: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `leccion:${contenido.id}`,
+    disabled: deshabilitado,
     data: { tipo: "leccion", contentId: contenido.id, seccionId, titulo: contenido.titulo },
   });
 
@@ -171,26 +175,48 @@ function SortableLeccionRow({
   );
 }
 
-function ZonaSoltarNuevoBloque({ visible }: { visible: boolean }) {
+function ZonaSoltarNuevoBloque({
+  montada,
+  arrastrandoTemaTitulo,
+}: {
+  montada: boolean;
+  arrastrandoTemaTitulo: string | null;
+}) {
   const { setNodeRef, isOver } = useDroppable({
     id: "drop-tema-nuevo-bloque",
     data: { tipo: "nuevo-bloque" },
   });
 
-  if (!visible) return null;
+  // Permanece SIEMPRE montada mientras la biblioteca está abierta: así al
+  // iniciar el arrastre no aparece de golpe ni desplaza 100 px hacia abajo
+  // los bloques ni descalibra las coordenadas de `@dnd-kit`.
+  if (!montada) return null;
+
+  const activo = arrastrandoTemaTitulo !== null;
 
   return (
     <div
       ref={setNodeRef}
       className={cn(
-        "flex min-h-20 items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-5 text-sm font-semibold transition-colors",
+        "flex min-h-16 items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-5 py-3.5 text-center text-xs font-semibold transition-all",
         isOver
-          ? "border-primary bg-primary/10 text-primary"
-          : "border-primary/40 bg-primary/5 text-muted-foreground"
+          ? "border-primary bg-primary/15 text-primary ring-2 ring-primary/30"
+          : activo
+            ? "border-primary/70 bg-primary/10 text-foreground"
+            : "border-border/80 bg-muted/20 text-muted-foreground"
       )}
     >
-      <Sparkles className="size-4 text-primary" aria-hidden="true" />
-      <span>Suelta el tema aquí para crear un nuevo bloque completo en este curso</span>
+      <Sparkles
+        className={cn("size-4 shrink-0", activo || isOver ? "text-primary" : "text-muted-foreground")}
+        aria-hidden="true"
+      />
+      <span>
+        {isOver && arrastrandoTemaTitulo
+          ? `¡Suelta ahora! Se creará el bloque nuevo «${arrastrandoTemaTitulo}»`
+          : activo && arrastrandoTemaTitulo
+            ? `Suelta aquí para crear un bloque nuevo con «${arrastrandoTemaTitulo}» (o suéltalo sobre un bloque existente)`
+            : "Zona de destino: arrastra un tema de la biblioteca aquí para crear un bloque nuevo, o suéltalo sobre un bloque existente."}
+      </span>
     </div>
   );
 }
@@ -206,6 +232,8 @@ function SortableBloqueCard({
   onAlternar,
   arrastrandoTema,
   arrastrandoLeccionAjena,
+  recienAgregado,
+  onAbrirBibliotecaParaBloque,
 }: {
   courseId: string;
   bloque: TutorBloqueData;
@@ -217,6 +245,8 @@ function SortableBloqueCard({
   onAlternar: () => void;
   arrastrandoTema: boolean;
   arrastrandoLeccionAjena: boolean;
+  recienAgregado: boolean;
+  onAbrirBibliotecaParaBloque?: (seccionId: string) => void;
 }) {
   const [mostrarAgregar, setMostrarAgregar] = useState(false);
 
@@ -229,6 +259,9 @@ function SortableBloqueCard({
     isDragging,
   } = useSortable({
     id: `bloque:${bloque.id}`,
+    // Deshabilitamos sortable mientras se arrastra un tema de la biblioteca
+    // para que los bloques queden completamente quietos y estables al soltar.
+    disabled: arrastrandoTema,
     data: { tipo: "bloque", seccionId: bloque.id, titulo: bloque.titulo },
   });
 
@@ -236,13 +269,6 @@ function SortableBloqueCard({
     id: `drop-bloque:${bloque.id}`,
     data: { tipo: "drop-bloque", seccionId: bloque.id },
   });
-
-  // Unimos ambos refs en el contenedor completo del bloque para que soltar una
-  // lección o un tema de la biblioteca funcione tanto abierto como plegado.
-  const setBloqueRef = (nodo: HTMLElement | null) => {
-    setSortableRef(nodo);
-    setDropRef(nodo);
-  };
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -253,20 +279,25 @@ function SortableBloqueCard({
   const IconoActividad = ESTILO_HITO.ACTIVIDAD.Icon;
   const IconoExamen = ESTILO_HITO.EXAMEN.Icon;
   const hayHitos = bloque.actividades.length > 0 || bloque.quizzes.length > 0;
-  const mostrarGuiaSoltar = arrastrandoTema || (arrastrandoLeccionAjena && isOver);
+  const mostrarGuiaSoltar =
+    (arrastrandoTema && isOver) || (arrastrandoLeccionAjena && isOver);
 
   return (
-    <article
-      ref={setBloqueRef}
-      style={style}
-      className={cn(
-        claseColorBloque(bloque.color),
-        "overflow-hidden rounded-2xl border bg-card transition-all",
-        bloque.esActual ? "border-[var(--bloque)]/50" : "border-border/80",
-        isDragging && "opacity-45 ring-2 ring-primary/40",
-        isOver && (arrastrandoTema || arrastrandoLeccionAjena) && "border-primary ring-2 ring-primary/35"
-      )}
-    >
+    <div ref={setDropRef}>
+      <article
+        ref={setSortableRef}
+        style={style}
+        className={cn(
+          claseColorBloque(bloque.color),
+          "overflow-hidden rounded-2xl border bg-card transition-all",
+          bloque.esActual ? "border-[var(--bloque)]/50" : "border-border/80",
+          recienAgregado && "border-success ring-2 ring-success/35",
+          isDragging && "opacity-45 ring-2 ring-primary/40",
+          isOver &&
+            (arrastrandoTema || arrastrandoLeccionAjena) &&
+            "border-primary ring-2 ring-primary/45"
+        )}
+      >
       {/* CABECERA DE BLOQUE (mismo lenguaje visual US64 que el estudiante) */}
       <div className="flex items-center gap-3 bg-[var(--bloque-suave)] p-4 sm:p-5">
         <button
@@ -307,6 +338,11 @@ function SortableBloqueCard({
                 {bloque.estado === "NO_DISPONIBLE" && (
                   <Badge variant="secondary" className="text-[11px]">
                     Oculto para estudiantes
+                  </Badge>
+                )}
+                {recienAgregado && (
+                  <Badge variant="success" className="text-[11px] font-semibold">
+                    Recién agregado
                   </Badge>
                 )}
               </div>
@@ -389,13 +425,31 @@ function SortableBloqueCard({
             </details>
           </div>
 
-          {/* Creación contextual dentro del bloque: preasigna `seccionIdPorDefecto` */}
+          {/* Creación contextual dentro del bloque, agrupada en Material / Evaluar / Biblioteca */}
           {mostrarAgregar && (
             <div className="space-y-3 rounded-2xl border border-primary/25 bg-primary/5 p-4">
-              <p className="text-xs font-semibold text-foreground">
-                Lo que crees aquí quedará automáticamente dentro de «{bloque.titulo}»:
-              </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-foreground">
+                  Agregar directo en «{bloque.titulo}»:
+                </p>
+                {onAbrirBibliotecaParaBloque && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onAbrirBibliotecaParaBloque(bloque.id)}
+                    className="min-h-8 gap-1.5 text-xs font-bold"
+                  >
+                    <Library className="size-3.5 text-primary" aria-hidden="true" />
+                    Insertar desde biblioteca
+                  </Button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+                  Material:
+                </span>
                 <CreateTextContentForm
                   courseId={courseId}
                   seccionIdPorDefecto={bloque.id}
@@ -421,11 +475,17 @@ function SortableBloqueCard({
                   seccionIdPorDefecto={bloque.id}
                   etiquetaBoton="Recurso web"
                 />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 border-t border-border/50 pt-2.5">
+                <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+                  Evaluar:
+                </span>
                 <CreateActivityForm
                   courseId={courseId}
                   secciones={opcionesSeccion}
                   seccionIdPorDefecto={bloque.id}
-                  etiquetaBoton="Tarea evaluable"
+                  etiquetaBoton="Tarea"
                   varianteBoton="outline"
                 />
                 <CreateQuizForm
@@ -458,6 +518,7 @@ function SortableBloqueCard({
                     esPrimero={idx === 0}
                     esUltimo={idx === bloque.lecciones.length - 1}
                     secciones={opcionesSeccion}
+                    deshabilitado={arrastrandoTema}
                   />
                 ))}
               </ul>
@@ -593,7 +654,8 @@ function SortableBloqueCard({
           )}
         </div>
       )}
-    </article>
+      </article>
+    </div>
   );
 }
 
@@ -610,8 +672,11 @@ export function TutorBlocksWorkshop({
   bloquesIniciales,
   sueltos,
   totalInscritos,
+  botonBiblioteca,
   panelBiblioteca,
+  bloqueDestacadoId,
   alSoltarTemaDeBiblioteca,
+  alAbrirBibliotecaParaBloque,
   avisoExterno,
 }: {
   courseId: string;
@@ -622,9 +687,14 @@ export function TutorBlocksWorkshop({
     quizzes: TutorQuizItem[];
   };
   totalInscritos: number;
+  /** Botón compacto para abrir/cerrar la Biblioteca de Temas junto a Nuevo bloque. */
+  botonBiblioteca?: ReactNode;
   /** Slot para el panel lateral arrastrable de US68 (Biblioteca de Temas). */
   panelBiblioteca?: ReactNode;
+  /** Id de bloque recién creado o actualizado desde la biblioteca, para destacarlo y abrirlo. */
+  bloqueDestacadoId?: string | null;
   alSoltarTemaDeBiblioteca?: (temaId: string, seccionDestinoId: string | null) => void;
+  alAbrirBibliotecaParaBloque?: (seccionId: string) => void;
   avisoExterno?: ReactNode;
 }) {
   const firmaActual = firmaDeBloques(bloquesIniciales);
@@ -705,14 +775,13 @@ export function TutorBlocksWorkshop({
       | { tipo?: string; seccionId?: string; contentId?: string }
       | undefined;
 
-    // 1. Soltar un tema de la Biblioteca de Temas (US68)
+    // 1. Soltar un tema de la Biblioteca de Temas (US68):
+    // SOLO inserta si el puntero soltó DENTRO de una zona explícita
+    // (`drop-tema-nuevo-bloque` o `drop-bloque:<id>`). Nunca inserta al azar.
     if (activeData?.tipo === "tema-biblioteca" && activeData.temaId && alSoltarTemaDeBiblioteca) {
-      if (over.id === "drop-tema-nuevo-bloque") {
-        alSoltarTemaDeBiblioteca(activeData.temaId, null);
-        return;
-      }
-      const destinoBloque = overData?.seccionId ?? null;
-      alSoltarTemaDeBiblioteca(activeData.temaId, destinoBloque);
+      const destino = resolverDestinoTema(over.id);
+      if (!destino.valido) return;
+      alSoltarTemaDeBiblioteca(activeData.temaId, destino.seccionDestinoId);
       return;
     }
 
@@ -829,7 +898,7 @@ export function TutorBlocksWorkshop({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={detectarColisionTemario}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
@@ -872,6 +941,7 @@ export function TutorBlocksWorkshop({
                   </button>
                 </div>
               )}
+              {botonBiblioteca}
               <CreateSectionForm courseId={courseId} />
             </div>
           </div>
@@ -901,7 +971,10 @@ export function TutorBlocksWorkshop({
 
           {avisoExterno}
 
-          <ZonaSoltarNuevoBloque visible={arrastrado?.tipo === "tema"} />
+          <ZonaSoltarNuevoBloque
+            montada={Boolean(panelBiblioteca)}
+            arrastrandoTemaTitulo={arrastrado?.tipo === "tema" ? arrastrado.titulo : null}
+          />
 
           {bloques.length === 0 && !haySueltos ? (
             <div className="space-y-4">
@@ -932,12 +1005,16 @@ export function TutorBlocksWorkshop({
                     totalBloques={bloques.length}
                     totalInscritos={totalInscritos}
                     opcionesSeccion={opcionesSeccion}
-                    abierto={abiertos[bloque.id] ?? true}
+                    abierto={
+                      bloque.id === bloqueDestacadoId ? true : (abiertos[bloque.id] ?? true)
+                    }
                     onAlternar={() => alternarBloque(bloque.id)}
                     arrastrandoTema={arrastrado?.tipo === "tema"}
                     arrastrandoLeccionAjena={
                       arrastrado?.tipo === "leccion" && arrastrado.seccionId !== bloque.id
                     }
+                    recienAgregado={bloque.id === bloqueDestacadoId}
+                    onAbrirBibliotecaParaBloque={alAbrirBibliotecaParaBloque}
                   />
                 ))}
               </div>

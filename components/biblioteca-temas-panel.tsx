@@ -3,11 +3,7 @@
 import { useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import {
-  Award,
-  BookA,
-  BookOpen,
-  ClipboardList,
-  Clock,
+  Check,
   Eye,
   GripVertical,
   Plus,
@@ -34,20 +30,43 @@ import {
 import { ICONO_POR_TIPO } from "@/lib/content-type-icon";
 import { cn } from "@/lib/utils";
 
+const ETIQUETA_CORTA_AREA: Record<AreaTema, string> = {
+  "Tecnología e Informática": "Tecnología",
+  Matemáticas: "Matemáticas",
+  "Ciencias Naturales": "Ciencias",
+  "Lenguaje y Comunicación": "Lenguaje",
+  "Ciencias Sociales": "Sociales",
+  Inglés: "Inglés",
+  "Bienestar Escolar": "Bienestar",
+  "Artística y Creatividad": "Artística",
+};
+
+function resumenCapsula(tema: TemaBiblioteca): string {
+  const partes: string[] = [
+    `${tema.lecciones.length} ${tema.lecciones.length === 1 ? "lección" : "lecciones"}`,
+  ];
+  if (tema.actividad) partes.push("1 tarea");
+  if (tema.quiz) partes.push("1 evaluación");
+  if (tema.glosario.length > 0) partes.push(`${tema.glosario.length} glosario`);
+  return partes.join(" · ");
+}
+
 function TarjetaTemaArrastrable({
   tema,
-  seccionesDestino,
+  destinoGlobal,
   insertandoId,
+  yaAgregado,
   onInsertar,
 }: {
   tema: TemaBiblioteca;
-  seccionesDestino: { id: string; titulo: string }[];
+  destinoGlobal: string;
   insertandoId: string | null;
+  yaAgregado: boolean;
   onInsertar: (temaId: string, seccionDestinoId: string | null) => void;
 }) {
-  const [destino, setDestino] = useState<string>("");
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `tema-biblioteca:${tema.id}`,
+    disabled: yaAgregado || insertandoId !== null,
     data: { tipo: "tema-biblioteca", temaId: tema.id, titulo: tema.titulo },
   });
 
@@ -59,114 +78,131 @@ function TarjetaTemaArrastrable({
       ref={setNodeRef}
       className={cn(
         claseColorBloque(tema.colorBloque),
-        "space-y-3 rounded-2xl border border-border/80 bg-background p-4 transition-all hover:border-[var(--bloque)]/50",
+        "space-y-2.5 rounded-2xl border bg-background p-3.5 transition-all",
+        yaAgregado
+          ? "border-success-border/70 opacity-75"
+          : "border-border/80 hover:border-[var(--bloque)]/50",
         isDragging && "opacity-45 ring-2 ring-primary/40"
       )}
     >
       <div
-        aria-label={`Arrastrar tema ${tema.titulo} al temario`}
-        title="Arrastra esta tarjeta al temario o a un bloque"
-        className="group flex cursor-grab items-start gap-2.5 rounded-xl p-1 -m-1 transition-colors hover:bg-muted/35 active:cursor-grabbing"
-        {...attributes}
-        {...listeners}
+        aria-label={
+          yaAgregado
+            ? `${tema.titulo} ya está incluido en este curso`
+            : `Arrastrar tema ${tema.titulo} al temario`
+        }
+        title={
+          yaAgregado
+            ? "Ya está incluido en este curso (no se puede duplicar)"
+            : "Arrastra esta tarjeta al temario o a un bloque"
+        }
+        className={cn(
+          "group -m-1 flex items-start gap-2 rounded-xl p-1 transition-colors",
+          yaAgregado
+            ? "cursor-default"
+            : "cursor-grab hover:bg-muted/35 active:cursor-grabbing"
+        )}
+        {...(yaAgregado ? {} : attributes)}
+        {...(yaAgregado ? {} : listeners)}
       >
         <span
-          className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors group-hover:text-foreground"
+          className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors group-hover:text-foreground"
           aria-hidden="true"
         >
-          <GripVertical className="size-4" />
+          {yaAgregado ? (
+            <Check className="size-3.5 text-success" />
+          ) : (
+            <GripVertical className="size-3.5" />
+          )}
         </span>
 
         <span
-          className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl border border-[var(--bloque)]/25 bg-[var(--bloque-suave)] text-[var(--bloque)]"
+          className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl border border-[var(--bloque)]/25 bg-[var(--bloque-suave)] text-[var(--bloque)]"
           aria-hidden="true"
         >
           <BloqueIcono icono={tema.iconoBloque} className="size-4" />
         </span>
 
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-bold tracking-wider text-[var(--bloque)] uppercase">
-                {tema.area}
-              </span>
-              <span className="text-[10px] text-muted-foreground">· {tema.grados}</span>
-            </div>
-            <span className="text-[10px] font-medium text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
-              Arrastra
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="truncate text-[10px] font-bold tracking-wider text-[var(--bloque)] uppercase">
+              {ETIQUETA_CORTA_AREA[tema.area]} · {tema.grados}
             </span>
+            {yaAgregado ? (
+              <span className="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-bold text-success">
+                En tu curso
+              </span>
+            ) : (
+              <span className="shrink-0 text-[10px] font-medium text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
+                Arrastra
+              </span>
+            )}
           </div>
           <h4 className="font-heading text-sm font-bold leading-snug text-foreground">
             {tema.titulo}
           </h4>
-          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-            {tema.resumen}
-          </p>
+          <p className="line-clamp-1 text-xs text-muted-foreground">{tema.resumen}</p>
         </div>
       </div>
 
-      {/* Qué incluye esta cápsula */}
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-2 py-0.5 font-medium">
-          <BookOpen className="size-3" aria-hidden="true" />
-          {tema.lecciones.length} {tema.lecciones.length === 1 ? "lección" : "lecciones"}
-        </span>
+      {/* Qué aparece exactamente en el curso al agregarlo (cero sorpresas) */}
+      <ul className="space-y-0.5 rounded-xl border border-border/60 bg-muted/20 px-2.5 py-2 text-[11px] text-muted-foreground">
+        {tema.lecciones.map((lec) => (
+          <li key={lec.titulo} className="truncate">
+            <span className="font-semibold text-foreground">·</span> {lec.titulo}
+          </li>
+        ))}
         {tema.actividad && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--tipo-actividad-suave)] px-2 py-0.5 font-medium text-[var(--tipo-actividad)]">
-            <ClipboardList className="size-3" aria-hidden="true" />
-            1 tarea
-          </span>
+          <li className="truncate text-[var(--tipo-actividad)]">
+            <span className="font-bold">· Tarea:</span> {tema.actividad.titulo}
+          </li>
         )}
         {tema.quiz && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--tipo-examen-suave)] px-2 py-0.5 font-medium text-[var(--tipo-examen)]">
-            <Award className="size-3" aria-hidden="true" />
-            1 evaluación
-          </span>
+          <li className="truncate text-[var(--tipo-examen)]">
+            <span className="font-bold">· Evaluación:</span> {tema.quiz.titulo}
+          </li>
         )}
-        <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-2 py-0.5 font-medium">
-          <BookA className="size-3" aria-hidden="true" />
-          {tema.glosario.length} glosario
-        </span>
-        <span className="inline-flex items-center gap-1 text-[10px]">
-          <Clock className="size-3" aria-hidden="true" />
-          ~{tema.duracionMinutos} min
-        </span>
-      </div>
+      </ul>
 
-      {/* Selector rápido de destino (bloque nuevo o bloque existente) + Vista previa + 1 clic */}
-      <div className="space-y-2 border-t border-border/50 pt-2.5">
-        {seccionesDestino.length > 0 && (
-          <Select
-            aria-label={`Destino para ${tema.titulo}`}
-            value={destino}
-            onChange={(e) => setDestino(e.target.value)}
-            className="h-9 text-xs"
-          >
-            <option value="">Crear como bloque nuevo</option>
-            {seccionesDestino.map((s) => (
-              <option key={s.id} value={s.id}>
-                Insertar dentro de: {s.titulo}
-              </option>
-            ))}
-          </Select>
-        )}
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <p className="min-w-0 truncate text-[11px] font-medium text-muted-foreground">
+          {resumenCapsula(tema)}
+        </p>
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <VistaPreviaTemaDialog
             tema={tema}
             ocupada={algunaOcupada}
-            onInsertar={() => onInsertar(tema.id, destino || null)}
+            yaAgregado={yaAgregado}
+            onInsertar={() => onInsertar(tema.id, destinoGlobal || null)}
           />
 
           <Button
             type="button"
             size="sm"
-            disabled={algunaOcupada}
-            onClick={() => onInsertar(tema.id, destino || null)}
-            className="min-h-9 flex-1 gap-1.5 text-xs font-bold"
+            variant={yaAgregado ? "outline" : "default"}
+            disabled={algunaOcupada || yaAgregado}
+            onClick={() => onInsertar(tema.id, destinoGlobal || null)}
+            title={
+              yaAgregado
+                ? "Este tema ya está incluido en el curso y no se puede duplicar"
+                : "Agregar tema al curso"
+            }
+            className="min-h-8 gap-1 px-2.5 text-xs font-bold"
           >
-            <Plus className="size-3.5" aria-hidden="true" />
-            {ocupada ? "Insertando…" : "Agregar al curso"}
+            {ocupada ? (
+              "Insertando…"
+            ) : yaAgregado ? (
+              <>
+                <Check className="size-3.5 text-success" aria-hidden="true" />
+                Ya en tu curso
+              </>
+            ) : (
+              <>
+                <Plus className="size-3.5" aria-hidden="true" />
+                Agregar
+              </>
+            )}
           </Button>
         </div>
       </div>
@@ -177,17 +213,26 @@ function TarjetaTemaArrastrable({
 function VistaPreviaTemaDialog({
   tema,
   ocupada,
+  yaAgregado,
   onInsertar,
 }: {
   tema: TemaBiblioteca;
   ocupada: boolean;
+  yaAgregado: boolean;
   onInsertar: () => void;
 }) {
   return (
     <Dialog>
       <DialogTrigger
         render={
-          <Button type="button" variant="outline" size="sm" className="min-h-9 gap-1.5 text-xs">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={`Ver detalle de ${tema.titulo}`}
+            title="Ver qué incluye este tema"
+            className="min-h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+          >
             <Eye className="size-3.5" aria-hidden="true" />
             Ver
           </Button>
@@ -269,6 +314,16 @@ function VistaPreviaTemaDialog({
             </div>
           )}
 
+          {yaAgregado && (
+            <p
+              role="status"
+              className="rounded-2xl border border-success-border bg-success-soft px-3.5 py-2.5 text-xs font-semibold text-success"
+            >
+              Este tema ya está incluido en este curso. Para evitar contenido duplicado no se puede
+              agregar una segunda vez (si lo eliminas del curso, volverá a habilitarse).
+            </p>
+          )}
+
           <div className="flex flex-col-reverse gap-2 border-t border-border/60 pt-4 sm:flex-row sm:justify-end">
             <DialogClose
               render={
@@ -277,14 +332,16 @@ function VistaPreviaTemaDialog({
                 </Button>
               }
             />
-            <DialogClose
-              render={
-                <Button type="button" disabled={ocupada} onClick={onInsertar}>
-                  <Plus className="size-4" aria-hidden="true" />
-                  Insertar tema en mi curso
-                </Button>
-              }
-            />
+            {!yaAgregado && (
+              <DialogClose
+                render={
+                  <Button type="button" disabled={ocupada} onClick={onInsertar}>
+                    <Plus className="size-4" aria-hidden="true" />
+                    Insertar tema en mi curso
+                  </Button>
+                }
+              />
+            )}
           </div>
         </div>
       </DialogContent>
@@ -293,20 +350,26 @@ function VistaPreviaTemaDialog({
 }
 
 /**
- * US68 (26/12/2026) — Panel lateral de la Biblioteca de Temas Modulares.
+ * US68 (26/12/2026) — Panel lateral simplificado de la Biblioteca de Temas.
  *
- * Permite buscar por palabra clave (plegando tildes y ñ), filtrar por área y
- * grado, previsualizar qué incluye cada cápsula, e insertarla en el curso
- * arrastrando la tarjeta al temario o con un solo clic.
+ * Un único selector de destino arriba (en vez de repetirlo en cada tarjeta),
+ * píldoras rápidas de área en 1 clic, buscador instantáneo y tarjetas ligeras
+ * con arrastre directo o botón `+ Agregar`.
  */
 export function BibliotecaTemasPanel({
   seccionesDestino,
+  destinoGlobal,
+  onCambiarDestinoGlobal,
   insertandoId,
+  temasAgregadosIds,
   onInsertar,
   onCerrar,
 }: {
   seccionesDestino: { id: string; titulo: string }[];
+  destinoGlobal: string;
+  onCambiarDestinoGlobal: (id: string) => void;
   insertandoId: string | null;
+  temasAgregadosIds: ReadonlySet<string>;
   onInsertar: (temaId: string, seccionDestinoId: string | null) => void;
   onCerrar: () => void;
 }) {
@@ -323,19 +386,16 @@ export function BibliotecaTemasPanel({
   return (
     <section
       aria-label="Biblioteca de temas listos para usar"
-      className="space-y-4 rounded-2xl border border-primary/35 bg-card p-5 shadow-xs"
+      className="space-y-3.5 rounded-2xl border border-primary/35 bg-card p-4 shadow-xs"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-0.5">
-          <p className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-primary uppercase">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-primary uppercase">
             <Sparkles className="size-3.5" aria-hidden="true" />
-            Biblioteca de Temas
+            Biblioteca de Temas ({BIBLIOTECA_TEMAS.length})
           </p>
-          <h3 className="font-heading text-base font-bold text-foreground">
-            Arrastra o haz clic para insertar
-          </h3>
-          <p className="text-[11px] text-muted-foreground">
-            {BIBLIOTECA_TEMAS.length} temas curados con lecturas, actividades, evaluaciones y glosario.
+          <p className="text-xs text-muted-foreground">
+            Pulsa <strong>+ Agregar</strong> o arrastra una tarjeta al temario.
           </p>
         </div>
 
@@ -345,14 +405,39 @@ export function BibliotecaTemasPanel({
           size="sm"
           onClick={onCerrar}
           aria-label="Cerrar biblioteca de temas"
-          className="size-9 shrink-0 p-0"
+          className="size-8 shrink-0 p-0"
         >
           <X className="size-4" aria-hidden="true" />
         </Button>
       </div>
 
-      {/* Buscador + Filtros */}
-      <div className="space-y-2.5">
+      {/* Destino único arriba: limpia el ruido de repetir un selector en 24 tarjetas */}
+      {seccionesDestino.length > 0 && (
+        <div className="space-y-1 rounded-2xl border border-border/70 bg-muted/20 p-2.5">
+          <label
+            htmlFor="destino-global-biblioteca"
+            className="block text-[10px] font-bold tracking-wider text-muted-foreground uppercase"
+          >
+            Al pulsar + Agregar, insertar en:
+          </label>
+          <Select
+            id="destino-global-biblioteca"
+            value={destinoGlobal}
+            onChange={(e) => onCambiarDestinoGlobal(e.target.value)}
+            className="h-9 text-xs"
+          >
+            <option value="">Crear como bloque nuevo</option>
+            {seccionesDestino.map((s) => (
+              <option key={s.id} value={s.id}>
+                Dentro de: {s.titulo}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
+
+      {/* Buscador + filtro de grado */}
+      <div className="space-y-2">
         <div className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -362,45 +447,65 @@ export function BibliotecaTemasPanel({
             type="search"
             value={consulta}
             onChange={(e) => setConsulta(e.target.value)}
-            placeholder="Buscar tema (ej. Python, fracciones, célula...)"
-            className="pl-9 text-xs"
+            placeholder="Buscar (ej. Python, fracciones, célula...)"
+            className="h-9 pl-9 text-xs"
             aria-label="Buscar temas en la biblioteca"
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
-          <Select
-            aria-label="Filtrar por área de estudio"
-            value={area}
-            onChange={(e) => setArea(e.target.value as AreaTema | "todas")}
-            className="h-9 text-xs"
+        {/* Píldoras rápidas por área en 1 clic */}
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por área">
+          <button
+            type="button"
+            onClick={() => setArea("todas")}
+            aria-pressed={area === "todas"}
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+              area === "todas"
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border/70 bg-background text-muted-foreground hover:text-foreground"
+            )}
           >
-            <option value="todas">Todas las áreas ({BIBLIOTECA_TEMAS.length})</option>
-            {AREAS_BIBLIOTECA.map((nombreArea) => (
-              <option key={nombreArea} value={nombreArea}>
-                {nombreArea}
-              </option>
-            ))}
-          </Select>
-
-          <Select
-            aria-label="Filtrar por grado sugerido"
-            value={grado}
-            onChange={(e) => setGrado(e.target.value as NivelGrado | "todos")}
-            className="h-9 text-xs"
-          >
-            <option value="todos">Todos los grados (6.° - 11.°)</option>
-            {GRADOS_BIBLIOTECA.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </Select>
+            Todas
+          </button>
+          {AREAS_BIBLIOTECA.map((nombreArea) => {
+            const activa = area === nombreArea;
+            return (
+              <button
+                key={nombreArea}
+                type="button"
+                onClick={() => setArea(nombreArea)}
+                aria-pressed={activa}
+                className={cn(
+                  "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                  activa
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border/70 bg-background text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {ETIQUETA_CORTA_AREA[nombreArea]}
+              </button>
+            );
+          })}
         </div>
+
+        <Select
+          aria-label="Filtrar por grado sugerido"
+          value={grado}
+          onChange={(e) => setGrado(e.target.value as NivelGrado | "todos")}
+          className="h-8 text-xs"
+        >
+          <option value="todos">Todos los grados (6.° - 11.°)</option>
+          {GRADOS_BIBLIOTECA.map((g) => (
+            <option key={g} value={g}>
+              {g}
+            </option>
+          ))}
+        </Select>
       </div>
 
-      {/* Resultados */}
-      <div className="max-h-[68vh] space-y-3 overflow-y-auto pr-1">
+      {/* Lista de tarjetas compactas */}
+      <div className="max-h-[62vh] space-y-2.5 overflow-y-auto pr-1">
         {filtrados.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
             Ningún tema coincide con tu búsqueda. Prueba con otra palabra o cambia el área.
@@ -410,8 +515,9 @@ export function BibliotecaTemasPanel({
             <TarjetaTemaArrastrable
               key={tema.id}
               tema={tema}
-              seccionesDestino={seccionesDestino}
+              destinoGlobal={destinoGlobal}
               insertandoId={insertandoId}
+              yaAgregado={temasAgregadosIds.has(tema.id)}
               onInsertar={onInsertar}
             />
           ))
