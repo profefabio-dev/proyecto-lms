@@ -4,6 +4,38 @@
 
 Última actualización: 2026-12-26 — **US66, US67 y US68 construidas (claridad visual de partes + Taller del Tutor con pestañas y Drag & Drop + Biblioteca de 24 Temas Modulares insertables con 1 clic o arrastrando).** Antes, el mismo día: **US55 construida (la guía imprimible de una lección):** cada lección accesible del reproductor tiene ahora un botón **"Guía PDF"** que abre una vista Carta en papel claro (Maqueta B: guía con margen), con cabecera en el color e ícono de su bloque (US64), casilla en blanco para escribir nombre/grupo/fecha a mano (**nunca** imprime el nombre del estudiante), código QR vectorial generado en servidor, glosario contextual del curso, versión en papel de los bloques interactivos de US56-B y hoja de estilos centralizada (`app/guia-imprimible.css`) que aplica a todos los cursos a la vez. Antes, el 25/12: **US64 cerrada (paso 3 construido):** la página del curso del estudiante (`/estudiante/cursos/[courseId]`) ahora organiza el curso en bloques temáticos con cabecera de capítulo, ícono, anillo de avance único, recorrido interior y las actividades y evaluaciones integradas como hitos dentro de cada bloque. Antes, el 23/12: **US65 construida: rediseño juvenil «Pop Educativo» y ampliación de la biblioteca de portadas de 60 a 116 diseños en 10 áreas**, con buscador y filtro por área en `CoverPicker` y conexión real a la portada pública (`/`). Antes, el mismo día: **US64, pasos 1 y 2 construidos:** cada bloque tiene su color y su icono, y ningún material queda fuera de un bloque. Falta el paso 3, la página del estudiante. Antes, el mismo día: **US64 definida: el curso partido en bloques que se entienden como temáticas.** Tres maquetas comparadas con el curso real y dirección aprobada por el docente; nada de código todavía. Antes, el mismo día: **El bloque F y G del recorrido quedó completo: trece de trece.** Se cerraron F.1, F.2, F.3 y F.8 con la cuenta de la autora, y además el **F.10 literal**, que en diciembre solo se había podido probar por el camino equivalente. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 22/12: **US63: el Super Administrador ve a los tutores de un espacio y puede ayudarlos cuando no hay nadie más.** Antes, ese mismo día: **US62: un solo formato para los nombres de los estudiantes.** Antes, el mismo día: **US61: ya se puede eliminar una lección**, que no se podía y se descubrió al intentar borrar una de prueba. Antes, ese mismo día: **El bloque F y G del recorrido, corrido en producción:** nueve de trece pasos pasaron, y dos pasos resultaron estar escritos para una plataforma que ya no existe (el catálogo muestra solo lo verificado desde el 28/11, así que G.1 y G.2 van antes que F.4, y el filtro "Solo verificados" desapareció a propósito). Faltan F.1–F.3 y F.8, que necesitan la cuenta de la autora. Detalle en `Checklist_Validacion_Manual.md`. Antes, el 16/12 — **US60 y los cuatro hallazgos del recorrido B.5–E.1 resueltos.** El docente ya puede retirar a uno o varios estudiantes desde "Alumnos Matriculados" con botón visible por fila y conservación explícita de entregas, notas y rutas; Seguimiento muestra un único promedio (actividades + evaluaciones) en el KPI superior, la tabla de resumen y la planilla; el botón "Asociarme a esta ruta" ya no se desborda en tabletas (~780 px); el aviso verde de agregar curso en el editor de rutas se limpia al quitar un curso; y los cursos archivados dejan de contarse en "En Curso" ni sugerirse en "Continuar donde lo dejaste" del estudiante. Antes, el 03/12: **Arreglo urgente: el despliegue de US51 falló y crear un curso quedó roto en producción** (ver abajo). Antes, ese mismo día: **US51: el código de clase ya se puede cambiar**, que era la deuda de seguridad más vieja sin cerrar. Antes, el mismo día: **Revisión del barrido de roles** (sin retrocesos, y un hallazgo: "matricular un salón completo" estaba construido pero nunca se renderizaba) y **el arreglo de los bloques de lección**, que no cerraban porque un `<textarea>` manda `\r\n`. Antes, el 02/12: **Nivelación de diseño en todos los roles** (`Superadmin`, `Administrador`, `Tutor` y `Estudiante`) y cierre de consistencia con `DESIGN.md`. Antes: **Ningún formulario vuelve a borrar lo escrito** y **la biblioteca de portadas llegó a 60**, con los temas que faltaban para un colegio colombiano. Antes, el 01/12: **US59, las 43 redibujadas** y **el día de pruebas: cinco defectos encontrados probando en producción, y la zona horaria arreglada.** Las fechas de una actividad se corrían cinco horas cada vez que el docente abría y guardaba el editor, sin avisar; ahora toda fecha pasa por `lib/zona-horaria.ts` y la plataforma vive declaradamente en la hora de Colombia.
 
+## El build de `main` se cayó por una función de una línea (26/12/2026)
+
+US67 convirtió el temario del Tutor en componente de cliente para poder arrastrar bloques y
+lecciones. Con eso, **todo el árbol que colgaba de él pasó a ser código de navegador** — y arrastró
+consigo una cadena que nadie miraba:
+
+```
+tutor-blocks-workshop.tsx  ← "use client"
+  → tutor-content-item.tsx → content-body.tsx → document-content-list.tsx
+  → lib/supabase/storage.ts → lib/supabase/admin.ts   ← la clave de servicio
+```
+
+Lo único que ese componente necesitaba de `storage.ts` era `esDocumentoPdf`, que es
+`mimeType === "application/pdf"`. Una comparación de cadenas viviendo en el mismo archivo que el
+cliente privilegiado de Supabase. El build murió con `Can't resolve 'fs'`.
+
+**La clave no se filtró** —sin prefijo `NEXT_PUBLIC_` Next no la inyecta en el paquete del
+navegador—: lo que falló fue la frontera, y falló haciendo su trabajo. Pero el despliegue quedó
+atrás y **producción se congeló en la versión anterior**, igual que con US51 el 03/12.
+
+**El arreglo fueron tres archivos:** `esDocumentoPdf` se mudó a `lib/documentos.ts`, un módulo que
+no importa nada, y se actualizaron los dos sitios que la usan. Sin cambio de comportamiento.
+
+**Lo que esto enseña, y es lo que vale:** `tsc`, `eslint` y las 43 pruebas de esa rama **pasaron
+todas**. Las fronteras cliente/servidor **solo las ve `next build`**. De ahí sale la **regla 32** de
+`AGENTS.md`, con su corolario para el código: *una función pura no comparte archivo con un cliente
+privilegiado*.
+
+**Y una del método, que costó dos días:** el commit de US65 y US64 paso 3 estuvo atascado 48 horas
+porque un `git stash` corrido desde Claude dejó un `.git/index.lock` que su terminal no puede
+borrar. Mientras existió, **todo `git add` y todo `git commit` fallaban**. Regla 31.
+
 ## US66, US67 y US68 — Claridad visual instantánea, Taller del Tutor y Biblioteca de Temas Modulares (26/12/2026)
 
 Construidas en secuencia en el worktree `lms-antigravity` tras el diagnóstico UX/UI aprobado por el docente, sin migraciones de base de datos ni cambios en la consulta de `app/estudiante/cursos/[courseId]/page.tsx`:

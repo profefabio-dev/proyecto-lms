@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
+  Flag,
   Lock,
   Sparkles,
 } from "lucide-react";
@@ -750,29 +751,56 @@ export function CourseSectionsAccordion({
                         </ol>
                       )}
 
-                      {/* HITOS DE CIERRE DEL BLOQUE (actividades y evaluaciones juntas) */}
+                      {/* HITOS DE CIERRE DEL BLOQUE (actividades y evaluaciones juntas)
+
+                          Van DENTRO del recorrido, no debajo de una línea
+                          divisoria (26/12/2026). Antes eran un bloque aparte
+                          separado por un `border-t`: el camino terminaba en la
+                          última lección y el hito quedaba flotando, con lo que
+                          se perdía justo lo que el diseño quería decir — que
+                          esto es el último paso y que el bloque se cierra aquí.
+
+                          El nodo es un **cuadrado redondeado** y no un círculo,
+                          y va en el color pleno del bloque: es lo que distingue
+                          "aquí termina" de "una parada más". */}
                       {hayHitosVisibles && (
-                        <div
-                          className={cn(
-                            "space-y-3",
-                            leccionesVisibles.length > 0 && "border-t border-border/60 pt-5"
+                        <div className="relative space-y-3 pl-8">
+                          {/* La línea sigue desde la lista de arriba y muere en
+                              el último hito. */}
+                          {leccionesVisibles.length > 0 && (
+                            <span
+                              className="pointer-events-none absolute -top-2.5 bottom-6 left-[11px] w-0.5 bg-[var(--bloque-linea)]/45"
+                              aria-hidden="true"
+                            />
                           )}
-                        >
-                          <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+
+                          <p className="text-[11px] font-bold tracking-wider text-[var(--bloque)] uppercase">
                             Para cerrar este bloque
                           </p>
-                          <div className="space-y-3">
-                            {actividadesVisibles.map((actividad) => (
-                              <ActividadHitoCard
-                                key={actividad.id}
-                                actividad={actividad}
-                                vistaPrevia={vistaPrevia}
-                              />
-                            ))}
-                            {quizzesVisibles.map((quiz) => (
-                              <QuizHitoCard key={quiz.id} courseId={courseId} quiz={quiz} />
-                            ))}
-                          </div>
+
+                          {actividadesVisibles.map((actividad) => (
+                            <div key={actividad.id} className="relative">
+                              <span
+                                className="absolute top-1/2 -left-8 flex size-6 -translate-y-1/2 items-center justify-center rounded-lg border-2 border-[var(--bloque)] bg-card text-[var(--bloque)]"
+                                aria-hidden="true"
+                              >
+                                <Flag className="size-3" />
+                              </span>
+                              <ActividadHitoCard actividad={actividad} vistaPrevia={vistaPrevia} />
+                            </div>
+                          ))}
+
+                          {quizzesVisibles.map((quiz) => (
+                            <div key={quiz.id} className="relative">
+                              <span
+                                className="absolute top-1/2 -left-8 flex size-6 -translate-y-1/2 items-center justify-center rounded-lg border-2 border-[var(--bloque)] bg-card text-[var(--bloque)]"
+                                aria-hidden="true"
+                              >
+                                <Flag className="size-3" />
+                              </span>
+                              <QuizHitoCard courseId={courseId} quiz={quiz} />
+                            </div>
+                          ))}
                         </div>
                       )}
                     </>
