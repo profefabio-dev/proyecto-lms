@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="finanzas_juveniles_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="0.54" stop-color="#10b981"/><stop offset="1" stop-color="#0d9488"/></linearGradient><radialGradient id="finanzas_juveniles_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fde047" stop-opacity="0.48"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#finanzas_juveniles_bg)"/><rect width="320" height="180" fill="url(#finanzas_juveniles_gl)"/><circle cx="42" cy="36" r="54" fill="#fde047" opacity="0.20"/><circle cx="288" cy="154" r="62" fill="#bef264" opacity="0.22"/><path d="M0 148 Q92 122 178 144 T320 132 V180 H0 Z" fill="#064e3b" opacity="0.26"/>
+<rect x="52" y="114" width="28" height="36" rx="7" fill="#6ee7b7"/>
+<rect x="90" y="92" width="28" height="58" rx="7" fill="#a7f3d0"/>
+<rect x="128" y="68" width="28" height="82" rx="7" fill="#ffffff"/>
+<path d="M54 96 L96 74 L134 50 L186 38" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M170 30 L190 36 L180 54" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(216 116)">
+  <ellipse cx="0" cy="24" rx="34" ry="11" fill="#d97706"/>
+  <ellipse cx="0" cy="18" rx="34" ry="11" fill="#fbbf24"/>
+  <ellipse cx="0" cy="10" rx="34" ry="11" fill="#d97706"/>
+  <ellipse cx="0" cy="4" rx="34" ry="11" fill="#fde047"/>
+  <ellipse cx="0" cy="4" rx="22" ry="6" fill="#fef08a" opacity="0.7"/>
+  <path d="M0 2 V-34" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M0 -18 C-22 -22 -28 -40 -10 -46 C2 -42 4 -28 0 -18 Z" fill="#bef264"/>
+  <path d="M0 -28 C22 -32 28 -50 10 -56 C-2 -52 -4 -38 0 -28 Z" fill="#4ade80"/>
+</g>
+<path d="M266.0 53.0 L268.5 59.5 L275.0 62.0 L268.5 64.5 L266.0 71.0 L263.5 64.5 L257.0 62.0 L263.5 59.5 Z" fill="#fde047"/><circle cx="72" cy="44" r="5" fill="#ffffff" opacity="0.7"/></svg>

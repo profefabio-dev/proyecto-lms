@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="yoga_movilidad_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="0.54" stop-color="#0d9488"/><stop offset="1" stop-color="#0284c7"/></linearGradient><radialGradient id="yoga_movilidad_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#6ee7b7" stop-opacity="0.48"/><stop offset="1" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#yoga_movilidad_bg)"/><rect width="320" height="180" fill="url(#yoga_movilidad_gl)"/><circle cx="48" cy="46" r="36" fill="#d1fae5" opacity="0.16"/><circle cx="276" cy="138" r="44" fill="#6ee7b7" opacity="0.18"/><path d="M0 154 Q102 128 198 148 T320 136 V180 H0 Z" fill="#064e3b" opacity="0.22"/>
+<!-- Sol de amanecer suave + ondas de calma -->
+<circle cx="160" cy="94" r="56" fill="#fde047" opacity="0.28"/>
+<circle cx="160" cy="94" r="38" fill="#fef08a" opacity="0.32"/>
+<ellipse cx="160" cy="152" rx="74" ry="9" fill="#064e3b" opacity="0.36"/>
+<!-- Silueta en postura de loto / equilibrio -->
+<circle cx="160" cy="48" r="14" fill="#ffffff"/>
+<path d="M160 66 C146 66 138 80 142 104 H178 C182 80 174 66 160 66 Z" fill="#ffffff"/>
+<path d="M142 78 Q116 96 102 84 M178 78 Q204 96 218 84" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+<path d="M114 128 Q160 108 206 128 Q160 146 114 128 Z" fill="#fde047"/>
+<!-- Hojas flotantes de serenidad -->
+<ellipse cx="78" cy="60" rx="11" ry="6" fill="#4ade80" transform="rotate(-30 78 60)"/>
+<ellipse cx="242" cy="60" rx="11" ry="6" fill="#4ade80" transform="rotate(30 242 60)"/></svg>

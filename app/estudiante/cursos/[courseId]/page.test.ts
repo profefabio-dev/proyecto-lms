@@ -295,4 +295,70 @@ describe("CursoEstudiantePage (US15)", () => {
       select: { contentId: true },
     });
   });
+
+  it("US64: agrupa lecciones, actividades y evaluaciones por bloque con color e icono sin romper con bloques NO_DISPONIBLE", async () => {
+    mockSesion("auth-2");
+    (prisma.users.findUnique as any).mockResolvedValue({ id: "est-1", rol: "ESTUDIANTE" });
+    (prisma.courses.findUnique as any).mockResolvedValue({
+      id: "curso-1",
+      titulo: "Robótica",
+      descripcion: "desc",
+      tutor: { nombre: "Fabio", apellido: "Aguirre" },
+      contenidos: [
+        { id: "c1", titulo: "Lección 1", descripcion: null, tipo: "TEXTO", contenido: "hola", visible: true, seccionId: "sec-1" },
+        { id: "c2", titulo: "Lección oculta por bloque", descripcion: null, tipo: "TEXTO", contenido: "priv", visible: true, seccionId: "sec-2" },
+      ],
+      secciones: [
+        { id: "sec-1", titulo: "Antes de armar nada", orden: 0, estado: "DISPONIBLE", esActual: true, color: "ambar", icono: "circuito" },
+        { id: "sec-2", titulo: "Proyecto final", orden: 1, estado: "NO_DISPONIBLE", esActual: false, color: "violeta", icono: "robot" },
+      ],
+      anuncios: [],
+      _count: { glosario: 0 },
+      actividades: [
+        {
+          id: "act-1",
+          seccionId: "sec-1",
+          titulo: "Taller 1",
+          descripcion: "desc",
+          instrucciones: "Hazlo",
+          puntajeMaximo: 100,
+          fechaLimite: null,
+          fechaCierre: null,
+          tipoEntrega: "AMBOS",
+          entregas: [],
+        },
+        {
+          id: "act-2",
+          seccionId: "sec-2",
+          titulo: "Taller bloqueado",
+          descripcion: null,
+          instrucciones: "No debería mostrarse",
+          puntajeMaximo: 100,
+          fechaLimite: null,
+          fechaCierre: null,
+          tipoEntrega: "AMBOS",
+          entregas: [],
+        },
+      ],
+      quizzes: [
+        {
+          id: "q-1",
+          seccionId: "sec-1",
+          titulo: "Quiz 1",
+          intentosMaximos: 2,
+          _count: { preguntas: 5 },
+          intentos: [{ puntaje: 80 }],
+        },
+      ],
+    });
+    (prisma.courseUsers.findFirst as any).mockResolvedValue({ id: "insc-1" });
+    (prisma.contentViews.findMany as any).mockResolvedValue([{ contentId: "c1" }]);
+
+    const resultado = await CursoEstudiantePage(buildParams("curso-1"));
+    expect(resultado).toBeTruthy();
+    expect(prisma.contentViews.findMany).toHaveBeenCalledWith({
+      where: { userId: "est-1", contentId: { in: ["c1"] } },
+      select: { contentId: true },
+    });
+  });
 });

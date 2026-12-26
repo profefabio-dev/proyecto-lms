@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="comic_novela_grafica_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="0.54" stop-color="#f97316"/><stop offset="1" stop-color="#ef4444"/></linearGradient><radialGradient id="comic_novela_grafica_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fef08a" stop-opacity="0.48"/><stop offset="1" stop-color="#fef08a" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#comic_novela_grafica_bg)"/><rect width="320" height="180" fill="url(#comic_novela_grafica_gl)"/><g fill="#fde047" opacity="0.22"><polygon points="160,90 0,0 56,0"/><polygon points="160,90 128,0 192,0"/><polygon points="160,90 264,0 320,0"/><polygon points="160,90 320,66 320,124"/><polygon points="160,90 248,180 312,180"/><polygon points="160,90 8,180 76,180"/></g>
+<g transform="translate(46 28) rotate(-4)">
+  <rect x="6" y="6" width="222" height="118" rx="10" fill="#1e1b4b"/>
+  <rect width="222" height="118" rx="10" fill="#ffffff" stroke="#1e1b4b" stroke-width="4"/>
+  <rect x="10" y="10" width="96" height="98" rx="4" fill="#38bdf8" stroke="#1e1b4b" stroke-width="3"/>
+  <rect x="114" y="10" width="98" height="46" rx="4" fill="#fde047" stroke="#1e1b4b" stroke-width="3"/>
+  <rect x="114" y="62" width="98" height="46" rx="4" fill="#f472b6" stroke="#1e1b4b" stroke-width="3"/>
+  <polygon points="58,24 67,44 89,42 74,58 84,78 62,70 46,84 48,62 28,54 47,44" fill="#fde047" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="164,18 150,36 162,36 154,50 176,30 164,30" fill="#ef4444" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="162" cy="84" rx="30" ry="15" fill="#ffffff" stroke="#1e1b4b" stroke-width="2.5"/>
+  <circle cx="152" cy="84" r="3" fill="#1e1b4b"/><circle cx="162" cy="84" r="3" fill="#1e1b4b"/><circle cx="172" cy="84" r="3" fill="#1e1b4b"/>
+</g>
+<g transform="translate(248 92) rotate(30)"><rect x="-9" y="-40.3" width="18" height="62.0" rx="3" fill="#22c55e"/><rect x="-9" y="-40.3" width="6" height="62.0" fill="#ffffff" opacity="0.22"/><rect x="-9" y="-52.3" width="18" height="14" rx="4" fill="#fb7185"/><rect x="-9" y="-42.3" width="18" height="5" fill="#e2e8f0"/><polygon points="-9,21.7 9,21.7 0,43.7" fill="#fef3c7"/><polygon points="-3.5,34.7 3.5,34.7 0,43.7" fill="#1e293b"/></g></svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="oceanografia_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0369a1"/><stop offset="0.54" stop-color="#0891b2"/><stop offset="1" stop-color="#0d9488"/></linearGradient><radialGradient id="oceanografia_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#67e8f9" stop-opacity="0.48"/><stop offset="1" stop-color="#67e8f9" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#oceanografia_bg)"/><rect width="320" height="180" fill="url(#oceanografia_gl)"/><circle cx="42" cy="36" r="54" fill="#67e8f9" opacity="0.20"/><circle cx="288" cy="154" r="62" fill="#fb7185" opacity="0.22"/><path d="M0 148 Q92 122 178 144 T320 132 V180 H0 Z" fill="#0c4a6e" opacity="0.26"/>
+<!-- Rayos de luz bajo el mar -->
+<polygon points="80,0 130,0 90,180 20,180" fill="#a5f3fc" opacity="0.14"/>
+<polygon points="170,0 220,0 260,180 190,180" fill="#a5f3fc" opacity="0.12"/>
+<!-- Olas dinámicas abajo -->
+<path d="M0 132 Q60 112 120 132 T240 132 T320 124 V180 H0 Z" fill="#0284c7" opacity="0.65"/>
+<path d="M0 150 Q70 134 140 150 T320 144 V180 H0 Z" fill="#38bdf8" opacity="0.5"/>
+<!-- Submarino explorador amarillo juvenil -->
+<g transform="translate(154 96)">
+  <rect x="-12" y="-44" width="12" height="22" rx="4" fill="#fb923c"/>
+  <path d="M-6 -44 V-54 H10" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="0" cy="0" rx="58" ry="30" fill="#fde047"/>
+  <path d="M-54 8 A58 30 0 0 0 54 8 Z" fill="#f59e0b" opacity="0.5"/>
+  <!-- Hélice trasera -->
+  <rect x="-68" y="-16" width="10" height="32" rx="5" fill="#fb7185"/>
+  <!-- Ventanillas -->
+  <circle cx="-18" cy="-2" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="12" cy="-2" r="11" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="38" cy="-2" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
+</g>
+<!-- Pececito coral + burbujas -->
+<g transform="translate(248 64)">
+  <ellipse rx="14" ry="9" fill="#fb7185"/>
+  <polygon points="12,0 22,-8 22,8" fill="#fb923c"/>
+  <circle cx="-6" cy="-2" r="2.2" fill="#0f172a"/>
+</g>
+<circle cx="64" cy="64" r="6" fill="#ffffff" opacity="0.6"/><circle cx="78" cy="48" r="4" fill="#ffffff" opacity="0.5"/></svg>

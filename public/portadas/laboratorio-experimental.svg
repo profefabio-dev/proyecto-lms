@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="laboratorio_experimental_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="0.54" stop-color="#0d9488"/><stop offset="1" stop-color="#0284c7"/></linearGradient><radialGradient id="laboratorio_experimental_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#6ee7b7" stop-opacity="0.48"/><stop offset="1" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#laboratorio_experimental_bg)"/><rect width="320" height="180" fill="url(#laboratorio_experimental_gl)"/><g stroke="#ffffff" opacity="0.13" stroke-width="1.1"><path d="M36 22 V158 M24 144 H296"/><path d="M76 22 V158 M116 22 V158 M156 22 V158 M196 22 V158 M236 22 V158 M276 22 V158" stroke-dasharray="3 6"/><path d="M24 64 H296 M24 104 H296" stroke-dasharray="3 6"/></g>
+<ellipse cx="160" cy="156" rx="86" ry="10" fill="#064e3b" opacity="0.36"/>
+<!-- Microscopio escolar moderno brillante -->
+<rect x="96" y="138" width="126" height="14" rx="7" fill="#ffffff"/>
+<path d="M188 138 V94 C188 64 166 52 146 54" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/>
+<!-- Tubo óptico inclinado -->
+<g transform="translate(138 66) rotate(-22)">
+  <rect x="-12" y="-36" width="24" height="62" rx="8" fill="#38bdf8"/>
+  <rect x="-15" y="-42" width="30" height="10" rx="5" fill="#1e293b"/>
+  <rect x="-9" y="24" width="18" height="10" rx="4" fill="#fbbf24"/>
+</g>
+<!-- Platina y muestra luminosa -->
+<rect x="108" y="110" width="66" height="9" rx="4.5" fill="#1e293b"/>
+<rect x="122" y="103" width="36" height="6" rx="3" fill="#4ade80"/>
+<circle cx="184" cy="96" r="12" fill="#fb7185" stroke="#ffffff" stroke-width="3"/>
+<!-- Gafas de protección flotando -->
+<g transform="translate(238 68) rotate(12)">
+  <rect x="-26" y="-12" width="22" height="18" rx="6" fill="#fde047" stroke="#ffffff" stroke-width="3"/>
+  <rect x="4" y="-12" width="22" height="18" rx="6" fill="#fde047" stroke="#ffffff" stroke-width="3"/>
+  <path d="M-4 -4 H4" stroke="#ffffff" stroke-width="4"/>
+</g>
+<path d="M76.0 48.0 L78.2 53.8 L84.0 56.0 L78.2 58.2 L76.0 64.0 L73.8 58.2 L68.0 56.0 L73.8 53.8 Z" fill="#fde047"/></svg>

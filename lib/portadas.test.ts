@@ -1,20 +1,86 @@
 /**
- * US58 — la biblioteca de portadas (01/12/2026).
+ * US58 -> US59 -> US65 — la biblioteca de portadas (01/12/2026 -> 23/12/2026).
  */
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   AREAS_DE_PORTADA,
   PORTADAS,
   PORTADA_POR_OMISION,
   esPortadaDeBiblioteca,
+  normalizarTextoPortada,
   portadaPorId,
   rutaDePortada,
   sugerirPortada,
 } from "./portadas";
 
+const IDS_ORIGINALES_60 = [
+  "programacion",
+  "pensamiento-computacional",
+  "robotica",
+  "datos",
+  "inteligencia-artificial",
+  "redes",
+  "ofimatica",
+  "hardware",
+  "diseno-digital",
+  "informatica-general",
+  "ciberseguridad",
+  "bases-de-datos",
+  "videojuegos",
+  "modelado-3d",
+  "ciencias-naturales",
+  "biologia",
+  "quimica",
+  "fisica",
+  "astronomia",
+  "medio-ambiente",
+  "investigacion",
+  "matematicas",
+  "geometria",
+  "estadistica",
+  "electronica",
+  "mecanica",
+  "dibujo-tecnico",
+  "agropecuaria",
+  "ciencias-sociales",
+  "historia",
+  "geografia",
+  "ciencias-politicas",
+  "ciencias-economicas",
+  "emprendimiento",
+  "catedra-afrocolombiana",
+  "filosofia",
+  "etica-valores",
+  "religion",
+  "catedra-de-paz",
+  "proyecto-de-vida",
+  "orientacion-escolar",
+  "castellano",
+  "literatura",
+  "lectura",
+  "ingles",
+  "comunicacion",
+  "artistica",
+  "musica",
+  "teatro",
+  "danza",
+  "educacion-fisica",
+  "deportes",
+  "fotografia",
+  "cine",
+  "salud-nutricion",
+  "primeros-auxilios",
+  "proyecto",
+  "pruebas-saber",
+  "ajedrez",
+  "general",
+] as const;
+
 describe("el catálogo", () => {
-  it("tiene al menos 30 portadas, que fue lo que pidió el docente", () => {
-    expect(PORTADAS.length).toBeGreaterThanOrEqual(30);
+  it("tiene al menos 100 portadas, que fue lo que pidió el docente en US65", () => {
+    expect(PORTADAS.length).toBeGreaterThanOrEqual(100);
   });
 
   it("no repite ids", () => {
@@ -25,7 +91,15 @@ describe("el catálogo", () => {
     // El docente lo pidió explícitamente: la plataforma no es solo de
     // Tecnología e Informática.
     const areas = new Set(PORTADAS.map((p) => p.area));
-    for (const area of ["Ciencias", "Matemáticas", "Sociales y Humanidades", "Lenguaje", "Arte y Cuerpo"]) {
+    for (const area of [
+      "Tecnología e Informática",
+      "Ciencias",
+      "Matemáticas",
+      "Sociales y Humanidades",
+      "Lenguaje",
+      "Arte y Expresión",
+      "Deporte y Salud",
+    ]) {
       expect(areas.has(area)).toBe(true);
     }
   });
@@ -54,6 +128,9 @@ describe("sugerirPortada", () => {
     // convierte en n, al revés que en el glosario.
     expect(sugerirPortada("DISEÑO y creación digital")).toBe("diseno-digital");
     expect(sugerirPortada("Matemáticas 7º")).toBe("matematicas");
+    expect(normalizarTextoPortada("Diseño de Cómic y Señales")).toBe(
+      "diseno de comic y senales"
+    );
   });
 
   it("gana la palabra clave más larga, no la primera que aparezca", () => {
@@ -71,12 +148,6 @@ describe("sugerirPortada", () => {
   });
 
   it("un título que nombra dos áreas se queda con la palabra más larga", () => {
-    // "Robótica y electrónica" propone **electrónica**, que tiene su propia
-    // portada desde el 02/12/2026 y es la palabra más larga. No es un error:
-    // las dos encajan y el docente cambia la portada en un clic. Queda
-    // escrito para que nadie lo "arregle" metiendo una regla de posición —
-    // se probó, y con ella "Taller de hojas de cálculo" se iría a la
-    // portada de proyecto por culpa de "taller".
     expect(sugerirPortada("Robótica y electrónica básica")).toBe("electronica");
   });
 
@@ -91,6 +162,7 @@ describe("esPortadaDeBiblioteca", () => {
   it("reconoce una ruta de la biblioteca y un id suelto", () => {
     expect(esPortadaDeBiblioteca("/portadas/quimica.svg")).toBe(true);
     expect(esPortadaDeBiblioteca("quimica")).toBe(true);
+    expect(esPortadaDeBiblioteca("/portadas/desarrollo-web.svg")).toBe(true);
   });
 
   it("NO confunde una imagen subida por el docente con una de la biblioteca", () => {
@@ -110,13 +182,7 @@ describe("rutaDePortada", () => {
   });
 });
 
-describe("la ampliación a 60 (02/12/2026)", () => {
-  // Al agregar 17 temas, el riesgo real no es que falte un dibujo sino que
-  // una palabra clave nueva le robe la preselección a otra portada — o al
-  // revés, que una vieja se quede con la palabra y la nueva no se use
-  // nunca. Pasó con "electronica", que estaba en robótica, y con "base de
-  // datos", que estaba en la de datos. Estos son los títulos que un
-  // docente de colegio escribe de verdad.
+describe("la ampliación a 60 (02/12/2026) sigue intacta", () => {
   const casos: [string, string][] = [
     ["Electrónica con Arduino", "electronica"],
     ["Robótica educativa", "robotica"],
@@ -149,9 +215,16 @@ describe("la ampliación a 60 (02/12/2026)", () => {
       expect(sugerirPortada(titulo)).toBe(esperada);
     });
   }
+});
 
-  it("son 60 y ninguna repite palabra clave con otra", () => {
-    expect(PORTADAS.length).toBe(60);
+describe("US65 — rediseño Pop Educativo y ampliación a 116 portadas (23/12/2026)", () => {
+  it("son 116 portadas en 10 áreas, conservan los 60 IDs previos y ninguna repite clave", () => {
+    expect(PORTADAS.length).toBe(116);
+    expect(AREAS_DE_PORTADA.length).toBe(10);
+
+    for (const idPrevio of IDS_ORIGINALES_60) {
+      expect(portadaPorId(idPrevio), `Se perdió el ID previo "${idPrevio}"`).toBeDefined();
+    }
 
     const dueño = new Map<string, string>();
     for (const portada of PORTADAS) {
@@ -162,8 +235,14 @@ describe("la ampliación a 60 (02/12/2026)", () => {
     }
   });
 
-  it("toda portada tiene su archivo y toda área agrupa alguna", () => {
+  it("cada una de las 116 portadas tiene su archivo SVG válido en public/portadas/", () => {
+    const carpeta = path.resolve(process.cwd(), "public", "portadas");
     for (const portada of PORTADAS) {
+      const archivo = path.join(carpeta, `${portada.id}.svg`);
+      expect(fs.existsSync(archivo), `Falta el archivo ${archivo}`).toBe(true);
+      const contenido = fs.readFileSync(archivo, "utf-8");
+      expect(contenido.startsWith("<svg ")).toBe(true);
+      expect(contenido.endsWith("</svg>")).toBe(true);
       expect(rutaDePortada(portada.id)).toBe(`/portadas/${portada.id}.svg`);
       expect(AREAS_DE_PORTADA).toContain(portada.area);
     }
@@ -171,4 +250,41 @@ describe("la ampliación a 60 (02/12/2026)", () => {
       expect(PORTADAS.some((p) => p.area === area)).toBe(true);
     }
   });
+
+  const casosNuevos: [string, string][] = [
+    ["Desarrollo web con HTML y CSS", "desarrollo-web"],
+    ["Introducción a Python", "python"],
+    ["Scratch y programación por bloques", "scratch-bloques"],
+    ["Creación de apps móviles en Android", "apps-moviles"],
+    ["Domótica e internet de las cosas", "iot"],
+    ["Ciudadanía digital responsable", "ciudadania-digital"],
+    ["El cuerpo humano y anatomía", "cuerpo-humano"],
+    ["Botánica y plantas nativas", "botanica"],
+    ["Zoología y fauna colombiana", "zoologia"],
+    ["Geología y volcanes", "geologia"],
+    ["Oceanografía y vida marina", "oceanografia"],
+    ["Energías renovables y panel solar", "energias-renovables"],
+    ["Álgebra grado octavo", "algebra"],
+    ["Olimpiadas matemáticas", "olimpiadas-matematicas"],
+    ["Gastronomía y cocina escolar", "gastronomia"],
+    ["Historia de Colombia", "historia-colombia"],
+    ["Finanzas personales para jóvenes", "finanzas-juveniles"],
+    ["Educación socioemocional", "educacion-socioemocional"],
+    ["Hábitos de estudio efectivos", "habitos-estudio"],
+    ["Taller de cómic y novela gráfica", "comic-novela-grafica"],
+    ["Periodismo y podcast escolar", "periodismo-podcast"],
+    ["Lengua de señas colombiana", "lengua-de-senas"],
+    ["Producción musical y beats", "produccion-musical"],
+    ["Fútbol formativo", "futbol"],
+    ["Yoga y movilidad", "yoga-movilidad"],
+    ["Retos STEAM interdisciplinarios", "retos-steam"],
+    ["Club de lectura juvenil", "club-lectura"],
+    ["Robótica competitiva y sumobot", "robotica-competitiva"],
+  ];
+
+  for (const [titulo, esperada] of casosNuevos) {
+    it(`"${titulo}" propone ${esperada}`, () => {
+      expect(sugerirPortada(titulo)).toBe(esperada);
+    });
+  }
 });

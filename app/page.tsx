@@ -23,6 +23,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { LandingCoursesCatalog, type LandingCurso } from "@/components/landing-courses-catalog";
+import { rutaDePortada, sugerirPortada } from "@/lib/portadas";
 import { cn } from "@/lib/utils";
 
 // Cursos de muestra si la base de datos aún no tiene cursos publicados
@@ -36,7 +37,7 @@ const CURSOS_DESTACADOS_DEFAULT: LandingCurso[] = [
     categoria: "algoritmos",
     nivel: "Iniciación",
     modulos: "8 Módulos",
-    gradient: "from-blue-600 to-indigo-600",
+    imagen: rutaDePortada("pensamiento-computacional"),
   },
   {
     id: "demo-2",
@@ -47,7 +48,7 @@ const CURSOS_DESTACADOS_DEFAULT: LandingCurso[] = [
     categoria: "web",
     nivel: "Intermedio",
     modulos: "12 Módulos",
-    gradient: "from-indigo-600 to-violet-600",
+    imagen: rutaDePortada("desarrollo-web"),
   },
   {
     id: "demo-3",
@@ -58,7 +59,7 @@ const CURSOS_DESTACADOS_DEFAULT: LandingCurso[] = [
     categoria: "datos",
     nivel: "Intermedio",
     modulos: "6 Módulos",
-    gradient: "from-violet-600 to-purple-600",
+    imagen: rutaDePortada("bases-de-datos"),
   },
   {
     id: "demo-4",
@@ -69,7 +70,7 @@ const CURSOS_DESTACADOS_DEFAULT: LandingCurso[] = [
     categoria: "robotica",
     nivel: "Práctico",
     modulos: "10 Módulos",
-    gradient: "from-emerald-600 to-teal-700",
+    imagen: rutaDePortada("robotica"),
   },
 ];
 
@@ -109,7 +110,7 @@ export default async function Home() {
           nivel: defaultMatch.nivel,
           modulos: `${c.contenidos.length} lecciones`,
           tutorNombre: `Prof. ${c.tutor.nombre} ${c.tutor.apellido}`,
-          gradient: defaultMatch.gradient,
+          imagen: c.imagen || rutaDePortada(sugerirPortada(c.titulo, c.descripcion ?? "")),
         };
       });
     }

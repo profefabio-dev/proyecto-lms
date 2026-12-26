@@ -4,7 +4,6 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
   Search,
-  BookOpen,
   ArrowRight,
   Code2,
   Cpu,
@@ -14,6 +13,7 @@ import {
   Layers,
   GraduationCap,
 } from "lucide-react";
+import { rutaDePortada, sugerirPortada } from "@/lib/portadas";
 import { cn } from "@/lib/utils";
 
 export type LandingCurso = {
@@ -25,6 +25,7 @@ export type LandingCurso = {
   nivel: string;
   modulos: string;
   tutorNombre?: string;
+  imagen?: string | null;
   gradient?: string;
 };
 
@@ -148,16 +149,9 @@ export function LandingCoursesCatalog({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {cursosFiltrados.map((curso, idx) => {
-            const gradiente =
-              curso.gradient ||
-              (idx % 4 === 0
-                ? "from-blue-600 to-indigo-600"
-                : idx % 4 === 1
-                  ? "from-indigo-600 to-violet-600"
-                  : idx % 4 === 2
-                    ? "from-violet-600 to-purple-600"
-                    : "from-emerald-600 to-teal-700");
+          {cursosFiltrados.map((curso) => {
+            const portadaSrc =
+              curso.imagen || rutaDePortada(sugerirPortada(curso.titulo, curso.descripcion));
 
             return (
               <div
@@ -165,32 +159,33 @@ export function LandingCoursesCatalog({
                 className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
               >
                 <div>
-                  {/* Portada estilizada con gradiente e icono temático */}
-                  <div
-                    className={cn(
-                      "relative h-40 w-full bg-gradient-to-tr p-4 flex flex-col justify-between text-white overflow-hidden",
-                      gradiente
-                    )}
-                  >
-                    <div className="flex items-center justify-between z-10">
-                      <span className="rounded-full bg-black/40 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white border border-white/10">
+                  {/* Portada ilustrada del curso (biblioteca US65 o imagen propia) */}
+                  <div className="relative aspect-video w-full overflow-hidden bg-muted">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={portadaSrc}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+
+                    {/* Etiquetas flotantes respetando la zona segura de las esquinas */}
+                    <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-black/55 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white border border-white/15">
                         {curso.tag}
                       </span>
-                      <span className="text-[11px] font-semibold text-white/90 bg-white/15 px-2 py-0.5 rounded-2xl">
+                      <span className="rounded-full bg-black/55 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-white border border-white/15">
                         {curso.nivel}
                       </span>
                     </div>
 
-                    <div className="flex items-end justify-between z-10">
-                      <span className="text-xs text-white/90 font-medium flex items-center gap-1">
-                        <Layers className="size-3.5" />
+                    <div className="absolute bottom-3 left-3 z-10">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/60 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-white">
+                        <Layers className="size-3" aria-hidden="true" />
                         {curso.modulos}
                       </span>
-                      <BookOpen className="size-6 text-white/80 transition-transform group-hover:scale-110" />
                     </div>
-
-                    {/* Sutil overlay hover */}
-                    <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
                   </div>
 
                   {/* Cuerpo de la tarjeta */}

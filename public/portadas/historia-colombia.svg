@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="historia_colombia_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset="0.54" stop-color="#06b6d4"/><stop offset="1" stop-color="#10b981"/></linearGradient><radialGradient id="historia_colombia_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fef08a" stop-opacity="0.48"/><stop offset="1" stop-color="#fef08a" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#historia_colombia_bg)"/><rect width="320" height="180" fill="url(#historia_colombia_gl)"/><circle cx="42" cy="36" r="54" fill="#fef08a" opacity="0.20"/><circle cx="288" cy="154" r="62" fill="#4ade80" opacity="0.22"/><path d="M0 148 Q92 122 178 144 T320 132 V180 H0 Z" fill="#0c4a6e" opacity="0.26"/>
+<!-- Montañas andinas estilizadas -->
+<polygon points="24,154 96,68 168,154" fill="#15803d"/>
+<polygon points="114,154 196,58 282,154" fill="#22c55e"/>
+<!-- Cinta tricolor vibrante ondeando en el cielo -->
+<path d="M28 54 Q108 26 178 52 T292 44" fill="none" stroke="#fde047" stroke-width="14" stroke-linecap="round"/>
+<path d="M28 67 Q108 39 178 65 T292 57" fill="none" stroke="#2563eb" stroke-width="9" stroke-linecap="round"/>
+<path d="M28 76 Q108 48 178 74 T292 66" fill="none" stroke="#e11d48" stroke-width="9" stroke-linecap="round"/>
+<!-- Sol dorado + torre/arco patrimonial -->
+<circle cx="248" cy="108" r="22" fill="#fde047"/>
+<rect x="132" y="102" width="56" height="50" rx="6" fill="#fef3c7"/>
+<path d="M148 152 V128 A12 12 0 0 1 172 128 V152 Z" fill="#9a3412"/>
+<polygon points="124,104 160,82 196,104" fill="#ea580c"/></svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="python_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="0.54" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><radialGradient id="python_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.48"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#python_bg)"/><rect width="320" height="180" fill="url(#python_gl)"/><circle cx="282" cy="34" r="56" fill="#38bdf8" opacity="0.18"/><g stroke="#dbeafe" stroke-width="2.2" fill="none" opacity="0.26" stroke-linecap="round"><path d="M16 40 H58 L74 56"/><circle cx="16" cy="40" r="3.5" fill="#dbeafe"/><path d="M304 130 H260 L244 114"/><circle cx="304" cy="130" r="3.5" fill="#dbeafe"/><path d="M22 124 H64"/><circle cx="22" cy="124" r="3" fill="#fde047"/></g>
+<ellipse cx="160" cy="156" rx="86" ry="10" fill="#0f172a" opacity="0.36"/>
+<!-- Terminal código detrás -->
+<g transform="translate(44 38) rotate(-5)">
+  <rect width="124" height="88" rx="12" fill="#0f172a" opacity="0.82"/>
+  <rect x="12" y="16" width="42" height="5" rx="2.5" fill="#38bdf8"/>
+  <rect x="12" y="30" width="66" height="5" rx="2.5" fill="#fde047"/>
+  <rect x="24" y="44" width="52" height="5" rx="2.5" fill="#4ade80"/>
+  <rect x="24" y="58" width="38" height="5" rx="2.5" fill="#f472b6"/>
+</g>
+<!-- Dos serpientes geométricas amigables entrelazadas (azul + amarillo) -->
+<g transform="translate(182 88)">
+  <path d="M-26 -42 H14 A22 22 0 0 1 36 -20 V4 A16 16 0 0 1 20 20 H-18 A18 18 0 0 0 -36 38 V16 A22 22 0 0 1 -14 -6 H12 V-16 H-26 A14 14 0 0 1 -26 -42 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="-12" cy="-29" r="4" fill="#ffffff"/>
+  <path d="M26 42 H-14 A22 22 0 0 1 -36 20 V-4 A16 16 0 0 1 -20 -20 H18 A18 18 0 0 0 36 -38 V-16 A22 22 0 0 1 14 6 H-12 V16 H26 A14 14 0 0 1 26 42 Z" fill="#fde047" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="12" cy="29" r="4" fill="#1e293b"/>
+</g>
+<path d="M260.0 35.0 L262.5 41.5 L269.0 44.0 L262.5 46.5 L260.0 53.0 L257.5 46.5 L251.0 44.0 L257.5 41.5 Z" fill="#fde047"/><path d="M52.0 127.0 L54.0 132.0 L59.0 134.0 L54.0 136.0 L52.0 141.0 L50.0 136.0 L45.0 134.0 L50.0 132.0 Z" fill="#67e8f9"/></svg>

@@ -1,10 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { Calendar, ChevronDown, Lock } from "lucide-react";
+import Link from "next/link";
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ClipboardList,
+  ListChecks,
+  Lock,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { LessonRow } from "@/components/lesson-row";
-import type { TipoContenidoConIcono } from "@/lib/content-type-icon";
+import { BloqueIcono } from "@/components/bloque-icono";
+import { MarkdownContent } from "@/components/markdown-content";
+import { SubmitActivityForm } from "@/components/submit-activity-form";
+import type { TipoEntrega } from "@/lib/activity-submission";
+import { claseColorBloque } from "@/lib/bloques";
+import { bloqueAbiertoPorDefecto } from "@/lib/bloques-curso-estudiante";
+import { ICONO_POR_TIPO, type TipoContenidoConIcono } from "@/lib/content-type-icon";
 import { cn } from "@/lib/utils";
 
 export type LeccionItem = {
@@ -17,36 +30,318 @@ export type LeccionItem = {
   numero: number;
 };
 
+export type ActividadHitoItem = {
+  id: string;
+  titulo: string;
+  descripcion: string | null;
+  instrucciones: string;
+  puntajeMaximo: number;
+  fechaLimiteTexto: string | null;
+  tipoEntrega: TipoEntrega;
+  cerrada: boolean;
+  entrega: {
+    nota: number | null;
+    texto: string | null;
+    nombreArchivo: string | null;
+    retroalimentacion: string | null;
+  } | null;
+};
+
+export type QuizHitoItem = {
+  id: string;
+  titulo: string;
+  preguntasCount: number;
+  intentosMaximos: number | null;
+  mejorPuntaje: number | null;
+};
+
 export type SeccionItem = {
   id: string;
+  numeroBloque: number;
   titulo: string;
   estado: string;
   esActual: boolean;
+  color: string;
+  icono: string;
+  disponible: boolean;
+  completados: number;
+  total: number;
+  porcentaje: number;
+  siguienteLeccionId: string | null;
   lecciones: LeccionItem[];
+  actividades: ActividadHitoItem[];
+  quizzes: QuizHitoItem[];
 };
 
+function AnilloAvance({
+  completados,
+  total,
+  porcentaje,
+}: {
+  completados: number;
+  total: number;
+  porcentaje: number;
+}) {
+  const radio = 18;
+  const circunferencia = 2 * Math.PI * radio;
+  const progreso = Math.max(0, Math.min(100, porcentaje));
+  const offset = circunferencia - (progreso / 100) * circunferencia;
+  const completo = progreso === 100;
+
+  return (
+    <div
+      className="relative flex size-12 shrink-0 items-center justify-center"
+      role="img"
+      aria-label={`Avance del bloque: ${completados} de ${total} completados (${progreso}%)`}
+    >
+      <svg className="size-12 -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
+        <circle
+          cx="22"
+          cy="22"
+          r={radio}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3.5"
+          className="text-border"
+        />
+        <circle
+          cx="22"
+          cy="22"
+          r={radio}
+          fill="none"
+          stroke="var(--bloque)"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeDasharray={circunferencia}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center">
+        {completo ? (
+          <Check className="size-4 text-[var(--bloque)]" aria-hidden="true" />
+        ) : (
+          <span className="text-[11px] font-bold tabular-nums text-foreground">
+            {completados}/{total}
+          </span>
+        )}
+      </span>
+    </div>
+  );
+}
+
+function resumenDeComposicion(seccion: SeccionItem): string {
+  const partes: string[] = [];
+  if (seccion.lecciones.length > 0) {
+    partes.push(
+      `${seccion.lecciones.length} ${seccion.lecciones.length === 1 ? "lección" : "lecciones"}`
+    );
+  }
+  if (seccion.actividades.length > 0) {
+    partes.push(
+      `${seccion.actividades.length} ${
+        seccion.actividades.length === 1 ? "actividad" : "actividades"
+      }`
+    );
+  }
+  if (seccion.quizzes.length > 0) {
+    partes.push(
+      `${seccion.quizzes.length} ${
+        seccion.quizzes.length === 1 ? "evaluación" : "evaluaciones"
+      }`
+    );
+  }
+  return partes.join(" · ");
+}
+
+/**
+ * Tarjeta de hito de entrega (Actividad).
+ * US64 regla 1: lleva solo borde, sin fondo tintado, para que el color fuerte
+ * viva únicamente en la cabecera del bloque.
+ */
+export function ActividadHitoCard({
+  actividad,
+  vistaPrevia,
+}: {
+  actividad: ActividadHitoItem;
+  vistaPrevia: boolean;
+}) {
+  const entrega = actividad.entrega;
+  const calificada = entrega !== null && entrega.nota !== null;
+
+  return (
+    <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <span
+            className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+            aria-hidden="true"
+          >
+            <ClipboardList className="size-4" />
+          </span>
+          <div className="space-y-0.5">
+            <span className="block text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+              Actividad evaluable
+            </span>
+            <h3 className="font-heading text-base font-bold text-foreground">
+              {actividad.titulo}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {actividad.puntajeMaximo} puntos
+              {actividad.fechaLimiteTexto ? ` · entrega hasta el ${actividad.fechaLimiteTexto}` : ""}
+            </p>
+          </div>
+        </div>
+
+        <Badge
+          variant={calificada ? "success" : entrega ? "secondary" : "warning"}
+          className="font-semibold"
+        >
+          {calificada
+            ? `${entrega.nota} / ${actividad.puntajeMaximo}`
+            : entrega
+              ? "Entregada"
+              : "Pendiente"}
+        </Badge>
+      </div>
+
+      {actividad.descripcion && (
+        <p className="text-sm text-muted-foreground">{actividad.descripcion}</p>
+      )}
+
+      <MarkdownContent contenido={actividad.instrucciones} />
+
+      {entrega?.retroalimentacion && (
+        <div className="rounded-2xl border border-success-border bg-success-soft px-3 py-2 text-sm">
+          <p className="font-semibold text-success">Comentario de tu profesor</p>
+          <p className="whitespace-pre-wrap text-foreground">{entrega.retroalimentacion}</p>
+        </div>
+      )}
+
+      <SubmitActivityForm
+        actividadId={actividad.id}
+        titulo={actividad.titulo}
+        yaEntregada={entrega !== null}
+        textoPrevio={entrega?.texto}
+        nombreArchivoPrevio={entrega?.nombreArchivo}
+        tipoEntrega={actividad.tipoEntrega}
+        // US42: en vista previa no se entrega. Las acciones del servidor ya
+        // rechazan a un Tutor, pero dejar el botón activo invitaría a un error
+        // y ensuciaría los datos de un curso en marcha.
+        vistaPrevia={vistaPrevia}
+        // US52: la fecha de cierre viene evaluada desde el servidor para no
+        // depender del reloj del estudiante.
+        cerrada={actividad.cerrada}
+      />
+    </div>
+  );
+}
+
+/**
+ * Tarjeta de hito de evaluación (Quiz).
+ * US64 regla 1: solo borde, sin fondo tintado.
+ */
+export function QuizHitoCard({
+  courseId,
+  quiz,
+}: {
+  courseId: string;
+  quiz: QuizHitoItem;
+}) {
+  return (
+    <Link
+      href={`/estudiante/cursos/${courseId}/quizzes/${quiz.id}`}
+      className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-5 transition-colors hover:border-primary/40 sm:p-6"
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+          aria-hidden="true"
+        >
+          <ListChecks className="size-4" />
+        </span>
+        <div className="min-w-0 space-y-0.5">
+          <span className="block text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+            Evaluación automática
+          </span>
+          <p className="truncate font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">
+            {quiz.titulo}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {quiz.preguntasCount} {quiz.preguntasCount === 1 ? "pregunta" : "preguntas"} · se
+            califica al instante
+            {/* OP08: si el tutor puso tope, que se sepa antes de entrar. */}
+            {quiz.intentosMaximos
+              ? ` · máximo ${quiz.intentosMaximos} ${
+                  quiz.intentosMaximos === 1 ? "intento" : "intentos"
+                }`
+              : ""}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 shrink-0">
+        <Badge
+          variant={
+            quiz.mejorPuntaje !== null
+              ? quiz.mejorPuntaje >= 60
+                ? "success"
+                : "warning"
+              : "secondary"
+          }
+          className="font-semibold"
+        >
+          {quiz.mejorPuntaje !== null ? `Tu mejor: ${quiz.mejorPuntaje}%` : "Sin responder"}
+        </Badge>
+        <ChevronRight
+          className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+          aria-hidden="true"
+        />
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * US64, paso 3 (25/12/2026) — bloques temáticos con cabecera de capítulo y
+ * recorrido interior.
+ *
+ * Respeta las tres reglas fijadas en las maquetas aprobadas por el docente:
+ *   1. El color fuerte vive solo en la cabecera (`--bloque-suave` y
+ *      `--bloque`). Adentro, la línea del recorrido y los nodos ya vistos van
+ *      en `--bloque-linea` (apagado) y los hitos llevan solo borde.
+ *   2. Solo un bloque abre por defecto (el actual disponible, o el primero
+ *      disponible), y un bloque plegado conserva su cabecera entera.
+ *   3. El avance se dice una sola vez, en el anillo.
+ *
+ * Un bloque `NO_DISPONIBLE` se muestra sin color, sin anillo y con el ícono
+ * apagado, para que el estudiante sepa que existe y viene después sin que
+ * parezca un error.
+ */
 export function CourseSectionsAccordion({
   courseId,
   secciones,
+  vistaPrevia = false,
 }: {
   courseId: string;
   secciones: SeccionItem[];
+  vistaPrevia?: boolean;
 }) {
-  // Por defecto, abrimos la sección marcada como actual, o la primera si ninguna lo está
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>(() => {
+    const idInicial = bloqueAbiertoPorDefecto(
+      secciones.map((s) => ({
+        id: s.id,
+        disponible: s.disponible,
+        esActual: s.esActual,
+      }))
+    );
     const estadoInicial: Record<string, boolean> = {};
-    const hayActual = secciones.some((s) => s.esActual);
-
-    secciones.forEach((s, idx) => {
-      if (hayActual) {
-        estadoInicial[s.id] = s.esActual;
-      } else {
-        // Si ninguna es actual, dejamos abierta la primera
-        estadoInicial[s.id] = idx === 0;
-      }
-    });
+    for (const s of secciones) {
+      estadoInicial[s.id] = s.id === idInicial;
+    }
     return estadoInicial;
   });
+
+  const disponibles = secciones.filter((s) => s.disponible);
 
   const alternarSeccion = (id: string) => {
     setAbiertas((prev) => ({
@@ -57,147 +352,272 @@ export function CourseSectionsAccordion({
 
   const expandirTodas = () => {
     const nuevo: Record<string, boolean> = {};
-    secciones.forEach((s) => {
-      nuevo[s.id] = true;
-    });
+    for (const s of secciones) {
+      nuevo[s.id] = s.disponible;
+    }
     setAbiertas(nuevo);
   };
 
   const colapsarTodas = () => {
     const nuevo: Record<string, boolean> = {};
-    secciones.forEach((s) => {
+    for (const s of secciones) {
       nuevo[s.id] = false;
-    });
+    }
     setAbiertas(nuevo);
   };
 
   return (
     <div className="space-y-4">
-      {/* Botones rápidos para expandir o colapsar */}
-      {secciones.length > 1 && (
+      {disponibles.length > 1 && (
         <div className="flex justify-end gap-2 text-xs">
           <button
             type="button"
             onClick={expandirTodas}
-            className="text-muted-foreground hover:text-foreground font-semibold px-2 py-1 rounded-2xl hover:bg-muted/40 transition-colors"
+            className="min-h-10 touch:min-h-11 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
           >
-            Expandir todos los módulos
+            Expandir todos los bloques
           </button>
-          <span className="text-muted-foreground self-center">·</span>
+          <span className="self-center text-muted-foreground">·</span>
           <button
             type="button"
             onClick={colapsarTodas}
-            className="text-muted-foreground hover:text-foreground font-semibold px-2 py-1 rounded-2xl hover:bg-muted/40 transition-colors"
+            className="min-h-10 touch:min-h-11 rounded-2xl px-2.5 py-1 font-semibold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
           >
             Colapsar todos
           </button>
         </div>
       )}
 
-      {/* Lista de Acordeones */}
-      <div className="space-y-4">
+      <div className="space-y-5">
         {secciones.map((seccion) => {
-          const estaAbierta = !!abiertas[seccion.id];
-          const leccionesVistas = seccion.lecciones.filter((l) => l.visto).length;
-          const totalLecciones = seccion.lecciones.length;
-          const bloqueada = seccion.estado === "NO_DISPONIBLE";
+          const bloqueada = !seccion.disponible;
+          const estaAbierta = !bloqueada && !!abiertas[seccion.id];
+          const resumen = resumenDeComposicion(seccion);
+          const hayHitos = seccion.actividades.length > 0 || seccion.quizzes.length > 0;
+          const numeroFormateado = String(seccion.numeroBloque).padStart(2, "0");
 
-          return (
-            <div
-              key={seccion.id}
-              className={cn(
-                "rounded-2xl border transition-all duration-200 overflow-hidden bg-card/70",
-                seccion.esActual
-                  ? "border-primary/50"
-                  : "border-border/80 hover:border-border"
-              )}
-            >
-              {/* Encabezado del Módulo / Acordeón */}
-              <button
-                type="button"
-                onClick={() => alternarSeccion(seccion.id)}
-                className="w-full flex items-center justify-between p-4 sm:p-5 text-left transition-colors hover:bg-muted/30 select-none gap-3"
-                aria-expanded={estaAbierta}
+          if (bloqueada) {
+            return (
+              <article
+                key={seccion.id}
+                className="overflow-hidden rounded-2xl border border-border/60 bg-muted/20"
               >
-                <div className="flex flex-wrap items-center gap-3 min-w-0">
-                  <span
-                    className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-2xl font-bold transition-colors",
-                      seccion.esActual
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-primary/10 text-primary"
-                    )}
-                  >
-                    <Calendar className="size-4" />
-                  </span>
+                <div className="flex items-center justify-between gap-4 p-5 sm:p-6">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <span
+                      className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground/60"
+                      aria-hidden="true"
+                    >
+                      <BloqueIcono icono={seccion.icono} className="size-5" />
+                    </span>
 
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-heading text-base sm:text-lg font-bold text-foreground">
-                        {seccion.titulo}
-                      </span>
-                      {seccion.esActual && (
-                        <Badge variant="success" className="text-[11px] font-semibold">
-                          Semana actual
-                        </Badge>
-                      )}
-                      {bloqueada && (
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                          Bloque {numeroFormateado}
+                        </span>
                         <Badge variant="secondary" className="gap-1 text-[11px]">
-                          <Lock className="size-3" /> No disponible
+                          <Lock className="size-3" aria-hidden="true" />
+                          No disponible
                         </Badge>
-                      )}
+                      </div>
+                      <h3 className="font-heading text-lg font-bold text-muted-foreground sm:text-xl">
+                        {seccion.titulo}
+                      </h3>
+                      <p className="text-xs text-muted-foreground">
+                        Tu docente habilitará este bloque según el avance de la clase.
+                      </p>
                     </div>
                   </div>
                 </div>
+              </article>
+            );
+          }
 
-                <div className="flex items-center gap-3 shrink-0">
-                  {!bloqueada && totalLecciones > 0 && (
-                    <span className="hidden sm:inline-block rounded-full bg-muted/60 px-3 py-1 text-xs font-semibold text-muted-foreground">
-                      {leccionesVistas} de {totalLecciones} completadas
-                    </span>
-                  )}
+          return (
+            <article
+              key={seccion.id}
+              className={cn(
+                claseColorBloque(seccion.color),
+                "overflow-hidden rounded-2xl border bg-card transition-colors",
+                seccion.esActual ? "border-[var(--bloque)]/50" : "border-border/80"
+              )}
+            >
+              {/* CABECERA DE CAPÍTULO (el único sitio donde vive el color fuerte) */}
+              <button
+                type="button"
+                onClick={() => alternarSeccion(seccion.id)}
+                className="flex w-full items-center justify-between gap-4 bg-[var(--bloque-suave)] p-5 text-left transition-opacity hover:opacity-95 select-none sm:p-6"
+                aria-expanded={estaAbierta}
+              >
+                <div className="flex min-w-0 items-center gap-4">
+                  <span
+                    className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--bloque)]/25 bg-card/80 text-[var(--bloque)]"
+                    aria-hidden="true"
+                  >
+                    <BloqueIcono icono={seccion.icono} className="size-5" />
+                  </span>
 
-                  <div
-                    className={cn(
-                      "flex size-7 items-center justify-center rounded-2xl text-muted-foreground transition-transform duration-200",
-                      estaAbierta ? "rotate-180 text-foreground" : ""
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-bold tracking-wider text-[var(--bloque)] uppercase">
+                        Bloque {numeroFormateado}
+                      </span>
+                      {seccion.esActual && (
+                        <Badge variant="success" className="text-[11px] font-semibold">
+                          Bloque actual
+                        </Badge>
+                      )}
+                    </div>
+                    <h3 className="font-heading text-lg font-bold text-foreground sm:text-xl">
+                      {seccion.titulo}
+                    </h3>
+                    {resumen && (
+                      <p className="text-xs font-medium text-muted-foreground">{resumen}</p>
                     )}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-3">
+                  {seccion.total > 0 && (
+                    <AnilloAvance
+                      completados={seccion.completados}
+                      total={seccion.total}
+                      porcentaje={seccion.porcentaje}
+                    />
+                  )}
+                  <span
+                    className={cn(
+                      "flex size-8 items-center justify-center rounded-2xl text-muted-foreground transition-transform duration-200",
+                      estaAbierta && "rotate-180 text-foreground"
+                    )}
+                    aria-hidden="true"
                   >
                     <ChevronDown className="size-4" />
-                  </div>
+                  </span>
                 </div>
               </button>
 
-              {/* Contenido desplegable */}
+              {/* RECORRIDO INTERIOR (paradas + hitos que cierran el bloque) */}
               {estaAbierta && (
-                <div className="p-4 sm:p-5 pt-0 border-t border-border/40 mt-1">
-                  {bloqueada ? (
-                    <p className="rounded-2xl border border-border/60 bg-muted/30 p-4 text-xs sm:text-sm text-muted-foreground mt-3">
-                      Esta sección todavía no está disponible — tu docente la habilitará según el
-                      avance de la clase.
-                    </p>
-                  ) : totalLecciones === 0 ? (
-                    <p className="rounded-2xl border border-border/60 bg-muted/30 p-4 text-xs sm:text-sm text-muted-foreground mt-3">
-                      Esta sección todavía no tiene lecciones publicadas.
+                <div className="space-y-6 border-t border-border/60 p-5 sm:p-6">
+                  {seccion.total === 0 ? (
+                    <p className="rounded-2xl border border-border/60 bg-muted/20 p-4 text-sm text-muted-foreground">
+                      Este bloque todavía no tiene material publicado.
                     </p>
                   ) : (
-                    <ul className="space-y-2.5 mt-3">
-                      {seccion.lecciones.map((leccion) => (
-                        <LessonRow
-                          key={leccion.id}
-                          href={`/estudiante/cursos/${courseId}/lecciones/${leccion.id}`}
-                          numero={leccion.numero}
-                          titulo={leccion.titulo}
-                          descripcion={leccion.descripcion}
-                          tipo={leccion.tipo}
-                          visto={leccion.visto}
-                        />
-                      ))}
-                    </ul>
+                    <>
+                      {seccion.lecciones.length > 0 && (
+                        <ol className="relative space-y-2.5 pl-8">
+                          {/* Línea vertical del recorrido en tono apagado (`--bloque-linea`) */}
+                          <span
+                            className="pointer-events-none absolute top-5 bottom-5 left-[11px] w-0.5 bg-[var(--bloque-linea)]/45"
+                            aria-hidden="true"
+                          />
+
+                          {seccion.lecciones.map((leccion) => {
+                            const { Icon, etiqueta } = ICONO_POR_TIPO[leccion.tipo];
+                            const esSiguiente = leccion.id === seccion.siguienteLeccionId;
+
+                            return (
+                              <li key={leccion.id} className="relative">
+                                {/* Nodo del recorrido */}
+                                <span
+                                  className={cn(
+                                    "absolute top-1/2 -left-8 flex size-6 -translate-y-1/2 items-center justify-center rounded-full border-2 transition-colors",
+                                    leccion.visto
+                                      ? "border-[var(--bloque-linea)] bg-[var(--bloque-linea)] text-background"
+                                      : esSiguiente
+                                        ? "border-[var(--bloque)] bg-card"
+                                        : "border-[var(--bloque-linea)]/60 bg-card"
+                                  )}
+                                  aria-hidden="true"
+                                >
+                                  {leccion.visto ? (
+                                    <Check className="size-3.5 stroke-[2.5]" />
+                                  ) : esSiguiente ? (
+                                    <span className="size-2 rounded-full bg-[var(--bloque)]" />
+                                  ) : null}
+                                </span>
+
+                                <Link
+                                  href={`/estudiante/cursos/${courseId}/lecciones/${leccion.id}`}
+                                  className={cn(
+                                    "group flex min-h-14 items-center gap-3.5 rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/30 sm:px-5",
+                                    esSiguiente ? "border-primary/45" : "border-border/70"
+                                  )}
+                                >
+                                  <span
+                                    className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+                                    aria-hidden="true"
+                                  >
+                                    <Icon className="size-4" />
+                                  </span>
+
+                                  <span className="min-w-0 flex-1 space-y-0.5">
+                                    <span className="flex flex-wrap items-center gap-2">
+                                      <span className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+                                        Lección {leccion.numero} · {etiqueta}
+                                      </span>
+                                      {leccion.visto && (
+                                        <span className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+                                          Completada
+                                        </span>
+                                      )}
+                                    </span>
+                                    <span
+                                      className={cn(
+                                        "block truncate font-heading text-[15.5px] font-semibold transition-colors group-hover:text-primary",
+                                        leccion.visto
+                                          ? "text-muted-foreground"
+                                          : "text-foreground"
+                                      )}
+                                    >
+                                      {leccion.titulo}
+                                    </span>
+                                    {leccion.descripcion && (
+                                      <span className="block truncate text-xs text-muted-foreground">
+                                        {leccion.descripcion}
+                                      </span>
+                                    )}
+                                  </span>
+
+                                  <ChevronRight
+                                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                                    aria-hidden="true"
+                                  />
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      )}
+
+                      {/* HITOS DE CIERRE DEL BLOQUE (actividades y evaluaciones juntas) */}
+                      {hayHitos && (
+                        <div className="space-y-3 border-t border-border/60 pt-5">
+                          <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                            Para cerrar este bloque
+                          </p>
+                          <div className="space-y-3">
+                            {seccion.actividades.map((actividad) => (
+                              <ActividadHitoCard
+                                key={actividad.id}
+                                actividad={actividad}
+                                vistaPrevia={vistaPrevia}
+                              />
+                            ))}
+                            {seccion.quizzes.map((quiz) => (
+                              <QuizHitoCard key={quiz.id} courseId={courseId} quiz={quiz} />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               )}
-            </div>
+            </article>
           );
         })}
       </div>

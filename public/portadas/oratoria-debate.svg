@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="oratoria_debate_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#be123c"/><stop offset="0.54" stop-color="#e11d48"/><stop offset="1" stop-color="#ea580c"/></linearGradient><radialGradient id="oratoria_debate_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fde047" stop-opacity="0.48"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#oratoria_debate_bg)"/><rect width="320" height="180" fill="url(#oratoria_debate_gl)"/><circle cx="48" cy="46" r="36" fill="#ffe4e6" opacity="0.16"/><circle cx="276" cy="138" r="44" fill="#fde047" opacity="0.18"/><path d="M0 154 Q102 128 198 148 T320 136 V180 H0 Z" fill="#4c0519" opacity="0.22"/>
+<ellipse cx="160" cy="156" rx="94" ry="10" fill="#4c0519" opacity="0.36"/>
+<!-- Atril de orador + micrófono + dos globos de debate -->
+<rect x="128" y="88" width="64" height="62" rx="8" fill="#1e293b"/>
+<polygon points="110,74 210,74 198,94 122,94" fill="#ffffff"/>
+<path d="M160 74 V56 Q160 44 172 44" fill="none" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+<circle cx="174" cy="44" r="7" fill="#fb7185"/>
+<path d="M55 38 H105 A11 11 0 0 1 116 49 V67 A11 11 0 0 1 105 78 H72 L58 90 L62 78 H55 A11 11 0 0 1 44 67 V49 A11 11 0 0 1 55 38 Z" fill="#38bdf8"/>
+<path d="M215 42 H265 A11 11 0 0 1 276 53 V71 A11 11 0 0 1 265 82 H258 L264 94 L248 82 H215 A11 11 0 0 1 204 71 V53 A11 11 0 0 1 215 42 Z" fill="#fde047"/>
+<path d="M160.0 16.0 L162.2 21.8 L168.0 24.0 L162.2 26.2 L160.0 32.0 L157.8 26.2 L152.0 24.0 L157.8 21.8 Z" fill="#fde047"/></svg>

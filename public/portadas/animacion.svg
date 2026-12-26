@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="animacion_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset="0.54" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient><radialGradient id="animacion_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#67e8f9" stop-opacity="0.48"/><stop offset="1" stop-color="#67e8f9" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#animacion_bg)"/><rect width="320" height="180" fill="url(#animacion_gl)"/><g fill="#fde047" opacity="0.22"><polygon points="160,90 0,0 56,0"/><polygon points="160,90 128,0 192,0"/><polygon points="160,90 264,0 320,0"/><polygon points="160,90 320,66 320,124"/><polygon points="160,90 248,180 312,180"/><polygon points="160,90 8,180 76,180"/></g>
+<ellipse cx="160" cy="156" rx="98" ry="10" fill="#1e1b4b" opacity="0.36"/>
+<!-- Tira de fotogramas mostrando una pelota rebotando (squash & stretch) -->
+<rect x="40" y="42" width="240" height="98" rx="14" fill="#1e293b" stroke="#ffffff" stroke-width="3.5"/>
+<!-- Perforaciones de película -->
+<g fill="#ffffff" opacity="0.5">
+  <rect x="56" y="48" width="16" height="6" rx="2"/><rect x="104" y="48" width="16" height="6" rx="2"/>
+  <rect x="152" y="48" width="16" height="6" rx="2"/><rect x="200" y="48" width="16" height="6" rx="2"/><rect x="248" y="48" width="16" height="6" rx="2"/>
+  <rect x="56" y="128" width="16" height="6" rx="2"/><rect x="104" y="128" width="16" height="6" rx="2"/>
+  <rect x="152" y="128" width="16" height="6" rx="2"/><rect x="200" y="128" width="16" height="6" rx="2"/><rect x="248" y="128" width="16" height="6" rx="2"/>
+</g>
+<!-- Trayectoria de rebote -->
+<path d="M76 74 Q118 124 156 112 Q196 58 242 74" fill="none" stroke="#fde047" stroke-width="3.5" stroke-dasharray="5 5"/>
+<circle cx="76" cy="74" r="14" fill="#38bdf8" opacity="0.55"/>
+<ellipse cx="152" cy="112" rx="20" ry="11" fill="#fb7185"/>
+<circle cx="238" cy="74" r="16" fill="#fde047"/>
+<path d="M238.0 37.0 L240.0 42.0 L245.0 44.0 L240.0 46.0 L238.0 51.0 L236.0 46.0 L231.0 44.0 L236.0 42.0 Z" fill="#ffffff"/></svg>

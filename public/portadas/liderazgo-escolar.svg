@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="liderazgo_escolar_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"/><stop offset="0.54" stop-color="#7c3aed"/><stop offset="1" stop-color="#9333ea"/></linearGradient><radialGradient id="liderazgo_escolar_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#22d3ee" stop-opacity="0.48"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#liderazgo_escolar_bg)"/><rect width="320" height="180" fill="url(#liderazgo_escolar_gl)"/><g fill="#fde047" opacity="0.22"><polygon points="160,90 0,0 56,0"/><polygon points="160,90 128,0 192,0"/><polygon points="160,90 264,0 320,0"/><polygon points="160,90 320,66 320,124"/><polygon points="160,90 248,180 312,180"/><polygon points="160,90 8,180 76,180"/></g>
+<ellipse cx="160" cy="156" rx="94" ry="10" fill="#2e1065" opacity="0.36"/>
+<!-- Podio/escalera de liderazgo + bandera en la cima + megáfono -->
+<rect x="74" y="114" width="52" height="38" rx="8" fill="#38bdf8"/>
+<rect x="134" y="88" width="52" height="64" rx="8" fill="#fde047"/>
+<rect x="194" y="102" width="52" height="50" rx="8" fill="#4ade80"/>
+<!-- Bandera victoriosa arriba -->
+<line x1="160" y1="88" x2="160" y2="30" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+<path d="M160 32 H214 L198 48 L214 64 H160 Z" fill="#fb7185"/>
+<polygon points="182.0,40.0 184.1,45.2 189.6,45.5 185.3,49.1 186.7,54.5 182.0,51.5 177.3,54.5 178.7,49.1 174.4,45.5 179.9,45.2" fill="#fde047"/>
+<path d="M92.0 54.0 L94.2 59.8 L100.0 62.0 L94.2 64.2 L92.0 70.0 L89.8 64.2 L84.0 62.0 L89.8 59.8 Z" fill="#fde047"/><path d="M248.0 59.0 L250.0 64.0 L255.0 66.0 L250.0 68.0 L248.0 73.0 L246.0 68.0 L241.0 66.0 L246.0 64.0 Z" fill="#ffffff"/></svg>

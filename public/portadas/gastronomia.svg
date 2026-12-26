@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="gastronomia_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea580c"/><stop offset="0.54" stop-color="#f97316"/><stop offset="1" stop-color="#db2777"/></linearGradient><radialGradient id="gastronomia_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fef08a" stop-opacity="0.48"/><stop offset="1" stop-color="#fef08a" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#gastronomia_bg)"/><rect width="320" height="180" fill="url(#gastronomia_gl)"/><circle cx="48" cy="46" r="36" fill="#ffedd5" opacity="0.16"/><circle cx="276" cy="138" r="44" fill="#fef08a" opacity="0.18"/><path d="M0 154 Q102 128 198 148 T320 136 V180 H0 Z" fill="#7c2d12" opacity="0.22"/>
+<ellipse cx="160" cy="156" rx="88" ry="10" fill="#7c2d12" opacity="0.36"/>
+<!-- Gorro de chef alegre protagonista -->
+<circle cx="126" cy="58" r="24" fill="#ffffff"/>
+<circle cx="160" cy="46" r="28" fill="#ffffff"/>
+<circle cx="194" cy="58" r="24" fill="#ffffff"/>
+<rect x="114" y="66" width="92" height="36" rx="8" fill="#f8fafc"/>
+<rect x="114" y="92" width="92" height="12" rx="4" fill="#fb7185"/>
+<!-- Plato delicioso + cubiertos -->
+<ellipse cx="160" cy="134" rx="74" ry="20" fill="#ffffff"/>
+<ellipse cx="160" cy="132" rx="54" ry="12" fill="#fde047"/>
+<!-- Vapor cálido -->
+<g stroke="#fef08a" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.85">
+  <path d="M74 112 Q66 96 76 82"/><path d="M246 112 Q254 96 244 82"/>
+</g>
+<path d="M72.0 40.0 L74.2 45.8 L80.0 48.0 L74.2 50.2 L72.0 56.0 L69.8 50.2 L64.0 48.0 L69.8 45.8 Z" fill="#fde047"/><path d="M248.0 45.0 L250.0 50.0 L255.0 52.0 L250.0 54.0 L248.0 59.0 L246.0 54.0 L241.0 52.0 L246.0 50.0 Z" fill="#ffffff"/></svg>

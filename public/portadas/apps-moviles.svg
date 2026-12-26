@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="apps_moviles_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="0.54" stop-color="#7e22ce"/><stop offset="1" stop-color="#db2777"/></linearGradient><radialGradient id="apps_moviles_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#f472b6" stop-opacity="0.48"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#apps_moviles_bg)"/><rect width="320" height="180" fill="url(#apps_moviles_gl)"/><circle cx="42" cy="36" r="54" fill="#f472b6" opacity="0.20"/><circle cx="288" cy="154" r="62" fill="#22d3ee" opacity="0.22"/><path d="M0 148 Q92 122 178 144 T320 132 V180 H0 Z" fill="#2e1065" opacity="0.26"/>
+<ellipse cx="160" cy="158" rx="72" ry="10" fill="#2e1065" opacity="0.36"/>
+<!-- Smartphone protagonista -->
+<rect x="116" y="22" width="88" height="136" rx="18" fill="#0f172a" stroke="#ffffff" stroke-width="4"/>
+<rect x="148" y="30" width="24" height="5" rx="2.5" fill="#475569"/>
+<rect x="124" y="40" width="72" height="106" rx="10" fill="#f8fafc"/>
+<!-- Iconos coloridos de app en cuadrícula -->
+<rect x="132" y="48" width="24" height="24" rx="7" fill="#38bdf8"/>
+<rect x="164" y="48" width="24" height="24" rx="7" fill="#fb7185"/>
+<rect x="132" y="80" width="24" height="24" rx="7" fill="#fde047"/>
+<rect x="164" y="80" width="24" height="24" rx="7" fill="#34d399"/>
+<rect x="132" y="114" width="56" height="22" rx="8" fill="#6366f1"/>
+<rect x="142" y="122" width="36" height="6" rx="3" fill="#ffffff"/>
+<!-- Tarjetas flotantes a los lados -->
+<g transform="translate(46 66) rotate(-9)">
+  <rect width="58" height="36" rx="10" fill="#fde047"/>
+  <circle cx="16" cy="18" r="7" fill="#f97316"/>
+  <rect x="28" y="14" width="22" height="8" rx="4" fill="#92400e" opacity="0.5"/>
+</g>
+<g transform="translate(218 82) rotate(8)">
+  <rect width="56" height="36" rx="10" fill="#34d399"/>
+  <path d="M18 18 L25 25 L39 11" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M248.0 36.0 L250.2 41.8 L256.0 44.0 L250.2 46.2 L248.0 52.0 L245.8 46.2 L240.0 44.0 L245.8 41.8 Z" fill="#fde047"/></svg>

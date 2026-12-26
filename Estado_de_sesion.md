@@ -4,6 +4,20 @@
 > estado de cada historia es [`Backlog.md`](./Backlog.md) y [`progress.md`](./progress.md); este
 > archivo solo dice **dónde quedamos y qué sigue**, y se reescribe al cerrar cada sesión.
 
+## Quién está trabajando y dónde
+
+> **Esta tabla se actualiza al empezar y al terminar, siempre.** Es el testigo entre Claude y
+> Antigravity: si una fila dice que alguien está en una carpeta, el otro **no abre esa carpeta**.
+> El porqué está en las reglas 27 a 30 de [`AGENTS.md`](./AGENTS.md), y sale de haber perdido una
+> tarde entera el 24/12/2026 por tener los dos agentes escribiendo en el mismo sitio a la vez.
+
+| Agente | Carpeta | Rama | Historia | Desde |
+|---|---|---|---|---|
+| Claude | `Desktop\proyecto-lms` | `main` | US64 paso 3 — la página del estudiante | 26/12/2026 |
+| Antigravity | — | — | libre | — |
+
+**Para abrir una carpeta propia:** `git worktree add ..\lms-antigravity -b antigravity/<historia>`
+
 Última sesión: **23 de diciembre de 2026 — el bloque F y G cerrado, y US64 arrancada: el curso
 partido en bloques que se entienden.**
 

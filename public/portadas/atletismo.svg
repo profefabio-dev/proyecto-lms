@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="atletismo_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f43f5e"/><stop offset="0.54" stop-color="#ec4899"/><stop offset="1" stop-color="#f97316"/></linearGradient><radialGradient id="atletismo_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fde047" stop-opacity="0.48"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#atletismo_bg)"/><rect width="320" height="180" fill="url(#atletismo_gl)"/><circle cx="42" cy="36" r="54" fill="#fde047" opacity="0.20"/><circle cx="288" cy="154" r="62" fill="#22d3ee" opacity="0.22"/><path d="M0 148 Q92 122 178 144 T320 132 V180 H0 Z" fill="#881337" opacity="0.26"/>
+<!-- Pista curva roja/blanca -->
+<path d="M0 132 Q160 94 320 132 V180 H0 Z" fill="#be123c"/>
+<path d="M0 148 Q160 112 320 148" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.7"/>
+<path d="M0 164 Q160 128 320 164" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.5"/>
+<!-- Cronómetro deportivo protagonista -->
+<g transform="translate(160 84)">
+  <rect x="-12" y="-58" width="24" height="10" rx="4" fill="#fde047"/>
+  <circle r="44" fill="#ffffff" stroke="#fde047" stroke-width="6"/>
+  <path d="M0 0 V-32 A32 32 0 0 1 28 14 Z" fill="#38bdf8"/>
+  <line x1="0" y1="0" x2="18" y2="-18" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+  <circle r="5" fill="#fb7185"/>
+</g>
+<!-- Rayos de velocidad -->
+<path d="M62 66 H98 M52 86 H94 M68 106 H98" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+<path d="M248.0 39.0 L250.5 45.5 L257.0 48.0 L250.5 50.5 L248.0 57.0 L245.5 50.5 L239.0 48.0 L245.5 45.5 Z" fill="#fde047"/></svg>

@@ -14,13 +14,22 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { MarkdownContent } from "@/components/markdown-content";
-import { SubmitActivityForm } from "@/components/submit-activity-form";
 import { AnnouncementList } from "@/components/announcement-list";
 import { AppShell } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { LessonRow } from "@/components/lesson-row";
-import { CourseSectionsAccordion, type SeccionItem } from "@/components/course-sections-accordion";
+import {
+  ActividadHitoCard,
+  CourseSectionsAccordion,
+  QuizHitoCard,
+  type ActividadHitoItem,
+  type QuizHitoItem,
+  type SeccionItem,
+} from "@/components/course-sections-accordion";
+import {
+  agruparBloquesDelCurso,
+  filtrarPorSeccionesDisponibles,
+} from "@/lib/bloques-curso-estudiante";
 import { calcularProgreso } from "@/lib/course-progress";
 import { entregaCerrada } from "@/lib/activity-submission";
 import { accesoAlCurso, esVistaPrevia } from "@/lib/course-preview";
@@ -40,19 +49,15 @@ import { formatearFecha } from "@/lib/zona-horaria";
  * US43 (20/11/2026) — esta página pasó de "el curso entero desplegado" a
  * "el temario del curso".
  *
- * Antes mostraba, una debajo de otra, todas las lecciones con su video
- * embebido, su texto completo en Markdown y su lista de documentos
- * firmados. Funcionaba, pero el docente lo vio y dijo lo que había que
- * oír: "no se me parece a un LMS, es muy básico" y, al sembrar un curso de
- * prueba con todos los recursos, "es lo mismo que ya había subido". El
- * problema era la forma: un curso que se lee como un artículo largo.
+ * US64, paso 3 (25/12/2026) — el curso ahora se recorre como **bloques
+ * temáticos**: cada bloque abre con su cabecera de capítulo (color, ícono y
+ * anillo de avance), muestra sus lecciones como paradas de un camino y
+ * contiene adentro sus propias actividades y evaluaciones, en lugar de
+ * apilarlas sueltas al final de la pantalla.
  *
- * Ahora esta pantalla responde tres preguntas de un vistazo —¿qué trae el
- * curso?, ¿cuánto llevo?, ¿por dónde sigo?— y el contenido se estudia en
- * el reproductor (`lecciones/[contenidoId]`), una lección a la vez.
- *
- * La consulta a Prisma quedó igual a propósito: cambia la presentación, no
- * los datos ni las reglas de acceso (US11 + US30).
+ * La consulta a Prisma se conserva intacta: `secciones` ya trae `color` e
+ * `icono`, y `actividades` y `quizzes` ya traen `seccionId`, así que los
+ * datos y las reglas de acceso (US11 + US30 + US42) no cambian.
  */
 export default async function CursoEstudiantePage({
   params,
@@ -96,8 +101,8 @@ export default async function CursoEstudiantePage({
         orderBy: { orden: "asc" },
         include: { documentos: true },
       },
-      // US30: secciones plegables del curso, con su estado (fijado a mano
-      // por el Tutor) y la marca opcional de "semana actual".
+      // US30 + US64: bloques del curso, con estado, marca de bloque actual,
+      // color e ícono.
       secciones: {
         orderBy: { orden: "asc" },
       },
@@ -174,6 +179,8 @@ export default async function CursoEstudiantePage({
   // que marca una lección — antes estaba escrito a mano aquí mismo.
   type ContenidoDelCurso = (typeof curso.contenidos)[number];
   type SeccionDelCurso = (typeof curso.secciones)[number];
+  type ActividadDelCurso = (typeof curso.actividades)[number];
+  type QuizDelCurso = (typeof curso.quizzes)[number];
 
   const contenidosVisibles = filtrarContenidosAccesibles<ContenidoDelCurso, SeccionDelCurso>(
     curso.contenidos,
@@ -181,6 +188,17 @@ export default async function CursoEstudiantePage({
   );
   const lecciones = ordenarLecciones<ContenidoDelCurso, SeccionDelCurso>(
     contenidosVisibles,
+    curso.secciones
+  );
+
+  // US64: actividades y evaluaciones de un bloque `NO_DISPONIBLE` tampoco se
+  // cuentan ni se exponen al estudiante hasta que el bloque se habilite.
+  const actividadesAccesibles = filtrarPorSeccionesDisponibles<ActividadDelCurso, SeccionDelCurso>(
+    curso.actividades,
+    curso.secciones
+  );
+  const quizzesAccesibles = filtrarPorSeccionesDisponibles<QuizDelCurso, SeccionDelCurso>(
+    curso.quizzes,
     curso.secciones
   );
 
@@ -208,29 +226,98 @@ export default async function CursoEstudiantePage({
   const esRepaso = progreso === 100;
   const esComienzo = idsVistos.size === 0;
 
-  const numeroPorContenido = new Map(
+  const numeroPorContenido = new Map<string, number>(
     lecciones.map((leccion, posicion) => [leccion.id, posicion + 1])
   );
 
-  const leccionesSueltas = lecciones.filter((leccion) => leccion.seccionId === null);
+  const ahora = new Date();
+  const serializarActividad = (actividad: ActividadDelCurso): ActividadHitoItem => {
+    const entrega = actividad.entregas[0] ?? null;
+    return {
+      id: actividad.id,
+      titulo: actividad.titulo,
+      descripcion: actividad.descripcion,
+      instrucciones: actividad.instrucciones,
+      puntajeMaximo: actividad.puntajeMaximo,
+      fechaLimiteTexto: actividad.fechaLimite ? formatearFecha(actividad.fechaLimite) : null,
+      tipoEntrega: actividad.tipoEntrega,
+      cerrada: entregaCerrada(actividad, ahora),
+      entrega: entrega
+        ? {
+            nota: entrega.nota,
+            texto: entrega.texto,
+            nombreArchivo: entrega.nombreArchivo,
+            retroalimentacion: entrega.retroalimentacion,
+          }
+        : null,
+    };
+  };
 
-  const seccionesParaAcordeon: SeccionItem[] = curso.secciones.map((seccion) => ({
-    id: seccion.id,
-    titulo: seccion.titulo,
-    estado: seccion.estado,
-    esActual: seccion.esActual,
-    lecciones: lecciones
-      .filter((leccion) => leccion.seccionId === seccion.id)
-      .map((leccion) => ({
-        id: leccion.id,
-        seccionId: leccion.seccionId,
-        titulo: leccion.titulo,
-        descripcion: leccion.descripcion,
-        tipo: leccion.tipo,
-        visto: idsVistos.has(leccion.id),
-        numero: numeroPorContenido.get(leccion.id) ?? 0,
-      })),
+  const serializarQuiz = (quiz: QuizDelCurso): QuizHitoItem => {
+    const mejor = quiz.intentos[0] ?? null;
+    return {
+      id: quiz.id,
+      titulo: quiz.titulo,
+      preguntasCount: quiz._count.preguntas,
+      intentosMaximos: quiz.intentosMaximos,
+      mejorPuntaje: mejor ? mejor.puntaje : null,
+    };
+  };
+
+  // Los tipos van explicitos, como en las dos ayudantes de arriba: si se
+  // dejan a la inferencia y uno de los argumentos llega sin tipo —por
+  // ejemplo donde el cliente de Prisma no esta generado—, TypeScript se cae
+  // al tipo base y `seccion.titulo`, `.color` e `.icono` dejan de existir.
+  // Aqui compila igual en cualquier maquina (regla 25 de AGENTS.md).
+  const { bloques, sueltos } = agruparBloquesDelCurso<
+    SeccionDelCurso,
+    ContenidoDelCurso,
+    ActividadDelCurso,
+    QuizDelCurso
+  >({
+    secciones: curso.secciones,
+    lecciones,
+    actividades: actividadesAccesibles,
+    quizzes: quizzesAccesibles,
+    idsVistos,
+  });
+
+  const seccionesParaAcordeon: SeccionItem[] = bloques.map((bloque) => ({
+    id: bloque.seccion.id,
+    numeroBloque: bloque.numeroBloque,
+    titulo: bloque.seccion.titulo,
+    estado: bloque.seccion.estado,
+    esActual: bloque.seccion.esActual,
+    color: bloque.seccion.color ?? "cian",
+    icono: bloque.seccion.icono ?? "libro",
+    disponible: bloque.disponible,
+    completados: bloque.completados,
+    total: bloque.total,
+    porcentaje: bloque.porcentaje,
+    siguienteLeccionId: bloque.siguienteLeccionId,
+    lecciones: bloque.lecciones.map((leccion) => ({
+      id: leccion.id,
+      seccionId: leccion.seccionId,
+      titulo: leccion.titulo,
+      descripcion: leccion.descripcion,
+      tipo: leccion.tipo,
+      visto: idsVistos.has(leccion.id),
+      numero: numeroPorContenido.get(leccion.id) ?? 0,
+    })),
+    actividades: bloque.actividades.map(serializarActividad),
+    quizzes: bloque.quizzes.map(serializarQuiz),
   }));
+
+  const haySueltos =
+    sueltos.lecciones.length > 0 ||
+    sueltos.actividades.length > 0 ||
+    sueltos.quizzes.length > 0;
+
+  const cursoVacio =
+    lecciones.length === 0 &&
+    curso.secciones.length === 0 &&
+    actividadesAccesibles.length === 0 &&
+    quizzesAccesibles.length === 0;
 
   return (
     <AppShell
@@ -313,17 +400,17 @@ export default async function CursoEstudiantePage({
               <span className="flex items-center gap-1.5">
                 <Layers className="size-4 text-muted-foreground" />
                 {curso.secciones.length}{" "}
-                {curso.secciones.length === 1 ? "módulo / semana" : "módulos / semanas"}
+                {curso.secciones.length === 1 ? "bloque temático" : "bloques temáticos"}
               </span>
               <span className="flex items-center gap-1.5">
                 <ClipboardList className="size-4 text-muted-foreground" />
-                {curso.actividades.length}{" "}
-                {curso.actividades.length === 1 ? "actividad" : "actividades"}
+                {actividadesAccesibles.length}{" "}
+                {actividadesAccesibles.length === 1 ? "actividad" : "actividades"}
               </span>
               <span className="flex items-center gap-1.5">
                 <ListChecks className="size-4 text-muted-foreground" />
-                {curso.quizzes.length}{" "}
-                {curso.quizzes.length === 1 ? "evaluación" : "evaluaciones"}
+                {quizzesAccesibles.length}{" "}
+                {quizzesAccesibles.length === 1 ? "evaluación" : "evaluaciones"}
               </span>
 
               {/* US54 (27/11/2026): el glosario del curso. Se enlaza solo si
@@ -370,7 +457,11 @@ export default async function CursoEstudiantePage({
               <div className="flex-1 space-y-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold tracking-wide text-primary uppercase">
                   <PlayCircle className="size-3.5" />
-                  {esComienzo ? "Comenzar el curso" : esRepaso ? "Repasar" : "Continuar donde quedaste"}
+                  {esComienzo
+                    ? "Comenzar el curso"
+                    : esRepaso
+                      ? "Repasar"
+                      : "Continuar donde quedaste"}
                 </span>
 
                 <h2 className="font-heading text-xl font-bold text-foreground">
@@ -407,189 +498,84 @@ export default async function CursoEstudiantePage({
           </div>
         )}
 
-        {lecciones.length === 0 && curso.secciones.length === 0 ? (
+        {/* BLOQUES TEMÁTICOS — US64 */}
+        {cursoVacio ? (
           <EmptyState icon={Inbox} message="Este curso todavía no tiene contenido publicado." />
         ) : (
           <section className="space-y-6">
             <div>
-              <h2 className="font-heading text-2xl font-bold text-foreground">Temario</h2>
+              <h2 className="font-heading text-2xl font-bold text-foreground">
+                Bloques del curso
+              </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Entra a cada lección para verla y confírmala al terminar; tu avance se guarda
-                solo.
+                Cada bloque reúne sus lecciones, actividades y evaluaciones para que sepas qué te
+                falta para cerrarlo.
               </p>
             </div>
 
-            {/* MÓDULOS / SEMANAS ACORDEÓN (Estilo Canvas) */}
             {seccionesParaAcordeon.length > 0 && (
               <CourseSectionsAccordion
                 courseId={curso.id}
                 secciones={seccionesParaAcordeon}
+                vistaPrevia={vistaPrevia}
               />
             )}
 
-            {/* CONTENIDO SIN SECCIÓN */}
-            {leccionesSueltas.length > 0 && (
-              <div className="space-y-4 rounded-2xl border border-border/80 bg-card/60 p-6">
+            {/* Respaldo para material legado sin bloque (`seccionId: null`).
+                No se muestra en cursos que ya tienen todo organizado en
+                bloques (US64 paso 2). */}
+            {haySueltos && (
+              <div className="space-y-5 rounded-2xl border border-border/80 bg-card/60 p-6">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                    <BookOpen className="size-4" />
+                  <span className="flex size-9 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                    <BookOpen className="size-4" aria-hidden="true" />
                   </span>
-                  <span className="font-heading text-xl font-bold text-foreground">
-                    Contenidos generales del curso
+                  <span className="font-heading text-lg font-bold text-foreground">
+                    Otros materiales del curso
                   </span>
                 </div>
 
-                <ul className="space-y-2.5">
-                  {leccionesSueltas.map((leccion) => (
-                    <LessonRow
-                      key={leccion.id}
-                      href={`/estudiante/cursos/${curso.id}/lecciones/${leccion.id}`}
-                      numero={numeroPorContenido.get(leccion.id) ?? 0}
-                      titulo={leccion.titulo}
-                      descripcion={leccion.descripcion}
-                      tipo={leccion.tipo}
-                      visto={idsVistos.has(leccion.id)}
-                    />
-                  ))}
-                </ul>
+                {sueltos.lecciones.length > 0 && (
+                  <ul className="space-y-2.5">
+                    {sueltos.lecciones.map((leccion) => (
+                      <LessonRow
+                        key={leccion.id}
+                        href={`/estudiante/cursos/${curso.id}/lecciones/${leccion.id}`}
+                        numero={numeroPorContenido.get(leccion.id) ?? 0}
+                        titulo={leccion.titulo}
+                        descripcion={leccion.descripcion}
+                        tipo={leccion.tipo}
+                        visto={idsVistos.has(leccion.id)}
+                      />
+                    ))}
+                  </ul>
+                )}
+
+                {sueltos.actividades.length > 0 && (
+                  <div className="space-y-3">
+                    {sueltos.actividades.map((actividad) => (
+                      <ActividadHitoCard
+                        key={actividad.id}
+                        actividad={serializarActividad(actividad)}
+                        vistaPrevia={vistaPrevia}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {sueltos.quizzes.length > 0 && (
+                  <div className="space-y-3">
+                    {sueltos.quizzes.map((quiz) => (
+                      <QuizHitoCard
+                        key={quiz.id}
+                        courseId={curso.id}
+                        quiz={serializarQuiz(quiz)}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
-          </section>
-        )}
-
-        {/* ACTIVIDADES EVALUABLES (19/11/2026) */}
-        <section className="space-y-4 border-t border-border/60 pt-6">
-          <div className="flex items-center gap-2">
-            <ClipboardList className="size-5 text-primary" aria-hidden="true" />
-            <h2 className="font-heading text-xl font-bold text-foreground">Actividades</h2>
-          </div>
-
-          {curso.actividades.length === 0 ? (
-            <EmptyState
-              icon={ClipboardList}
-              message="Este curso todavía no tiene actividades para entregar."
-            />
-          ) : (
-            <ul className="space-y-4">
-              {curso.actividades.map((actividad) => {
-                const entrega = actividad.entregas[0] ?? null;
-                const calificada = entrega?.nota !== null && entrega !== null;
-
-                return (
-                  <li
-                    key={actividad.id}
-                    className="space-y-4 rounded-2xl border border-border/80 bg-card p-6"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-0.5">
-                        <h3 className="font-heading text-base font-bold text-foreground">
-                          {actividad.titulo}
-                        </h3>
-                        <p className="text-xs text-muted-foreground">
-                          {actividad.puntajeMaximo} puntos
-                          {actividad.fechaLimite
-                            ? ` · entrega hasta el ${formatearFecha(actividad.fechaLimite)}`
-                            : ""}
-                        </p>
-                      </div>
-
-                      <Badge
-                        variant={calificada ? "success" : entrega ? "secondary" : "warning"}
-                        className="font-semibold"
-                      >
-                        {calificada
-                          ? `${entrega!.nota} / ${actividad.puntajeMaximo}`
-                          : entrega
-                            ? "Entregada"
-                            : "Pendiente"}
-                      </Badge>
-                    </div>
-
-                    {actividad.descripcion && (
-                      <p className="text-sm text-muted-foreground">{actividad.descripcion}</p>
-                    )}
-
-                    <MarkdownContent contenido={actividad.instrucciones} />
-
-                    {entrega?.retroalimentacion && (
-                      <div className="rounded-2xl border border-success-border bg-success-soft px-3 py-2 text-sm">
-                        <p className="font-semibold text-success">Comentario de tu profesor</p>
-                        <p className="whitespace-pre-wrap text-foreground">
-                          {entrega.retroalimentacion}
-                        </p>
-                      </div>
-                    )}
-
-                    <SubmitActivityForm
-                      actividadId={actividad.id}
-                      titulo={actividad.titulo}
-                      yaEntregada={entrega !== null}
-                      textoPrevio={entrega?.texto}
-                      nombreArchivoPrevio={entrega?.nombreArchivo}
-                      tipoEntrega={actividad.tipoEntrega}
-                      // US42: en vista previa no se entrega. Las acciones
-                      // del servidor ya rechazan a un Tutor, pero dejar el
-                      // botón activo invitaría a un error y ensuciaría los
-                      // datos de un curso en marcha.
-                      vistaPrevia={vistaPrevia}
-                      // US52: la fecha de cierre se evalúa en el servidor al
-                      // renderizar, igual que al recibir la entrega, para que
-                      // no dependa del reloj del estudiante.
-                      cerrada={entregaCerrada(actividad, new Date())}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        {/* EVALUACIONES AUTOMÁTICAS (19/11/2026) */}
-        {curso.quizzes.length > 0 && (
-          <section className="space-y-4 border-t border-border/60 pt-6">
-            <div className="flex items-center gap-2">
-              <ListChecks className="size-5 text-primary" aria-hidden="true" />
-              <h2 className="font-heading text-xl font-bold text-foreground">Evaluaciones</h2>
-            </div>
-
-            <ul className="space-y-2.5">
-              {curso.quizzes.map((quiz) => {
-                const mejor = quiz.intentos[0] ?? null;
-
-                return (
-                  <li key={quiz.id}>
-                    <Link
-                      href={`/estudiante/cursos/${curso.id}/quizzes/${quiz.id}`}
-                      className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/40"
-                    >
-                      <div className="space-y-0.5">
-                        <p className="font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">
-                          {quiz.titulo}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {quiz._count.preguntas}{" "}
-                          {quiz._count.preguntas === 1 ? "pregunta" : "preguntas"} · se califica al
-                          instante
-                          {/* OP08: si el tutor puso tope, que se sepa antes de entrar. */}
-                          {quiz.intentosMaximos
-                            ? ` · máximo ${quiz.intentosMaximos} ${
-                                quiz.intentosMaximos === 1 ? "intento" : "intentos"
-                              }`
-                            : ""}
-                        </p>
-                      </div>
-
-                      <Badge
-                        variant={mejor ? (mejor.puntaje >= 60 ? "success" : "warning") : "secondary"}
-                        className="font-semibold"
-                      >
-                        {mejor ? `Tu mejor: ${mejor.puntaje}%` : "Sin responder"}
-                      </Badge>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
           </section>
         )}
       </main>

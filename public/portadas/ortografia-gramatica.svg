@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="ortografia_gramatica_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="0.54" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><radialGradient id="ortografia_gramatica_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.48"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#ortografia_gramatica_bg)"/><rect width="320" height="180" fill="url(#ortografia_gramatica_gl)"/><g stroke="#ffffff" opacity="0.13" stroke-width="1.1"><path d="M36 22 V158 M24 144 H296"/><path d="M76 22 V158 M116 22 V158 M156 22 V158 M196 22 V158 M236 22 V158 M276 22 V158" stroke-dasharray="3 6"/><path d="M24 64 H296 M24 104 H296" stroke-dasharray="3 6"/></g>
+<ellipse cx="160" cy="156" rx="94" ry="10" fill="#0f172a" opacity="0.36"/>
+<!-- Hoja corregida con sello verde brillante + tilde dorada -->
+<rect x="68" y="30" width="164" height="120" rx="14" fill="#ffffff"/>
+<!-- Letra A estilizada + tilde luminosa -->
+<path d="M104 118 L128 60 L152 118 M112 100 H144" fill="none" stroke="#4f46e5" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M122 46 L142 36" stroke="#f43f5e" stroke-width="8" stroke-linecap="round"/>
+<!-- Líneas con visto bueno verde -->
+<rect x="168" y="68" width="44" height="7" rx="3.5" fill="#cbd5e1"/>
+<rect x="168" y="86" width="38" height="7" rx="3.5" fill="#cbd5e1"/>
+<circle cx="222" cy="116" r="24" fill="#22c55e" stroke="#ffffff" stroke-width="4"/>
+<path d="M212 116 L219 123 L233 108" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58.0 40.0 L60.2 45.8 L66.0 48.0 L60.2 50.2 L58.0 56.0 L55.8 50.2 L50.0 48.0 L55.8 45.8 Z" fill="#fde047"/></svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="robotica_competitiva_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset="0.54" stop-color="#0284c7"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient><radialGradient id="robotica_competitiva_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#a5f3fc" stop-opacity="0.48"/><stop offset="1" stop-color="#a5f3fc" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#robotica_competitiva_bg)"/><rect width="320" height="180" fill="url(#robotica_competitiva_gl)"/><g fill="#fb923c" opacity="0.22"><polygon points="160,90 0,0 56,0"/><polygon points="160,90 128,0 192,0"/><polygon points="160,90 264,0 320,0"/><polygon points="160,90 320,66 320,124"/><polygon points="160,90 248,180 312,180"/><polygon points="160,90 8,180 76,180"/></g>
+<ellipse cx="160" cy="156" rx="98" ry="10" fill="#082f49" opacity="0.36"/>
+<!-- Robot veloz con ruedas deportivas + bandera a cuadros -->
+<g transform="translate(132 102)">
+  <!-- Ruedas -->
+  <circle cx="-36" cy="36" r="16" fill="#0f172a" stroke="#fde047" stroke-width="4"/>
+  <circle cx="36" cy="36" r="16" fill="#0f172a" stroke="#fde047" stroke-width="4"/>
+  <!-- Chasis aerodinámico -->
+  <rect x="-48" y="-22" width="96" height="54" rx="18" fill="#ffffff"/>
+  <rect x="-36" y="-10" width="72" height="28" rx="10" fill="#0f172a"/>
+  <!-- Ojos decididos brillantes -->
+  <circle cx="-14" cy="4" r="6" fill="#22d3ee"/><circle cx="14" cy="4" r="6" fill="#22d3ee"/>
+  <path d="M0 -22 V-42" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="0.0,-57.0 2.4,-51.2 8.6,-50.8 3.8,-46.8 5.3,-40.7 0.0,-44.0 -5.3,-40.7 -3.8,-46.8 -8.6,-50.8 -2.4,-51.2" fill="#fde047"/>
+</g>
+<!-- Bandera de competencia -->
+<line x1="224" y1="146" x2="224" y2="44" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+<rect x="224" y="46" width="48" height="36" rx="4" fill="#ffffff"/>
+<rect x="224" y="46" width="16" height="12" fill="#0f172a"/><rect x="256" y="46" width="16" height="12" fill="#0f172a"/>
+<rect x="240" y="58" width="16" height="12" fill="#0f172a"/>
+<rect x="224" y="70" width="16" height="12" fill="#0f172a"/><rect x="256" y="70" width="16" height="12" fill="#0f172a"/></svg>

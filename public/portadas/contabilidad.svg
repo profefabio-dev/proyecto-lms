@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="contabilidad_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="0.54" stop-color="#0e7490"/><stop offset="1" stop-color="#1e40af"/></linearGradient><radialGradient id="contabilidad_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fde047" stop-opacity="0.48"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#contabilidad_bg)"/><rect width="320" height="180" fill="url(#contabilidad_gl)"/><g stroke="#ffffff" opacity="0.13" stroke-width="1.1"><path d="M36 22 V158 M24 144 H296"/><path d="M76 22 V158 M116 22 V158 M156 22 V158 M196 22 V158 M236 22 V158 M276 22 V158" stroke-dasharray="3 6"/><path d="M24 64 H296 M24 104 H296" stroke-dasharray="3 6"/></g>
+<ellipse cx="160" cy="156" rx="94" ry="10" fill="#083344" opacity="0.36"/>
+<!-- Calculadora moderna izquierda -->
+<rect x="64" y="30" width="96" height="120" rx="14" fill="#ffffff"/>
+<rect x="76" y="42" width="72" height="28" rx="7" fill="#0f172a"/>
+<rect x="108" y="52" width="32" height="8" rx="4" fill="#4ade80"/>
+<g fill="#e2e8f0">
+  <rect x="76" y="80" width="20" height="16" rx="4"/><rect x="102" y="80" width="20" height="16" rx="4"/>
+  <rect x="76" y="102" width="20" height="16" rx="4"/><rect x="102" y="102" width="20" height="16" rx="4"/>
+  <rect x="76" y="124" width="46" height="16" rx="4"/>
+</g>
+<rect x="128" y="80" width="20" height="38" rx="5" fill="#fb923c"/>
+<rect x="128" y="124" width="20" height="16" rx="4" fill="#38bdf8"/>
+<!-- Monedas y recibo con check verde -->
+<ellipse cx="224" cy="142" rx="28" ry="9" fill="#d97706"/><ellipse cx="224" cy="136" rx="28" ry="9" fill="#fde047"/><ellipse cx="224" cy="135" rx="18.2" ry="5.0" fill="#fef9c3" opacity="0.7"/><ellipse cx="224" cy="128" rx="28" ry="9" fill="#d97706"/><ellipse cx="224" cy="122" rx="28" ry="9" fill="#fde047"/><ellipse cx="224" cy="121" rx="18.2" ry="5.0" fill="#fef9c3" opacity="0.7"/><ellipse cx="224" cy="114" rx="28" ry="9" fill="#d97706"/><ellipse cx="224" cy="108" rx="28" ry="9" fill="#fde047"/><ellipse cx="224" cy="107" rx="18.2" ry="5.0" fill="#fef9c3" opacity="0.7"/><ellipse cx="224" cy="100" rx="28" ry="9" fill="#d97706"/><ellipse cx="224" cy="94" rx="28" ry="9" fill="#fde047"/><ellipse cx="224" cy="93" rx="18.2" ry="5.0" fill="#fef9c3" opacity="0.7"/>
+<circle cx="224" cy="64" r="18" fill="#22c55e" stroke="#ffffff" stroke-width="3"/>
+<path d="M216 64 L222 70 L233 58" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>

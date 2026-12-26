@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="ciudadania_digital_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d9488"/><stop offset="0.54" stop-color="#06b6d4"/><stop offset="1" stop-color="#0284c7"/></linearGradient><radialGradient id="ciudadania_digital_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fde047" stop-opacity="0.48"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#ciudadania_digital_bg)"/><rect width="320" height="180" fill="url(#ciudadania_digital_gl)"/><circle cx="48" cy="46" r="36" fill="#ccfbf1" opacity="0.16"/><circle cx="276" cy="138" r="44" fill="#fde047" opacity="0.18"/><path d="M0 154 Q102 128 198 148 T320 136 V180 H0 Z" fill="#134e4a" opacity="0.22"/>
+<ellipse cx="160" cy="156" rx="92" ry="10" fill="#134e4a" opacity="0.36"/>
+<!-- Planeta conectado amigable -->
+<circle cx="152" cy="92" r="52" fill="#38bdf8"/>
+<path d="M116 68 Q138 56 154 74 T192 70 L186 98 Q160 110 140 94 T112 96 Z" fill="#4ade80"/>
+<path d="M132 118 Q154 108 176 124 L168 138 Q148 142 130 132 Z" fill="#4ade80"/>
+<ellipse cx="152" cy="92" rx="76" ry="20" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 6" transform="rotate(-14 152 92)" opacity="0.8"/>
+<!-- Corazón de respeto digital -->
+<g transform="translate(226 68)">
+  <circle r="22" fill="#fb7185" stroke="#ffffff" stroke-width="3"/>
+  <path d="M0 9 L-10 -1 A6 6 0 0 1 0 -9 A6 6 0 0 1 10 -1 Z" fill="#ffffff"/>
+</g>
+<!-- Check de verificación / buena convivencia -->
+<g transform="translate(88 122)">
+  <circle r="20" fill="#fde047" stroke="#ffffff" stroke-width="3"/>
+  <path d="M-8 0 L-2 6 L9 -6" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M72.0 34.0 L74.2 39.8 L80.0 42.0 L74.2 44.2 L72.0 50.0 L69.8 44.2 L64.0 42.0 L69.8 39.8 Z" fill="#fde047"/><path d="M258.0 125.0 L260.0 130.0 L265.0 132.0 L260.0 134.0 L258.0 139.0 L256.0 134.0 L251.0 132.0 L256.0 130.0 Z" fill="#67e8f9"/></svg>

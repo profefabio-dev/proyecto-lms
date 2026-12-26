@@ -60,3 +60,7 @@ entrega/
 # Hoja de contacto de las 60 portadas, para mirarlas juntas antes de
 # redibujarlas (US59/portadas). Se regenera cuando haga falta.
 hoja-de-contacto-portadas.html
+hoja-tanda.html
+
+# Cache de Python del generador de portadas (US65 lo partio en modulos)
+__pycache__/

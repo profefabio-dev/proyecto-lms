@@ -140,6 +140,40 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     entrada guarda distinto. Subir a mayúscula es gratis; bajar es adivinar: si hace falta un
     listado oficial en mayúscula, se pasa al imprimir y no en la base.
 
+## Dos agentes en el mismo repositorio
+
+> Escritas el 26/12/2026, despues de perder una tarde de trabajo. En este
+> proyecto trabajan **Claude** y **Antigravity**. Las cuatro reglas que
+> siguen no son burocracia: cada una sale de algo que ya salio mal.
+
+27. **Una carpeta por agente, con `git worktree`** (24/12/2026). Ese dia los
+    dos estabamos escribiendo en `Desktop\proyecto-lms` a la vez y el trabajo
+    de uno quedo encima del del otro **sin un solo aviso**. Git no protege de
+    eso: no es un conflicto de ramas, son dos procesos escribiendo el mismo
+    archivo. Las ramas `antigravity/*` y `claude/*` existen desde noviembre y
+    no bastaron, porque compartir rama no era el problema — compartir carpeta
+    si. Antes de empezar:
+    `git worktree add ..\lms-<agente> -b <agente>/<historia>`.
+
+28. **Una historia, un dueno, de punta a punta.** Nunca "uno hace la pantalla
+    y el otro la accion": esa costura es donde quedan los huecos. US64 lo
+    mostro — la columna `color` la escribio un lado y el formulario de crear
+    bloque el otro, y entre los dos quedo un bloque que **nacia siempre
+    cian**, con la paleta construida y sin usar.
+
+29. **Las migraciones y `schema.prisma` tienen un solo dueno.** Dos agentes
+    creando migraciones en paralelo generan carpetas con fecha que chocan y
+    un historial que no corre en orden — y una migracion mal ordenada no se
+    arregla con un commit, se arregla a mano sobre la base de produccion. Si
+    una historia necesita una columna, se pide; no se escribe por fuera.
+
+30. **El que no lo construyo, lo revisa antes de mezclar.** US65 estaba bien
+    hecha y aun asi llevaba **dos dias sin commitear**, los SVG en disco
+    estaban desfasados del generador y nadie habia comprobado que el
+    generador fuera determinista — tres cosas que aparecieron solo porque las
+    miro quien no las habia escrito. Al terminar una historia: commit
+    siempre, el mismo dia, aunque falte pulir.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el

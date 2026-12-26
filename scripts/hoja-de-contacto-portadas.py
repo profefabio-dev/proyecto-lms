@@ -1,70 +1,82 @@
 #!/usr/bin/env python3
-"""Arma una hoja de contacto con las 60 portadas juntas, para mirarlas.
+"""Arma una hoja de contacto con todas las portadas juntas, para mirarlas.
 
-**Por que existe (23/12/2026).** El docente dijo que las portadas eran
-"muy lamentables". Mirandolas de a una no se sabia a que se referia; puestas
-las 60 en una rejilla aparecio en diez segundos: once motivos no se leen
-—la doble helice de `biologia` parece un pez— y trece comparten una familia
-oliva-marron que sobre el fondo oscuro de la plataforma se ve sucia.
+**Actualizada en US65 (23/12/2026) para 116 portadas agrupadas por área.**
+Mantiene la regla del proyecto: **se mira antes de entregar**.
 
-Es la misma regla que ya estaba escrita en `generar-portadas.py`: **se mira
-antes de entregar**. Este script solo la vuelve un comando.
+    python scripts/hoja-de-contacto-portadas.py
 
-    python3 scripts/hoja-de-contacto-portadas.py
-
-Deja `hoja-de-contacto-portadas.html` en la raiz (esta en `.gitignore`).
-Abrirlo en el navegador.
-
-**El detalle que hay que respetar al tocarlo:** las 60 SVG usan los mismos
-`id` internos (`f`, `h`, `p`...) para sus degradados. Pegadas en un solo
-documento se pisan entre ellas y todas terminan con el fondo de la ultima.
-Por eso cada id se renombra con el nombre del archivo delante.
+Deja `hoja-de-contacto-portadas.html` en la raíz (está en `.gitignore`).
 """
+from __future__ import annotations
+
 import html
 import pathlib
+import sys
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
+SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+RAIZ = SCRIPT_DIR.parent
 PORTADAS = RAIZ / "public" / "portadas"
 SALIDA = RAIZ / "hoja-de-contacto-portadas.html"
 
-IDS = ["f", "h", "p", "g", "d", "m", "n", "q", "r", "t"]
-
 PLANTILLA = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
-<title>Biblioteca de portadas</title><style>
-body{{background:#0e1016;color:#e7e9f2;font-family:system-ui,sans-serif;margin:0;padding:22px}}
-h1{{font-size:18px;margin:0 0 16px}}
-.rejilla{{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}}
-figure{{margin:0}}
-figure div{{border-radius:10px;overflow:hidden;line-height:0}}
+<title>Biblioteca de portadas — {total}</title><style>
+body{{background:#11131c;color:#eef1f9;font-family:system-ui,sans-serif;margin:0;padding:24px}}
+h1{{font-size:20px;margin:0 0 6px}}
+.sub{{font-size:13px;color:#9aa3bd;margin:0 0 24px}}
+h2{{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#a5b4fc;margin:28px 0 12px;border-bottom:1px solid #24293d;padding-bottom:6px}}
+.rejilla{{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}}
+figure{{margin:0;background:#1a1e2e;border:1px solid #272d44;border-radius:14px;overflow:hidden}}
+figure div{{line-height:0}}
 svg{{width:100%;height:auto;display:block}}
-figcaption{{font-size:11px;color:#9aa0b4;margin-top:5px;text-align:center}}
-</style></head><body><h1>Biblioteca de portadas — {total}</h1>
-<div class="rejilla">
-{tarjetas}
-</div></body></html>
+figcaption{{font-size:12px;color:#dbe1f4;padding:8px 10px;display:flex;justify-content:space-between;gap:6px}}
+figcaption span{{color:#8e98b5;font-size:11px;font-family:ui-monospace,monospace}}
+</style></head><body><h1>Biblioteca de portadas Pop Educativo — {total}</h1>
+<p class="sub">Revisar composición, contraste y zonas seguras de esquina (superior derecha e inferior izquierda).</p>
+{secciones}
+</body></html>
 """
 
 
 def main() -> None:
-    archivos = sorted(PORTADAS.glob("*.svg"))
-    tarjetas = []
+    import importlib.util
 
-    for archivo in archivos:
-        svg = archivo.read_text(encoding="utf-8")
-        clave = archivo.stem.replace("-", "_")
-        for ident in IDS:
-            svg = svg.replace(f'id="{ident}"', f'id="{clave}_{ident}"')
-            svg = svg.replace(f"url(#{ident})", f"url(#{clave}_{ident})")
-        tarjetas.append(
-            f"<figure><div>{svg}</div>"
-            f"<figcaption>{html.escape(archivo.stem)}</figcaption></figure>"
+    spec = importlib.util.spec_from_file_location("generar_portadas", SCRIPT_DIR / "generar-portadas.py")
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+
+    por_area: dict[str, list[tuple[str, str]]] = {}
+    for ident, nombre, area, *_ in mod.CATALOGO:
+        por_area.setdefault(area, []).append((ident, nombre))
+
+    secciones = []
+    total = 0
+    for area, items in por_area.items():
+        tarjetas = []
+        for ident, nombre in items:
+            archivo = PORTADAS / f"{ident}.svg"
+            if not archivo.exists():
+                continue
+            svg = archivo.read_text(encoding="utf-8")
+            tarjetas.append(
+                f"<figure><div>{svg}</div>"
+                f"<figcaption>{html.escape(nombre)}<span>{html.escape(ident)}</span></figcaption></figure>"
+            )
+            total += 1
+        secciones.append(
+            f"<h2>{html.escape(area)} ({len(tarjetas)})</h2>"
+            f'<div class="rejilla">{"".join(tarjetas)}</div>'
         )
 
     SALIDA.write_text(
-        PLANTILLA.format(total=len(archivos), tarjetas="\n".join(tarjetas)),
+        PLANTILLA.format(total=total, secciones="\n".join(secciones)),
         encoding="utf-8",
     )
-    print(f"{len(archivos)} portadas en {SALIDA}")
+    print(f"{total} portadas agrupadas en {len(por_area)} areas -> {SALIDA}")
 
 
 if __name__ == "__main__":

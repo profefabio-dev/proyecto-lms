@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="escultura_ceramica_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d97706"/><stop offset="0.54" stop-color="#ea580c"/><stop offset="1" stop-color="#9a3412"/></linearGradient><radialGradient id="escultura_ceramica_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fef08a" stop-opacity="0.48"/><stop offset="1" stop-color="#fef08a" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#escultura_ceramica_bg)"/><rect width="320" height="180" fill="url(#escultura_ceramica_gl)"/><circle cx="48" cy="46" r="36" fill="#fef3c7" opacity="0.16"/><circle cx="276" cy="138" r="44" fill="#fef08a" opacity="0.18"/><path d="M0 154 Q102 128 198 148 T320 136 V180 H0 Z" fill="#78350f" opacity="0.22"/>
+<ellipse cx="160" cy="156" rx="86" ry="10" fill="#78350f" opacity="0.36"/>
+<!-- Vasija artesanal colorida sobre torno cerámico -->
+<rect x="94" y="138" width="132" height="14" rx="7" fill="#ffffff"/>
+<path d="M126 138 C100 120 100 84 124 64 L132 42 H188 L196 64 C220 84 220 120 194 138 Z" fill="#fb923c"/>
+<path d="M160 42 H188 L196 64 C220 84 220 120 194 138 H160 Z" fill="#ea580c" opacity="0.45"/>
+<rect x="124" y="34" width="72" height="14" rx="7" fill="#fde047"/>
+<!-- Bandas decorativas -->
+<path d="M108 92 Q134 80 160 92 T212 92" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+<path d="M110 112 Q135 124 160 112 T210 112" fill="none" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+<path d="M76.0 48.0 L78.2 53.8 L84.0 56.0 L78.2 58.2 L76.0 64.0 L73.8 58.2 L68.0 56.0 L73.8 53.8 Z" fill="#fde047"/><path d="M246.0 54.0 L248.2 59.8 L254.0 62.0 L248.2 64.2 L246.0 70.0 L243.8 64.2 L238.0 62.0 L243.8 59.8 Z" fill="#67e8f9"/></svg>

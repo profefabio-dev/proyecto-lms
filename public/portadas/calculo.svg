@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="calculo_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"/><stop offset="0.54" stop-color="#7c3aed"/><stop offset="1" stop-color="#9333ea"/></linearGradient><radialGradient id="calculo_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#22d3ee" stop-opacity="0.48"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#calculo_bg)"/><rect width="320" height="180" fill="url(#calculo_gl)"/><g stroke="#ffffff" opacity="0.13" stroke-width="1.1"><path d="M36 22 V158 M24 144 H296"/><path d="M76 22 V158 M116 22 V158 M156 22 V158 M196 22 V158 M236 22 V158 M276 22 V158" stroke-dasharray="3 6"/><path d="M24 64 H296 M24 104 H296" stroke-dasharray="3 6"/></g>
+<ellipse cx="160" cy="156" rx="98" ry="10" fill="#2e1065" opacity="0.36"/>
+<!-- Área bajo la curva (integrales coloridas) -->
+<path d="M44 144 C78 138 110 52 162 66 C206 78 232 34 276 46 V144 Z" fill="#38bdf8" opacity="0.28"/>
+<!-- Rectángulos de Riemann vibrantes -->
+<rect x="78" y="106" width="22" height="38" rx="4" fill="#4ade80" opacity="0.9"/>
+<rect x="104" y="78" width="22" height="66" rx="4" fill="#38bdf8" opacity="0.9"/>
+<rect x="130" y="64" width="22" height="80" rx="4" fill="#a78bfa" opacity="0.9"/>
+<rect x="156" y="66" width="22" height="78" rx="4" fill="#fb7185" opacity="0.9"/>
+<rect x="182" y="62" width="22" height="82" rx="4" fill="#fbbf24" opacity="0.9"/>
+<!-- Curva y recta tangente luminosa -->
+<path d="M44 144 C78 138 110 52 162 66 C206 78 232 34 276 46" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+<line x1="186" y1="82" x2="278" y2="24" stroke="#fde047" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>
+<circle cx="232" cy="52" r="7" fill="#fde047" stroke="#1e1b4b" stroke-width="3"/></svg>

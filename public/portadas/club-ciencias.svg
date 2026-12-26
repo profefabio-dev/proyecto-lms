@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="club_ciencias_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="0.54" stop-color="#0d9488"/><stop offset="1" stop-color="#0284c7"/></linearGradient><radialGradient id="club_ciencias_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#6ee7b7" stop-opacity="0.48"/><stop offset="1" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#club_ciencias_bg)"/><rect width="320" height="180" fill="url(#club_ciencias_gl)"/><circle cx="48" cy="46" r="36" fill="#d1fae5" opacity="0.16"/><circle cx="276" cy="138" r="44" fill="#6ee7b7" opacity="0.18"/><path d="M0 154 Q102 128 198 148 T320 136 V180 H0 Z" fill="#064e3b" opacity="0.22"/>
+<ellipse cx="160" cy="156" rx="96" ry="10" fill="#064e3b" opacity="0.36"/>
+<!-- Dos matraces chocando en celebración científica + átomos -->
+<g transform="translate(120 98) rotate(-14)">
+  <path d="M-14 -42 H14 V-14 L38 40 A10 10 0 0 1 29 54 H-29 A10 10 0 0 1 -38 40 L-14 -14 Z" fill="#ffffff" opacity="0.3" stroke="#ffffff" stroke-width="3.5"/>
+  <path d="M-24 14 H24 L36 40 A8 8 0 0 1 29 51 H-29 A8 8 0 0 1 -36 40 Z" fill="#38bdf8"/>
+</g>
+<g transform="translate(202 98) rotate(14)">
+  <path d="M-14 -42 H14 V-14 L38 40 A10 10 0 0 1 29 54 H-29 A10 10 0 0 1 -38 40 L-14 -14 Z" fill="#ffffff" opacity="0.3" stroke="#ffffff" stroke-width="3.5"/>
+  <path d="M-24 14 H24 L36 40 A8 8 0 0 1 29 51 H-29 A8 8 0 0 1 -36 40 Z" fill="#fde047"/>
+</g>
+<!-- Explosión de estrellas en el centro -->
+<path d="M160.0 30.0 L163.4 38.6 L172.0 42.0 L163.4 45.4 L160.0 54.0 L156.6 45.4 L148.0 42.0 L156.6 38.6 Z" fill="#fde047"/><path d="M134.0 24.0 L135.7 28.3 L140.0 30.0 L135.7 31.7 L134.0 36.0 L132.3 31.7 L128.0 30.0 L132.3 28.3 Z" fill="#fb7185"/><path d="M188.0 24.0 L189.7 28.3 L194.0 30.0 L189.7 31.7 L188.0 36.0 L186.3 31.7 L182.0 30.0 L186.3 28.3 Z" fill="#4ade80"/></svg>

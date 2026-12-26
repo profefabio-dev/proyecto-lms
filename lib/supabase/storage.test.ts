@@ -29,6 +29,7 @@ import {
   esTipoImagenPermitido,
   subirImagenCursoAStorage,
   eliminarImagenCursoDeStorage,
+  pathDeImagenCursoSubida,
   BUCKET_IMAGENES_CURSO,
 } from "./storage";
 
@@ -195,5 +196,58 @@ describe("eliminarImagenCursoDeStorage", () => {
 
     expect(fromMock).toHaveBeenCalledWith(BUCKET_IMAGENES_CURSO);
     expect(removeMock).toHaveBeenCalledWith(["abc-portada.png"]);
+  });
+});
+
+describe("pathDeImagenCursoSubida (26/12/2026)", () => {
+  const publica = (path: string) =>
+    `https://ejemplo.supabase.co/storage/v1/object/public/imagenes-cursos/${path}`;
+
+  it("saca la ruta de una URL publica de nuestro bucket", () => {
+    expect(pathDeImagenCursoSubida(publica("abc-portada.png"))).toBe("abc-portada.png");
+  });
+
+  it("decodifica el nombre: un espacio llega como %20", () => {
+    expect(pathDeImagenCursoSubida(publica("abc-mi%20portada.png"))).toBe("abc-mi portada.png");
+  });
+
+  it("ignora la query que Supabase a veces agrega", () => {
+    expect(pathDeImagenCursoSubida(publica("abc.png?width=400"))).toBe("abc.png");
+  });
+
+  // Las tres cosas que conviven en `courses.imagen` y que NO son nuestras.
+  it("devuelve null para una portada de la biblioteca", () => {
+    expect(pathDeImagenCursoSubida("/portadas/robotica.svg")).toBeNull();
+  });
+
+  it("devuelve null para una URL externa", () => {
+    expect(pathDeImagenCursoSubida("https://images.unsplash.com/photo-123")).toBeNull();
+  });
+
+  it("devuelve null para otro bucket del mismo proyecto", () => {
+    expect(
+      pathDeImagenCursoSubida(
+        "https://ejemplo.supabase.co/storage/v1/object/public/documentos/guia.pdf"
+      )
+    ).toBeNull();
+  });
+
+  it("devuelve null para vacio, null e indefinido", () => {
+    expect(pathDeImagenCursoSubida("")).toBeNull();
+    expect(pathDeImagenCursoSubida(null)).toBeNull();
+    expect(pathDeImagenCursoSubida(undefined)).toBeNull();
+    expect(pathDeImagenCursoSubida(publica(""))).toBeNull();
+  });
+
+  // Equivocarse hacia este lado deja un archivo de mas; hacia el otro, borra
+  // la portada de alguien.
+  it("devuelve null si la ruta intenta salirse del bucket", () => {
+    expect(pathDeImagenCursoSubida(publica("../documentos/guia.pdf"))).toBeNull();
+    expect(pathDeImagenCursoSubida(publica("%2e%2e/otro.png"))).toBeNull();
+    expect(pathDeImagenCursoSubida(publica("/absoluta.png"))).toBeNull();
+  });
+
+  it("devuelve null si el porcentaje esta suelto y no se puede decodificar", () => {
+    expect(pathDeImagenCursoSubida(publica("100%-listo.png"))).toBeNull();
   });
 });

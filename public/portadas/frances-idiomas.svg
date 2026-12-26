@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="frances_idiomas_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#db2777"/><stop offset="0.54" stop-color="#e11d48"/><stop offset="1" stop-color="#9333ea"/></linearGradient><radialGradient id="frances_idiomas_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fbcfe8" stop-opacity="0.48"/><stop offset="1" stop-color="#fbcfe8" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#frances_idiomas_bg)"/><rect width="320" height="180" fill="url(#frances_idiomas_gl)"/><circle cx="42" cy="36" r="54" fill="#fbcfe8" opacity="0.20"/><circle cx="288" cy="154" r="62" fill="#22d3ee" opacity="0.22"/><path d="M0 148 Q92 122 178 144 T320 132 V180 H0 Z" fill="#500724" opacity="0.26"/>
+<ellipse cx="160" cy="156" rx="94" ry="10" fill="#500724" opacity="0.36"/>
+<!-- Torre estilizada + boina / globos de idioma -->
+<g transform="translate(114 94)">
+  <polygon points="0,-66 8,-20 30,52 14,52 6,24 -6,24 -14,52 -30,52 -8,-20" fill="#fde047"/>
+  <rect x="-24" y="14" width="48" height="8" rx="4" fill="#fb7185"/>
+  <rect x="-14" y="-14" width="28" height="7" rx="3.5" fill="#38bdf8"/>
+</g>
+<path d="M173 42 H257 A11 11 0 0 1 268 53 V79 A11 11 0 0 1 257 90 H190 L176 102 L180 90 H173 A11 11 0 0 1 162 79 V53 A11 11 0 0 1 173 42 Z" fill="#ffffff"/>
+<rect x="180" y="57" width="44" height="6" rx="3" fill="#ec4899"/>
+<rect x="180" y="70" width="68" height="6" rx="3" fill="#6366f1"/>
+<path d="M195 102 H255 A11 11 0 0 1 266 113 V129 A11 11 0 0 1 255 140 H248 L254 152 L238 140 H195 A11 11 0 0 1 184 129 V113 A11 11 0 0 1 195 102 Z" fill="#38bdf8"/>
+<circle cx="208" cy="121" r="4.5" fill="#ffffff"/><circle cx="225" cy="121" r="4.5" fill="#ffffff"/><circle cx="242" cy="121" r="4.5" fill="#ffffff"/></svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="periodismo_podcast_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="0.54" stop-color="#7e22ce"/><stop offset="1" stop-color="#db2777"/></linearGradient><radialGradient id="periodismo_podcast_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#f472b6" stop-opacity="0.48"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#periodismo_podcast_bg)"/><rect width="320" height="180" fill="url(#periodismo_podcast_gl)"/><circle cx="42" cy="36" r="54" fill="#f472b6" opacity="0.20"/><circle cx="288" cy="154" r="62" fill="#22d3ee" opacity="0.22"/><path d="M0 148 Q92 122 178 144 T320 132 V180 H0 Z" fill="#2e1065" opacity="0.26"/>
+<ellipse cx="156" cy="156" rx="86" ry="10" fill="#2e1065" opacity="0.36"/>
+<!-- Micrófono de estudio podcast luminoso -->
+<rect x="132" y="28" width="56" height="80" rx="28" fill="#ffffff"/>
+<rect x="142" y="42" width="36" height="6" rx="3" fill="#4f46e5"/>
+<rect x="142" y="56" width="36" height="6" rx="3" fill="#fb7185"/>
+<rect x="142" y="70" width="36" height="6" rx="3" fill="#38bdf8"/>
+<path d="M112 88 A48 48 0 0 0 208 88" fill="none" stroke="#fde047" stroke-width="8" stroke-linecap="round"/>
+<line x1="160" y1="136" x2="160" y2="152" stroke="#fde047" stroke-width="8" stroke-linecap="round"/>
+<rect x="128" y="146" width="64" height="10" rx="5" fill="#ffffff"/>
+<!-- Ondas de audio en ambos lados -->
+<g fill="none" stroke="#67e8f9" stroke-width="5" stroke-linecap="round">
+  <path d="M90 60 A26 26 0 0 0 90 96"/><path d="M72 46 A42 42 0 0 0 72 110" opacity="0.6"/>
+  <path d="M230 60 A26 26 0 0 1 230 96"/><path d="M248 46 A42 42 0 0 1 248 110" opacity="0.6"/>
+</g></svg>

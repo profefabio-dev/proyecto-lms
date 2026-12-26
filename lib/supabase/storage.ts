@@ -151,6 +151,45 @@ export async function subirImagenCursoAStorage(
   return { path, url: publicUrl };
 }
 
+/**
+ * Devuelve la ruta dentro del bucket si `valor` es una imagen que subimos
+ * nosotros, y `null` para cualquier otra cosa.
+ *
+ * **Existe para poder borrar la portada anterior sin borrar nada ajeno**
+ * (26/12/2026). En `courses.imagen` conviven tres cosas: una ruta de la
+ * biblioteca (`/portadas/x.svg`), una URL externa —los seis cursos sembrados
+ * llevan fotos de Unsplash— y la URL publica de una imagen subida. Solo la
+ * tercera es nuestra y solo esa se puede borrar.
+ *
+ * Es deliberadamente estricta: ante la duda devuelve `null`. Equivocarse
+ * hacia este lado deja un archivo de mas en el bucket; hacia el otro, borra
+ * la portada de alguien.
+ */
+export function pathDeImagenCursoSubida(valor: string | null | undefined): string | null {
+  if (typeof valor !== "string") return null;
+
+  const marca = `/storage/v1/object/public/${BUCKET_IMAGENES_CURSO}/`;
+  const corte = valor.indexOf(marca);
+  if (corte === -1) return null;
+
+  const crudo = valor.slice(corte + marca.length).split("?")[0];
+  if (crudo === "") return null;
+
+  let path: string;
+  try {
+    path = decodeURIComponent(crudo);
+  } catch {
+    // Un porcentaje suelto rompe decodeURIComponent: no es una ruta nuestra.
+    return null;
+  }
+
+  // Nada de subir de carpeta ni de rutas absolutas, aunque el valor venga de
+  // nuestra propia base: lo que se le pasa a `remove()` no se adivina.
+  if (path.startsWith("/") || path.includes("..")) return null;
+
+  return path;
+}
+
 export async function eliminarImagenCursoDeStorage(path: string): Promise<void> {
   await supabaseAdmin.storage.from(BUCKET_IMAGENES_CURSO).remove([path]);
 }

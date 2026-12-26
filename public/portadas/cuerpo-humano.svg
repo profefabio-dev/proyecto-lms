@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="cuerpo_humano_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f43f5e"/><stop offset="0.54" stop-color="#ec4899"/><stop offset="1" stop-color="#f97316"/></linearGradient><radialGradient id="cuerpo_humano_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fde047" stop-opacity="0.48"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#cuerpo_humano_bg)"/><rect width="320" height="180" fill="url(#cuerpo_humano_gl)"/><circle cx="48" cy="46" r="36" fill="#ffe4e6" opacity="0.16"/><circle cx="276" cy="138" r="44" fill="#fde047" opacity="0.18"/><path d="M0 154 Q102 128 198 148 T320 136 V180 H0 Z" fill="#881337" opacity="0.22"/>
+<ellipse cx="160" cy="156" rx="86" ry="10" fill="#881337" opacity="0.36"/>
+<!-- Tarjeta ECG / pulso vital detrás -->
+<rect x="44" y="54" width="232" height="74" rx="18" fill="#ffffff" opacity="0.16"/>
+<path d="M54 94 H104 L118 68 L134 118 L148 82 L160 94 H266" fill="none" stroke="#fde047" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Corazón anatómico estilizado vibrante protagonista -->
+<path d="M160 140 C160 140 100 104 100 66 C100 44 118 32 136 32 C148 32 156 38 160 46 C164 38 172 32 184 32 C202 32 220 44 220 66 C220 104 160 140 160 140 Z" fill="#f43f5e"/>
+<path d="M160 46 C164 38 172 32 184 32 C202 32 220 44 220 66 C220 104 160 140 160 140 Z" fill="#fb7185" opacity="0.5"/>
+<path d="M118 62 A16 16 0 0 1 134 48" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+<!-- Estetoscopio / célula lateral -->
+<circle cx="72" cy="48" r="14" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+<circle cx="248" cy="134" r="14" fill="#4ade80" stroke="#ffffff" stroke-width="3"/>
+<path d="M248.0 36.0 L250.2 41.8 L256.0 44.0 L250.2 46.2 L248.0 52.0 L245.8 46.2 L240.0 44.0 L245.8 41.8 Z" fill="#fde047"/></svg>

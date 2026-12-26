@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="geologia_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d97706"/><stop offset="0.54" stop-color="#ea580c"/><stop offset="1" stop-color="#9a3412"/></linearGradient><radialGradient id="geologia_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fef08a" stop-opacity="0.48"/><stop offset="1" stop-color="#fef08a" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#geologia_bg)"/><rect width="320" height="180" fill="url(#geologia_gl)"/><circle cx="42" cy="36" r="54" fill="#fef08a" opacity="0.20"/><circle cx="288" cy="154" r="62" fill="#14b8a6" opacity="0.22"/><path d="M0 148 Q92 122 178 144 T320 132 V180 H0 Z" fill="#78350f" opacity="0.26"/>
+<ellipse cx="160" cy="156" rx="102" ry="10" fill="#78350f" opacity="0.36"/>
+<!-- Capas terrestres en arco -->
+<path d="M26 150 H294 L276 130 H44 Z" fill="#f59e0b"/>
+<!-- Volcán / montaña con núcleo brillante -->
+<polygon points="62,146 144,44 176,44 258,146" fill="#78350f"/>
+<polygon points="144,44 176,44 258,146 176,146" fill="#451a03" opacity="0.4"/>
+<!-- Lava vibrante cayendo -->
+<path d="M144 44 H176 L184 74 Q174 84 166 72 Q158 92 148 76 Q140 84 136 72 Z" fill="#fb7185"/>
+<!-- Nube de ceniza estilizada + chispas -->
+<circle cx="150" cy="28" r="14" fill="#fef08a"/><circle cx="170" cy="24" r="16" fill="#fde047"/><circle cx="188" cy="30" r="11" fill="#fb923c"/>
+<!-- Cristal / gema mineral izquierda -->
+<g transform="translate(76 82) rotate(-14)">
+  <polygon points="0,-26 16,-8 10,22 -10,22 -16,-8" fill="#38bdf8"/>
+  <polygon points="0,-26 16,-8 0,22" fill="#a5f3fc" opacity="0.5"/>
+</g>
+<path d="M248.0 48.0 L250.2 53.8 L256.0 56.0 L250.2 58.2 L248.0 64.0 L245.8 58.2 L240.0 56.0 L245.8 53.8 Z" fill="#fde047"/></svg>

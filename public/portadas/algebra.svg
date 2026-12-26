@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="algebra_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="0.54" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><radialGradient id="algebra_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.48"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#algebra_bg)"/><rect width="320" height="180" fill="url(#algebra_gl)"/><g stroke="#ffffff" opacity="0.13" stroke-width="1.1"><path d="M36 22 V158 M24 144 H296"/><path d="M76 22 V158 M116 22 V158 M156 22 V158 M196 22 V158 M236 22 V158 M276 22 V158" stroke-dasharray="3 6"/><path d="M24 64 H296 M24 104 H296" stroke-dasharray="3 6"/></g>
+<ellipse cx="160" cy="156" rx="98" ry="10" fill="#0f172a" opacity="0.36"/>
+<!-- Balanza de ecuaciones (X = bloques) -->
+<rect x="154" y="54" width="12" height="92" rx="6" fill="#ffffff"/>
+<rect x="116" y="140" width="88" height="14" rx="7" fill="#fde047"/>
+<rect x="66" y="68" width="188" height="10" rx="5" fill="#ffffff" transform="rotate(-6 160 73)"/>
+<!-- Plato izquierdo: caja incógnita X brillante -->
+<g transform="translate(92 84)">
+  <rect x="-28" y="0" width="56" height="44" rx="12" fill="#fb7185"/>
+  <path d="M-11 12 L11 32 M11 12 L-11 32" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+</g>
+<!-- Plato derecho: bloques de valor -->
+<g transform="translate(226 70)">
+  <rect x="-26" y="18" width="24" height="24" rx="6" fill="#38bdf8"/>
+  <rect x="2" y="18" width="24" height="24" rx="6" fill="#4ade80"/>
+  <rect x="-12" y="-8" width="24" height="24" rx="6" fill="#fde047"/>
+</g>
+<circle cx="160" cy="46" r="14" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+<path d="M248.0 28.0 L250.2 33.8 L256.0 36.0 L250.2 38.2 L248.0 44.0 L245.8 38.2 L240.0 36.0 L245.8 33.8 Z" fill="#fde047"/></svg>

@@ -53,8 +53,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { agruparContenidoPorSeccion, contenidoSinSeccion } from "@/lib/group-content-by-section";
 import { CourseClassCodeCard } from "@/components/course-class-code-card";
-import { ChangeCoverForm } from "@/components/change-cover-form";
-import { esPortadaDeBiblioteca, sugerirPortada } from "@/lib/portadas";
+import { ChangeCoverDialog } from "@/components/change-cover-form";
+import {
+  PORTADA_POR_OMISION,
+  esPortadaDeBiblioteca,
+  rutaDePortada,
+  sugerirPortada,
+} from "@/lib/portadas";
 import { formatearFecha } from "@/lib/zona-horaria";
 
 export default async function CursoDetallePage({
@@ -221,6 +226,11 @@ export default async function CursoDetallePage({
     titulo: seccion.titulo,
   }));
 
+  const portadaSugerida = esPortadaDeBiblioteca(curso.imagen)
+    ? (curso.imagen ?? PORTADA_POR_OMISION).replace("/portadas/", "").replace(".svg", "")
+    : sugerirPortada(curso.titulo, curso.descripcion ?? "");
+  const portadaActualUrl = curso.imagen ?? rutaDePortada(PORTADA_POR_OMISION);
+
   return (
     <AppShell
       usuario={usuarioActual}
@@ -257,15 +267,25 @@ export default async function CursoDetallePage({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-              {curso.titulo}
-            </h1>
-            {curso.descripcion && (
-              <p className="text-base text-muted-foreground max-w-3xl leading-relaxed">
-                {curso.descripcion}
-              </p>
-            )}
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-2 min-w-0 flex-1">
+              <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+                {curso.titulo}
+              </h1>
+              {curso.descripcion && (
+                <p className="text-base text-muted-foreground max-w-3xl leading-relaxed">
+                  {curso.descripcion}
+                </p>
+              )}
+            </div>
+
+            {/* Vista rápida de la portada actual en la cabecera (US65) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={portadaActualUrl}
+              alt={`Portada de ${curso.titulo}`}
+              className="aspect-video w-full shrink-0 rounded-2xl border border-border/80 object-cover sm:w-44"
+            />
           </div>
 
           {/* Métricas rápidas del curso */}
@@ -316,6 +336,9 @@ export default async function CursoDetallePage({
               <Plus className="size-4" aria-hidden="true" />
               Publicar material
             </a>
+            {/* US65: acceso directo en un clic a cambiar la portada (116
+                diseños o imagen propia) sin bajar al final de la página. */}
+            <ChangeCoverDialog courseId={curso.id} sugerida={portadaSugerida} />
             {/* US42 (25/11/2026): ver el curso como lo ve un estudiante, sin
                 salir de la sesión ni crear una cuenta de prueba. Va aquí,
                 entre los accesos que el docente ya usa — en la plataforma
@@ -812,28 +835,28 @@ export default async function CursoDetallePage({
             </summary>
 
             <div className="mt-6 space-y-6 border-t border-border/60 pt-6">
-              {/* US58 (01/12/2026): la portada del curso. Hacía falta porque los
-                  cursos sembrados llevan fotos enlazadas a Unsplash y no había
-                  forma de cambiarlas sin volver a sembrar. */}
-              <div className="space-y-4">
-                <div className="space-y-1">
-                  <h3 className="font-heading text-lg font-bold text-foreground">
-                    Portada del curso
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Es la imagen que ven tus estudiantes en su panel y la que aparece en el
-                    catálogo.
-                  </p>
+              {/* US58 / US65: resumen de la portada actual y el mismo diálogo
+                  rápido para cambiarla desde la biblioteca o subiendo imagen. */}
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/60 bg-muted/20 p-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={portadaActualUrl}
+                    alt=""
+                    className="aspect-video w-28 shrink-0 rounded-2xl border border-border/80 object-cover"
+                  />
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="font-heading text-base font-bold text-foreground">
+                      Portada del curso
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      Elige entre las 116 ilustraciones de la biblioteca o sube una imagen tuya
+                      (16:9, máx. 5 MB).
+                    </p>
+                  </div>
                 </div>
 
-                <ChangeCoverForm
-                  courseId={curso.id}
-                  sugerida={
-                    esPortadaDeBiblioteca(curso.imagen)
-                      ? (curso.imagen ?? "general").replace("/portadas/", "").replace(".svg", "")
-                      : sugerirPortada(curso.titulo, curso.descripcion ?? "")
-                  }
-                />
+                <ChangeCoverDialog courseId={curso.id} sugerida={portadaSugerida} />
               </div>
 
               {/* US47: compartir este curso con otros docentes. */}

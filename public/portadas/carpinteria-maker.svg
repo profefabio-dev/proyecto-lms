@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img"><defs><linearGradient id="carpinteria_maker_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d97706"/><stop offset="0.54" stop-color="#ea580c"/><stop offset="1" stop-color="#9a3412"/></linearGradient><radialGradient id="carpinteria_maker_gl" cx="0.48" cy="0.46" r="0.58"><stop offset="0" stop-color="#fef08a" stop-opacity="0.48"/><stop offset="1" stop-color="#fef08a" stop-opacity="0"/></radialGradient></defs><rect width="320" height="180" fill="url(#carpinteria_maker_bg)"/><rect width="320" height="180" fill="url(#carpinteria_maker_gl)"/><circle cx="48" cy="46" r="36" fill="#fef3c7" opacity="0.16"/><circle cx="276" cy="138" r="44" fill="#fef08a" opacity="0.18"/><path d="M0 154 Q102 128 198 148 T320 136 V180 H0 Z" fill="#78350f" opacity="0.22"/>
+<ellipse cx="160" cy="156" rx="98" ry="10" fill="#78350f" opacity="0.36"/>
+<!-- Tablero de madera cálido -->
+<rect x="52" y="88" width="216" height="58" rx="12" fill="#f59e0b"/>
+<rect x="52" y="88" width="216" height="16" rx="8" fill="#fcd34d"/>
+<g stroke="#b45309" stroke-width="2.5" opacity="0.45" fill="none">
+  <path d="M72 116 Q120 108 168 118 T248 114"/><path d="M72 132 Q130 124 196 134"/>
+</g>
+<!-- Martillo y regla cruzados -->
+<g transform="translate(132 76) rotate(-32)">
+  <rect x="-7" y="-12" width="14" height="72" rx="6" fill="#fef3c7"/>
+  <rect x="-26" y="-28" width="52" height="22" rx="6" fill="#1e293b"/>
+  <rect x="12" y="-28" width="14" height="22" rx="4" fill="#38bdf8"/>
+</g>
+<g transform="translate(200 72) rotate(28)">
+  <rect x="-12" y="-44" width="24" height="86" rx="5" fill="#fde047"/>
+  <g stroke="#92400e" stroke-width="2.5">
+    <line x1="-12" y1="-28" x2="-2" y2="-28"/><line x1="-12" y1="-12" x2="-2" y2="-12"/>
+    <line x1="-12" y1="4" x2="-2" y2="4"/><line x1="-12" y1="20" x2="-2" y2="20"/>
+  </g>
+</g>
+<path d="M72.0 38.0 L74.2 43.8 L80.0 46.0 L74.2 48.2 L72.0 54.0 L69.8 48.2 L64.0 46.0 L69.8 43.8 Z" fill="#fde047"/></svg>
