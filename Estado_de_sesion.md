@@ -13,12 +13,49 @@
 
 | Agente | Carpeta | Rama | Historia | Desde |
 |---|---|---|---|---|
-| Claude | `Desktop\proyecto-lms` | `main` | US64 paso 3 — la página del estudiante | 26/12/2026 |
-| Antigravity | — | — | libre | — |
+| Claude | `Desktop\proyecto-lms` | `main` | libre — revisando y cerrando | 26/12/2026 |
+| Antigravity | `..\lms-antigravity` | `antigravity/us55` | **US55 — la guía imprimible de una lección** | por empezar |
 
-**Para abrir una carpeta propia:** `git worktree add ..\lms-antigravity -b antigravity/<historia>`
+**Para abrir la carpeta propia:** `git worktree add ..\lms-antigravity -b antigravity/us55`
 
-Última sesión: **23 de diciembre de 2026 — el bloque F y G cerrado, y US64 arrancada: el curso
+### Lo que Antigravity necesita saber antes de empezar US55
+
+Las decisiones ya están tomadas con el docente y **no hay que volver a preguntarlas**:
+
+- **Una lección por descarga**, no el curso entero.
+- **Sin el nombre del estudiante en la hoja.** Lo pidió él, por tratarse de menores de edad.
+- **El estilo es el punto de la historia**, y lo describió así: *"fresco, joven, bonito, organizado,
+  práctico, llamativo"*. Y una condición que manda sobre el diseño: **tiene que poder actualizarse
+  después y aplicarse a todos los cursos a la vez**, así que la plantilla va en un sitio y no
+  copiada en cada lección.
+- Las maquetas que se le mostraron están en el artefacto *"US55 — maquetas del PDF de una lección"*
+  (cuaderno, guía y taller).
+
+**Lo que no se puede romper al tocar la página del estudiante**, que acaba de cambiar entera:
+
+- Un bloque `NO_DISPONIBLE` **no expone ni cuenta** su material. Lo sostienen
+  `filtrarContenidosAccesibles` (lecciones, US30) y `filtrarPorSeccionesDisponibles`
+  (actividades y evaluaciones, US64). Si se tocan, hay que probarlo.
+- Las tres reglas del bloque: **el color fuerte vive solo en la cabecera**, un bloque plegado
+  **conserva su cabecera entera**, y el avance **se dice una sola vez**, en el anillo.
+- `OpcionesQuiz.esCorrecta` **nunca** viaja al navegador.
+
+Última sesión: **26 de diciembre de 2026 — US65 y US64 paso 3 subidas por fin, y el candado que
+las tenía atascadas.**
+
+Todo lo de tres sesiones estaba en el disco sin poder guardarse: un `git stash` que corrió Claude el
+24/12 a las 03:40 dejó un **`.git/index.lock`** que ningún agente puede borrar desde su terminal, y
+mientras existió **todo `git add` y todo `git commit` fallaban**. Dos días y 141 archivos. Se borró a
+mano y entró el commit `6a6b121`. De ahí sale la **regla 31** de `AGENTS.md`. Las 116 portadas ya
+están en producción —comprobado: `/portadas/python.svg` responde 200—.
+
+También se revisó lo que hizo Antigravity (US65 y US64 paso 3) y se corrigieron dos cosas: **la
+portada anterior ahora se borra de Storage** cuando el docente sube otra —antes cada cambio dejaba
+el archivo viejo para siempre— con `pathDeImagenCursoSubida`, deliberadamente estricto para no
+borrar jamás algo ajeno; y los tipos de `agruparBloquesDelCurso` pasaron a explícitos, con lo que
+`tsc` quedó limpio también donde el cliente de Prisma no está generado.
+
+Antes, el 23/12: **el bloque F y G cerrado, y US64 arrancada: el curso
 partido en bloques que se entienden.**
 
 Se cerraron los cuatro pasos que faltaban del recorrido (F.1, F.2, F.3 y F.8) **más el F.10

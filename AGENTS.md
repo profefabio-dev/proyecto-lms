@@ -174,6 +174,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
     miro quien no las habia escrito. Al terminar una historia: commit
     siempre, el mismo dia, aunque falte pulir.
 
+31. **Ningun agente corre `git stash`, `git checkout` ni nada que escriba en
+    `.git/` en la maquina del docente** (26/12/2026). El terminal de Claude
+    no puede borrar archivos, asi que git crea su `.git/index.lock`, hace el
+    trabajo y **no puede borrarlo al terminar**. El lock se queda, y mientras
+    exista **todo `git add` y todo `git commit` fallan**. Paso de verdad: un
+    `git stash` del 24/12 a las 03:40 dejo el repositorio bloqueado **dos
+    dias**, con 141 archivos de dos historias sin poder guardarse, y la causa
+    parecia ser cualquier otra cosa. Leer el estado (`log`, `status`, `diff`)
+    es libre; escribir, nunca. Si aparece *"Unable to create
+    '.git/index.lock': File exists"*, se borra a mano: `del .git\index.lock`.
+
 ## Documentación
 
 14. **`Backlog.md` y `progress.md` se sincronizan 1:1** y el estado de una historia se cambia **en el
