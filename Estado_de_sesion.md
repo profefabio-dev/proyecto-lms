@@ -66,6 +66,30 @@ página del tutor no se perdió: se movió a `tutor-blocks-workshop.tsx`.
 **Residuo por borrar:** `_us55-revision.tgz` en la raíz, que dejó Claude para llevarse los archivos
 a revisar. `del _us55-revision.tgz`.
 
+## Revisión del 27/12/2026 — diecisiete commits del 26, revisados por riesgo
+
+No línea por línea: Antigravity construyó de US66 a US81 en un día (125 archivos de código). Se
+revisó **lo que puede hacer daño**, y el resultado es bueno.
+
+**Lo que se comprobó y está bien:**
+
+- **`OpcionesQuiz.esCorrecta` sigue sin llegar al navegador del estudiante.** Su página de
+  evaluación seleciona solo `id` y `texto`, y los juegos nuevos salen del **glosario**, no de las
+  opciones del quiz. Era el riesgo principal: una guía imprimible o un juego con las respuestas
+  dentro habría sido una fuga seria.
+- **La guía imprimible no lleva el nombre del estudiante.** Imprime el del docente y el del autor
+  original. Es lo que el docente pidió expresamente, por tratarse de menores de edad.
+- **Ninguna migración ni cambio de esquema en todo el día.** US75 se partió en dos fases a
+  propósito para respetar la regla 29. La regla funcionó.
+- Las 16 historias nuevas están en `Backlog.md` y en `progress.md`, y producción sirve el código
+  del día (comprobado: el script de tema de US75 está en el HTML servido).
+
+**Lo único que hay que corregir, y es texto, no código:** ver la nota del 27/12 en la fila de
+**US75**. El ambiente y el color por curso viven en `localStorage` —por navegador—, pero la tarjeta
+dice *"Personalizado"* y *"Hereda del espacio"*, que suenan a propiedad del curso. El docente va a
+creer que sus estudiantes lo ven. Hasta la fase 2, la tarjeta debe decir que el cambio es solo para
+esa pantalla y ese navegador.
+
 ## Quién está trabajando y dónde
 
 > **Esta tabla se actualiza al empezar y al terminar, siempre.** Es el testigo entre Claude y
