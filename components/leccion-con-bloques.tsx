@@ -7,6 +7,7 @@ import {
   BloqueOrdenar,
   BloqueRelacionar,
 } from "@/components/bloques-juegos-interactivos";
+import { BloqueSimulador, BloqueVf } from "@/components/bloques-juegos-extras";
 import { YoutubeEmbed } from "@/components/youtube-embed";
 import { partirEnBloques } from "@/lib/bloques-de-leccion";
 
@@ -114,6 +115,27 @@ export function LeccionConBloques({
               key={indice}
               titulo={bloque.titulo}
               categorias={bloque.categorias}
+            />
+          );
+        }
+
+        if (bloque.tipo === "vf") {
+          return (
+            <BloqueVf
+              key={indice}
+              titulo={bloque.titulo}
+              afirmaciones={bloque.afirmaciones}
+            />
+          );
+        }
+
+        if (bloque.tipo === "simulador") {
+          return (
+            <BloqueSimulador
+              key={indice}
+              titulo={bloque.titulo}
+              url={bloque.url}
+              proveedor={bloque.proveedor}
             />
           );
         }

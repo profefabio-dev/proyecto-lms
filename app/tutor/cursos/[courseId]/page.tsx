@@ -27,6 +27,7 @@ import { ChangeCoverDialog } from "@/components/change-cover-form";
 import { CourseAppearanceCard } from "@/components/course-appearance-card";
 import { ShareCourseForm } from "@/components/share-course-form";
 import { EnrollGroupDialog } from "@/components/enroll-group-dialog";
+import { RuletaAulaDialog } from "@/components/ruleta-aula-dialog";
 import { AssignStudentsForm } from "@/components/assign-students-form";
 import { UnenrollStudentsForm } from "@/components/unenroll-students-form";
 import { CourseClassCodeCard } from "@/components/course-class-code-card";
@@ -430,14 +431,25 @@ export default async function CursoDetallePage({
                     clase.
                   </p>
                 </div>
-                <EnrollGroupDialog
-                  courseId={curso.id}
-                  grupos={gruposDelEspacio.map((g) => ({
-                    id: g.id,
-                    nombre: g.nombre,
-                    totalEstudiantes: g._count.estudiantes,
-                  }))}
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* US82: Ruleta de participación y armador de equipos para el aula */}
+                  <RuletaAulaDialog
+                    cursoTitulo={curso.titulo}
+                    estudiantes={curso.inscritos.map((inscripcion) => ({
+                      id: inscripcion.user.id,
+                      nombre: `${inscripcion.user.nombre} ${inscripcion.user.apellido}`.trim(),
+                      grado: inscripcion.user.grado,
+                    }))}
+                  />
+                  <EnrollGroupDialog
+                    courseId={curso.id}
+                    grupos={gruposDelEspacio.map((g) => ({
+                      id: g.id,
+                      nombre: g.nombre,
+                      totalEstudiantes: g._count.estudiantes,
+                    }))}
+                  />
+                </div>
               </div>
 
               {/* US51: CÓDIGO DE CLASE PARA AUTO-INSCRIPCIÓN */}

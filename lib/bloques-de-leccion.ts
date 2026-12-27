@@ -78,6 +78,19 @@ export type CategoriaClasificar = {
   elementos: string[];
 };
 
+export type AfirmacionVf = {
+  enunciado: string;
+  esVerdadero: boolean;
+  explicacion: string | null;
+};
+
+export type ProveedorSimulador =
+  | "PhET Colorado"
+  | "Scratch"
+  | "Tinkercad"
+  | "Wokwi"
+  | "GeoGebra";
+
 export type BloqueDeLeccion =
   | { tipo: "markdown"; texto: string }
   | {
@@ -97,7 +110,14 @@ export type BloqueDeLeccion =
       respuestas: string[];
     }
   | { tipo: "ordenar"; titulo: string; pasos: string[] }
-  | { tipo: "clasificar"; titulo: string; categorias: CategoriaClasificar[] };
+  | { tipo: "clasificar"; titulo: string; categorias: CategoriaClasificar[] }
+  | { tipo: "vf"; titulo: string; afirmaciones: AfirmacionVf[] }
+  | {
+      tipo: "simulador";
+      titulo: string;
+      url: string;
+      proveedor: ProveedorSimulador;
+    };
 
 /** Los nombres que se reconocen después de `:::`. */
 const NOMBRES = [
@@ -109,6 +129,8 @@ const NOMBRES = [
   "completar",
   "ordenar",
   "clasificar",
+  "vf",
+  "simulador",
 ] as const;
 
 type Nombre = (typeof NOMBRES)[number];
@@ -378,6 +400,101 @@ function leerClasificar(cabecera: string, cuerpo: string[]): BloqueDeLeccion | n
   };
 }
 
+/**
+ * US82 — bloque «Mito o Realidad» (`::: vf`): racha rápida de afirmaciones
+ * Verdadero / Falso con explicación opcional tras `|`.
+ * Formato: `[V] Afirmación | Explicación` o `[F] Afirmación` (mínimo 2).
+ */
+function leerVf(cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
+  const afirmaciones: AfirmacionVf[] = [];
+
+  for (const linea of cuerpo) {
+    const limpia = linea.trim().replace(/^[-*•]\s+/, "");
+    if (limpia.length === 0) continue;
+
+    const match = /^\[(v|f|verdadero|falso)\]\s+(.+)$/i.exec(limpia);
+    if (!match) continue;
+
+    const esVerdadero = match[1].toLowerCase().startsWith("v");
+    const resto = match[2];
+    const [enunciadoCrudo, ...explicacionPartes] = resto.split("|");
+    const enunciado = enunciadoCrudo.trim();
+    const explicacion = explicacionPartes.join("|").trim();
+
+    if (enunciado.length > 0) {
+      afirmaciones.push({
+        enunciado,
+        esVerdadero,
+        explicacion: explicacion.length > 0 ? explicacion : null,
+      });
+    }
+  }
+
+  if (afirmaciones.length < 2) {
+    return null;
+  }
+
+  return {
+    tipo: "vf",
+    titulo: cabecera.length > 0 ? cabecera : "¿Mito o Realidad?",
+    afirmaciones,
+  };
+}
+
+/**
+ * Lista blanca estricta de simuladores educativos STEAM permitidos en `::: simulador`
+ * (seguridad escolar para menores: ningún dominio ajeno se incrusta en iframe).
+ */
+export function detectarProveedorSimulador(urlCruda: string): ProveedorSimulador | null {
+  const limpia = urlCruda.trim();
+  if (limpia.length === 0) return null;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(limpia);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== "https:") return null;
+  const host = parsed.hostname.toLowerCase();
+
+  if (host === "phet.colorado.edu") return "PhET Colorado";
+  if (host === "scratch.mit.edu") return "Scratch";
+  if (host === "tinkercad.com" || host === "www.tinkercad.com") return "Tinkercad";
+  if (host === "wokwi.com" || host === "www.wokwi.com") return "Wokwi";
+  if (host === "geogebra.org" || host === "www.geogebra.org") return "GeoGebra";
+
+  return null;
+}
+
+function leerSimulador(cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
+  const primeraLinea = cuerpo.map((l) => l.trim()).find((l) => l.length > 0) ?? "";
+
+  const provCuerpo = detectarProveedorSimulador(primeraLinea);
+  if (provCuerpo) {
+    return {
+      tipo: "simulador",
+      titulo: cabecera.length > 0 ? cabecera : `Laboratorio interactivo · ${provCuerpo}`,
+      url: primeraLinea,
+      proveedor: provCuerpo,
+    };
+  }
+
+  const provCabecera = detectarProveedorSimulador(cabecera);
+  if (provCabecera) {
+    return {
+      tipo: "simulador",
+      titulo:
+        primeraLinea.length > 0 ? primeraLinea : `Laboratorio interactivo · ${provCabecera}`,
+      url: cabecera,
+      proveedor: provCabecera,
+    };
+  }
+
+  return null;
+}
+
 function construir(nombre: Nombre, cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
   const enunciado = cabecera.trim();
 
@@ -388,6 +505,8 @@ function construir(nombre: Nombre, cabecera: string, cuerpo: string[]): BloqueDe
   if (nombre === "completar") return leerCompletar(enunciado, cuerpo);
   if (nombre === "ordenar") return leerOrdenar(enunciado, cuerpo);
   if (nombre === "clasificar") return leerClasificar(enunciado, cuerpo);
+  if (nombre === "vf") return leerVf(enunciado, cuerpo);
+  if (nombre === "simulador") return leerSimulador(enunciado, cuerpo);
   return leerDato(enunciado, cuerpo);
 }
 

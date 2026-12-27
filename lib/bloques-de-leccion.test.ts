@@ -8,6 +8,7 @@
  */
 import { describe, it, expect } from "vitest";
 import {
+  detectarProveedorSimulador,
   ordenDesordenadoDeterminista,
   partirEnBloques,
   tieneBloques,
@@ -311,5 +312,49 @@ describe("bloques interactivos tipo Hot Potatoes / Educaplay (US81)", () => {
     expect(a).toEqual(b);
     expect([...a].sort((x, y) => x - y)).toEqual([0, 1, 2, 3]);
     expect(a).not.toEqual([0, 1, 2, 3]);
+  });
+
+  it("parsea ::: vf (Mito o Realidad) con explicaciones opcionales y exige mínimo 2 afirmaciones", () => {
+    const [bloque] = partirEnBloques(
+      "::: vf Ciberseguridad\n[V] El doble factor protege tu cuenta | Pide un código extra.\n[F] El modo incógnito te vuelve invisible\n:::"
+    );
+    expect(bloque).toEqual({
+      tipo: "vf",
+      titulo: "Ciberseguridad",
+      afirmaciones: [
+        {
+          enunciado: "El doble factor protege tu cuenta",
+          esVerdadero: true,
+          explicacion: "Pide un código extra.",
+        },
+        {
+          enunciado: "El modo incógnito te vuelve invisible",
+          esVerdadero: false,
+          explicacion: null,
+        },
+      ],
+    });
+
+    const unaSola = "::: vf Solo una\n[V] Algo cierto\n:::";
+    expect(partirEnBloques(unaSola)).toEqual([{ tipo: "markdown", texto: unaSola }]);
+  });
+
+  it("parsea ::: simulador solo con lista blanca STEAM (PhET, Scratch, Tinkercad, Wokwi, GeoGebra)", () => {
+    expect(detectarProveedorSimulador("https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_es.html")).toBe("PhET Colorado");
+    expect(detectarProveedorSimulador("https://wokwi.com/projects/new/arduino-uno")).toBe("Wokwi");
+    expect(detectarProveedorSimulador("https://sitio-no-autorizado.com/embed")).toBeNull();
+    expect(detectarProveedorSimulador("http://phet.colorado.edu/sim")).toBeNull();
+
+    const [ok] = partirEnBloques(
+      "::: simulador Laboratorio de circuitos\nhttps://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_es.html\n:::"
+    );
+    expect(ok).toMatchObject({
+      tipo: "simulador",
+      titulo: "Laboratorio de circuitos",
+      proveedor: "PhET Colorado",
+    });
+
+    const rechazado = "::: simulador Desconocido\nhttps://ejemplo.com/juego\n:::";
+    expect(partirEnBloques(rechazado)).toEqual([{ tipo: "markdown", texto: rechazado }]);
   });
 });
