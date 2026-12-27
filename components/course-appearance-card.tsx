@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Contrast, Moon, Palette, RotateCcw, Sun } from "lucide-react";
+import { Check, Contrast, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -60,12 +60,25 @@ export function CourseAppearanceCard({
               Colores y ambiente propios de este curso
             </h3>
             <Badge variant={personalizado ? "default" : "secondary"} className="text-[11px]">
-              {personalizado ? "Personalizado" : "Hereda del espacio"}
+              {personalizado ? "Personalizado en este navegador" : "Hereda del espacio"}
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground">
             Dale a <strong>{cursoTitulo}</strong> su propio ambiente (Oscuro, Intermedio o Claro) y
             su línea cromática predominante sin cambiar tus demás cursos.
+          </p>
+          {/* US75, fase 1: el tema vive en `localStorage`, o sea en ESTE
+              navegador. Decirlo no es un detalle — sin esta línea el docente
+              elige «Robótica en Oscuro + Cian», cree que sus estudiantes lo
+              ven, y no lo ve nadie más que él, ni siquiera él desde el
+              celular. Se quita cuando la fase 2 lo guarde en la base. */}
+          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <Monitor className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              Por ahora el cambio se guarda <strong>solo en este navegador</strong>: tus estudiantes
+              siguen viendo el curso con los colores del espacio, y tú también si entras desde otro
+              equipo.
+            </span>
           </p>
         </div>
 
