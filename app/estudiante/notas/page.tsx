@@ -1,23 +1,16 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ClipboardList, ListChecks, Award, BookOpen } from "lucide-react";
+import { Award } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { AppShell } from "@/components/app-shell";
-import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
+import {
+  StudentGradesView,
+  type CalificacionEstudianteItem,
+} from "@/components/student-grades-view";
 import { porcentajeDeNota, promediarPorcentajes, notaSobreCinco } from "@/lib/grades";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 
-type Calificacion = {
-  id: string;
-  clase: "ACTIVIDAD" | "QUIZ";
-  titulo: string;
-  detalle: string;
-  porcentaje: number;
-  retroalimentacion: string | null;
-};
+type Calificacion = CalificacionEstudianteItem;
 
 /**
  * US46 — "Mis notas": el consolidado de calificaciones del Estudiante.
@@ -152,117 +145,12 @@ export default async function NotasEstudiantePage() {
           }
         />
 
-        {promedioGeneral !== null && (
-          <div className="flex flex-wrap items-center gap-6 rounded-2xl border border-border bg-card p-6">
-            <div
-              className="flex size-20 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground"
-              aria-hidden="true"
-            >
-              <span className="font-heading text-2xl font-extrabold leading-none">
-                {notaSobreCinco(promedioGeneral)}
-              </span>
-              <span className="text-[10px] font-bold uppercase opacity-90">de 5.0</span>
-            </div>
-
-            <div className="min-w-0 flex-1 space-y-2">
-              <p className="font-heading text-lg font-bold text-foreground">
-                Promedio general: {promedioGeneral}%
-              </p>
-              <Progress
-                value={promedioGeneral}
-                variant={promedioGeneral >= 60 ? "success" : "warning"}
-                size="lg"
-                aria-label="Promedio general"
-              />
-              <p className="text-xs text-muted-foreground">
-                Sobre {todosLosPorcentajes.length}{" "}
-                {todosLosPorcentajes.length === 1 ? "calificación" : "calificaciones"} en{" "}
-                {cursosConNotas.length} {cursosConNotas.length === 1 ? "curso" : "cursos"}.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {cursosConNotas.length === 0 ? (
-          <EmptyState
-            icon={Award}
-            message="Todavía no tienes calificaciones. Entrega una actividad o responde una evaluación y aparecerán acá."
-          />
-        ) : (
-          <div className="space-y-6">
-            {cursosConNotas.map((curso) => (
-              <section
-                key={curso.courseId}
-                className="space-y-4 rounded-2xl border border-border/80 bg-card p-6"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                      <BookOpen className="size-4" aria-hidden="true" />
-                    </span>
-                    <Link
-                      href={`/estudiante/cursos/${curso.courseId}`}
-                      className="font-heading text-lg font-bold text-foreground transition-colors hover:text-primary"
-                    >
-                      {curso.titulo}
-                    </Link>
-                  </div>
-
-                  {curso.promedio !== null && (
-                    <Badge
-                      variant={curso.promedio >= 60 ? "success" : "warning"}
-                      className="font-semibold"
-                    >
-                      {notaSobreCinco(curso.promedio)} / 5.0 · {curso.promedio}%
-                    </Badge>
-                  )}
-                </div>
-
-                <ul className="space-y-2.5">
-                  {curso.calificaciones.map((calificacion) => (
-                    <li
-                      key={calificacion.id}
-                      className="space-y-2 rounded-2xl border border-border/70 bg-background p-6"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0 space-y-0.5">
-                          <p className="flex items-center gap-2 text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-                            {calificacion.clase === "ACTIVIDAD" ? (
-                              <ClipboardList className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                            ) : (
-                              <ListChecks className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                            )}
-                            {calificacion.clase === "ACTIVIDAD" ? "Actividad" : "Evaluación"}
-                          </p>
-                          <p className="font-heading text-base font-bold text-foreground">
-                            {calificacion.titulo}
-                          </p>
-                          <p className="text-xs text-muted-foreground">{calificacion.detalle}</p>
-                        </div>
-
-                        <Badge
-                          variant={calificacion.porcentaje >= 60 ? "success" : "warning"}
-                          className="font-semibold"
-                        >
-                          {notaSobreCinco(calificacion.porcentaje)}
-                        </Badge>
-                      </div>
-
-                      {calificacion.retroalimentacion && (
-                        <div className="rounded-2xl border border-success-border bg-success-soft px-3 py-2 text-sm">
-                          <p className="font-semibold text-success">Comentario de tu profesor</p>
-                          <p className="whitespace-pre-wrap text-foreground">
-                            {calificacion.retroalimentacion}
-                          </p>
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        )}
+        <StudentGradesView
+          nombreEstudiante={`${usuarioActual.nombre} ${usuarioActual.apellido}`.trim()}
+          cursos={cursosConNotas}
+          promedioGeneral={promedioGeneral}
+          totalCalificaciones={todosLosPorcentajes.length}
+        />
       </main>
     </AppShell>
   );

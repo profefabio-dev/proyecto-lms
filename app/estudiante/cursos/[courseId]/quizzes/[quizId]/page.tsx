@@ -84,6 +84,7 @@ export default async function ResponderQuizPage({
   return (
     <AppShell
       usuario={usuarioActual}
+      courseId={courseId}
       breadcrumbs={[
         { label: "Mis cursos", href: "/estudiante" },
         { label: quiz.course.titulo, href: `/estudiante/cursos/${courseId}` },

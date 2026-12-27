@@ -5,6 +5,7 @@ import {
   BookOpen,
   FileText,
   GraduationCap,
+  Palette,
   ShieldCheck,
   Sparkles,
   UserCog,
@@ -14,6 +15,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { AppShell } from "@/components/app-shell";
+import { AppearancePanel } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -86,7 +88,7 @@ export default async function AdminPage() {
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Panel" }]}>
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* Banner de bienvenida (mismo estilo que el panel del Tutor) */}
-        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <div className="rounded-2xl border border-border border-t-4 border-t-primary bg-card p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -156,7 +158,7 @@ export default async function AdminPage() {
 
         <section className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-foreground">Herramientas del Administrador</h2>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-6">
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5">
@@ -199,7 +201,44 @@ export default async function AdminPage() {
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
+
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-6 sm:col-span-2 lg:col-span-1">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <Palette className="size-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="font-heading text-lg font-bold text-foreground">
+                    Apariencia del espacio
+                  </h3>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Ajusta el ambiente (Oscuro, Intermedio o Claro) y el color predominante de líneas
+                  para tu espacio institucional.
+                </p>
+              </div>
+              <a
+                href="#apariencia-espacio"
+                className={cn(buttonVariants({ variant: "outline" }), "min-h-11 justify-between font-semibold")}
+              >
+                <span>Personalizar colores</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
+        </section>
+
+        <section
+          id="apariencia-espacio"
+          className="space-y-4 rounded-2xl border border-border/80 bg-card p-6"
+        >
+          <div className="flex items-center gap-2">
+            <Palette className="size-5 text-primary" aria-hidden="true" />
+            <h2 className="font-heading text-xl font-bold text-foreground">
+              Apariencia y colores de tu espacio
+            </h2>
+          </div>
+          <AppearancePanel tituloAlcance="Espacio del Administrador" />
         </section>
       </main>
     </AppShell>

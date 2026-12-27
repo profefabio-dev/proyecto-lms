@@ -19,6 +19,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LogoutButton } from "@/components/logout-button";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { CourseThemeScope } from "@/components/course-theme-scope";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, iniciales } from "@/components/ui/avatar";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/breadcrumbs";
@@ -85,6 +87,7 @@ export function AppShell({
   usuario,
   breadcrumbs,
   accion,
+  courseId,
   children,
 }: {
   usuario: Usuario;
@@ -98,6 +101,8 @@ export function AppShell({
    * pantalla que no la pase cambia.
    */
   accion?: React.ReactNode;
+  /** US75: cuando la pantalla pertenece a un curso, aplica su ambiente/color propio si el docente lo personalizó. */
+  courseId?: string;
   children: React.ReactNode;
 }) {
   // Paquete 2 de interfaz (2026-11-12): antes había un solo estado
@@ -152,8 +157,8 @@ export function AppShell({
         )}
       />
 
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-center gap-3 border-b bg-card px-4 py-3">
+      <div className="min-w-0 flex-1 flex flex-col">
+        <div className="flex min-w-0 items-center gap-3 border-t-2 border-t-primary/80 border-b bg-card px-4 py-3">
           <button
             type="button"
             onClick={alternarMenu}
@@ -171,10 +176,15 @@ export function AppShell({
             </div>
           )}
 
-          {accion && <div className="ml-auto shrink-0">{accion}</div>}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            {accion}
+          </div>
         </div>
 
-        {children}
+        <div className="flex-1">
+          {courseId ? <CourseThemeScope courseId={courseId}>{children}</CourseThemeScope> : children}
+        </div>
       </div>
     </div>
   );

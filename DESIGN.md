@@ -51,10 +51,10 @@ aire. El color lo ponen las portadas de los cursos, no la interfaz.
 Elegida por el docente el 21/11/2026 viendo las dos versiones de la misma pantalla lado a lado.
 
 **Lo que se ganó:** el contenido resalta y la plataforma se siente de producto, no de plantilla.
-**Lo que cuesta, y queda anotado:** se lee peor con luz fuerte encima o en proyector, que es una
-situación real en un aula de colegio, y los pantallazos para la entrega impresa quedan pesados. Si eso
-llega a molestar, el camino no es volver atrás sino terminar el tema claro y dejar que el estudiante
-elija — los dos juegos de tokens ya existen.
+**Lo que cuesta, y cómo se resolvió (26/12/2026 — US71 y US75 Fase 1):** en aulas con luz fuerte o proyector el tema claro se lee mejor, y varios docentes pidieron además un ambiente **Intermedio** (*Pizarra / Crepúsculo*) y elegir el **color predominante y líneas de espacio** según el área del docente o de cada curso. Se evolucionó la Regla 1 sin romper su principio central (**sigue habiendo un único color de acento por pantalla**, nunca seis colores compitiendo):
+- **Tres ambientes de superficie calibrados en OKLCH (`app/globals.css`):** **Oscuro** (por defecto, OP09), **Intermedio** (`.dark.intermedio`, pizarra media equilibrada) y **Claro** (`:root`, papel limpio para aula y proyector).
+- **Ocho paletas curadas de color predominante y líneas de espacio (`[data-acento="..."]`):** *Índigo Tecnológico* (por defecto), *Cian Robótica*, *Esmeralda Ciencia*, *Ámbar Humanidades*, *Coral Arte*, *Violeta Creativo*, *Azul Institucional* y *Grafito Editorial*. Nunca se permiten colores HEX libres: todas las claves garantizan contraste `>= 4.5:1` y preservan intactos los colores semánticos de estado (aprobado, pendiente y error).
+- **Selector en vivo (`components/theme-toggle.tsx`, `lib/tema-ui.ts`):** disponible en `AppShell` y en el Estudio del Tutor, con script anti-parpadeo en `app/layout.tsx`. En Fase 2 (con migración de BD coordinada según Regla 29), estas mismas claves se guardarán por Tutor y por Curso para que los estudiantes las hereden al entrar.
 
 Los tokens oscuros vivían en `app/globals.css` bajo `.dark` desde agosto **y nunca se aplicaron**:
 ningún elemento llevaba esa clase. `app/layout.tsx` ahora se la pone al `<html>`, y por eso el cambio
@@ -210,9 +210,7 @@ Se auditó la plataforma completa por rol (`Superadmin`, `Administrador`, `Tutor
 
 ## Pendiente (en orden)
 
-1. **Mirar el barrido en navegador.** Verificar visualmente los cambios del 27/11, el pase de aire del 01/12 y la nivelación de roles del 02/12 en https://proyecto-lms-psi.vercel.app.
+1. **Mirar el barrido y las mejoras recientes en navegador.** Verificar visualmente en https://proyecto-lms-psi.vercel.app el modo claro/oscuro en proyector, el Estudio de edición y las carátulas con índice.
 2. **La capa "para niños"** que el docente pidió — que **no** se hace con más colores en la interfaz
    (eso era justo lo que había antes de OP09), sino con imágenes, momentos de premio y forma/voz.
-3. **La hoja de estilos para imprimir** (US55): el fondo oscuro en papel es una mancha de tinta, así
-   que el PDF del curso necesita su propia versión clara. Es el costo del tema oscuro que este
-   archivo anota desde el 21/11, y ahora tiene historia propia.
+3. ~~**La hoja de estilos para imprimir** (US55)~~ — **Hecho el 26/12/2026** (`app/guia-imprimible.css`, Maqueta B con QR, glosario contextual y soporte de videos embebidos).

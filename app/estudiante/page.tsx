@@ -273,7 +273,7 @@ export default async function EstudiantePage() {
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Mis cursos" }]}>
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* BANNER DE BIENVENIDA Y RACHA */}
-        <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border border-border/80 border-t-4 border-t-primary bg-card p-6 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2">

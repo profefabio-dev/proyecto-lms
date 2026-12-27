@@ -11,6 +11,7 @@ import {
   RutaCursosFeedbackProvider,
   ToggleRutaEstadoForm,
 } from "@/components/ruta-course-forms";
+import { EditRutaDialog, MoveRutaCourseButtons } from "@/components/edit-ruta-controls";
 import { filtrarContenidosAccesibles } from "@/lib/course-lessons";
 import { calcularAvanceDeRuta } from "@/lib/route-progress";
 import { Badge } from "@/components/ui/badge";
@@ -157,7 +158,7 @@ export default async function RutaTutorPage({
     >
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* CABECERA */}
-        <div className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <div className="space-y-4 rounded-2xl border border-border border-t-4 border-t-primary bg-card p-6 sm:p-8">
           <Link
             href="/tutor/rutas"
             className={cn(
@@ -187,7 +188,14 @@ export default async function RutaTutorPage({
               </p>
             </div>
 
-            <ToggleRutaEstadoForm rutaId={ruta.id} publicada={ruta.estado === "PUBLICADA"} />
+            <div className="flex flex-wrap items-center gap-2">
+              <EditRutaDialog
+                rutaId={ruta.id}
+                tituloActual={ruta.titulo}
+                descripcionActual={ruta.descripcion}
+              />
+              <ToggleRutaEstadoForm rutaId={ruta.id} publicada={ruta.estado === "PUBLICADA"} />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 border-t border-border/60 pt-3 text-xs font-medium text-muted-foreground">
@@ -268,11 +276,22 @@ export default async function RutaTutorPage({
                       </p>
                     </div>
 
-                    <RemoveCourseFromRutaForm
-                      rutaId={ruta.id}
-                      courseId={curso.courseId}
-                      tituloCurso={curso.titulo}
-                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      {leccionesPorCurso.length > 1 && (
+                        <MoveRutaCourseButtons
+                          rutaId={ruta.id}
+                          courseId={curso.courseId}
+                          tituloCurso={curso.titulo}
+                          esPrimero={posicion === 0}
+                          esUltimo={posicion === leccionesPorCurso.length - 1}
+                        />
+                      )}
+                      <RemoveCourseFromRutaForm
+                        rutaId={ruta.id}
+                        courseId={curso.courseId}
+                        tituloCurso={curso.titulo}
+                      />
+                    </div>
                   </li>
                 ))}
               </ol>

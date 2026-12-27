@@ -23,6 +23,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { LandingCoursesCatalog, type LandingCurso } from "@/components/landing-courses-catalog";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { rutaDePortada, sugerirPortada } from "@/lib/portadas";
 import { cn } from "@/lib/utils";
 
@@ -121,7 +122,7 @@ export default async function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20 selection:text-primary">
       {/* HEADER DE NAVEGACIÓN */}
-      <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/90 backdrop-blur-md transition-all">
+      <header className="sticky top-0 z-50 w-full border-t-2 border-t-primary/80 border-b border-border/60 bg-background/90 backdrop-blur-md transition-all">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-3 group">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-xs transition-transform group-hover:scale-105">
@@ -153,7 +154,8 @@ export default async function Home() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             {usuarioAutenticado ? (
               <Link
                 href="/dashboard"

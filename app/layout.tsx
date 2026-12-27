@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { scriptInicialDeTema } from "@/lib/tema-ui";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -37,11 +38,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      // OP09 (21/11/2026): la plataforma pasa a tema oscuro. Los tokens de
-      // `.dark` ya existían en `app/globals.css` desde el pase de diseño de
-      // agosto, pero nada le ponía esa clase al documento: estaban escritos
-      // y muertos. Esta línea es la que los activa, y por eso el cambio se
-      // propaga a todas las pantallas sin tocar ningún componente.
+      suppressHydrationWarning
+      // OP09 (21/11/2026): la plataforma pasa a tema oscuro por defecto.
+      // Los tokens de `.dark` y `:root` ya viven en `app/globals.css`; el
+      // script en `<head>` lee si el usuario eligió modo claro (aula/proyector)
+      // antes del primer pintado para evitar parpadeos.
       className={cn(
         "dark",
         "h-full",
@@ -53,6 +54,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         inter.variable
       )}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: scriptInicialDeTema(),
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

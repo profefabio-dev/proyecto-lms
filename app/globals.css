@@ -107,7 +107,8 @@
    del contenido de la leccion y no la cabecera ni la barra inferior, que
    son las que tienen esos badges. */
 :root,
-.hoja-clara {
+.hoja-clara,
+[data-superficie="claro"] {
   /* Paleta de marca — indigo/tecnología (Plataforma Educativa Fabio Andrés
      Aguirre). Antes del pase de diseño de 2026-08-31, todo el tema era
      gris/negro puro por defecto de shadcn ("neutral") — este bloque es lo
@@ -220,7 +221,8 @@
       resto de la página también es oscuro.
    3. El indigo primario sube de luminosidad: el de la versión clara, sobre
       este fondo, no alcanza el contraste mínimo para texto. */
-.dark {
+.dark,
+[data-superficie="oscuro"] {
   --background: oklch(0.17 0.012 265);
   --foreground: oklch(0.95 0.006 265);
   --card: oklch(0.22 0.013 265);
@@ -284,12 +286,320 @@
   --tipo-examen-suave: oklch(0.27 0.045 270);
 }
 
+/* US75 (Fase 1, 26/12/2026) — Ambiente Intermedio ("Pizarra / Crepúsculo").
+   Hereda la variante `.dark` de Tailwind (texto claro legible sobre superficies
+   de luminosidad media) y eleva el lienzo, tarjetas, barra lateral y líneas
+   separadoras para sesiones largas o aulas con iluminación mixta. */
+.dark.intermedio,
+[data-superficie="intermedio"] {
+  --background: oklch(0.275 0.016 258);
+  --foreground: oklch(0.96 0.006 258);
+  --card: oklch(0.335 0.017 258);
+  --card-foreground: oklch(0.96 0.006 258);
+  --popover: oklch(0.335 0.017 258);
+  --popover-foreground: oklch(0.96 0.006 258);
+  --secondary: oklch(0.38 0.018 258);
+  --secondary-foreground: oklch(0.96 0.006 258);
+  --muted: oklch(0.365 0.016 258);
+  --muted-foreground: oklch(0.78 0.014 258);
+  --accent: oklch(0.40 0.028 260);
+  --accent-foreground: oklch(0.97 0.006 258);
+  --border: oklch(0.44 0.016 258);
+  --input: oklch(0.46 0.018 258);
+  --sidebar: oklch(0.22 0.017 258);
+  --sidebar-foreground: oklch(0.96 0.006 258);
+  --sidebar-accent: oklch(0.34 0.025 258);
+  --sidebar-accent-foreground: oklch(0.98 0.006 258);
+  --sidebar-border: oklch(0.36 0.018 258);
+  --success-soft: oklch(0.35 0.055 150);
+  --success-border: oklch(0.50 0.09 150);
+  --tipo-lectura-suave: oklch(0.36 0.036 250);
+  --tipo-video-suave: oklch(0.36 0.042 215);
+  --tipo-documento-suave: oklch(0.37 0.016 264);
+  --tipo-codigo-suave: oklch(0.36 0.044 302);
+  --tipo-enlace-suave: oklch(0.36 0.040 162);
+  --tipo-actividad-suave: oklch(0.37 0.044 65);
+  --tipo-examen-suave: oklch(0.36 0.048 270);
+}
+
+/* US75 (Fase 1, 26/12/2026) — 8 paletas de color predominante y líneas de espacio.
+   `indigo` es el valor por defecto en `:root` y `.dark`. Cada clave ajusta
+   --primary, --ring, --accent, --border (línea predominante sutil de los
+   espacios), --sidebar-primary y --sidebar-border manteniendo contraste >= 4.5:1
+   tanto en modo Claro como en Oscuro e Intermedio. */
+[data-acento="cian"] {
+  --primary: oklch(0.48 0.14 215);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.48 0.14 215);
+  --accent: oklch(0.93 0.035 215);
+  --accent-foreground: oklch(0.26 0.06 215);
+  --border: oklch(0.88 0.03 215);
+  --sidebar-primary: oklch(0.73 0.14 212);
+  --sidebar-primary-foreground: oklch(0.15 0.02 215);
+  --sidebar-ring: oklch(0.73 0.14 212);
+  --sidebar-border: oklch(0.55 0.08 215 / 35%);
+}
+.dark[data-acento="cian"],
+.dark [data-acento="cian"] {
+  --primary: oklch(0.73 0.14 212);
+  --primary-foreground: oklch(0.15 0.02 215);
+  --ring: oklch(0.73 0.14 212);
+  --accent: oklch(0.29 0.042 215);
+  --accent-foreground: oklch(0.95 0.01 215);
+  --border: oklch(0.34 0.045 215);
+  --sidebar-primary: oklch(0.76 0.14 212);
+  --sidebar-primary-foreground: oklch(0.14 0.02 215);
+  --sidebar-ring: oklch(0.73 0.14 212);
+  --sidebar-border: oklch(0.36 0.05 215);
+}
+.dark.intermedio[data-acento="cian"],
+.dark.intermedio [data-acento="cian"] {
+  --accent: oklch(0.39 0.045 215);
+  --border: oklch(0.46 0.05 215);
+  --sidebar-border: oklch(0.42 0.055 215);
+}
+
+[data-acento="esmeralda"] {
+  --primary: oklch(0.46 0.14 156);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.46 0.14 156);
+  --accent: oklch(0.93 0.035 156);
+  --accent-foreground: oklch(0.24 0.06 156);
+  --border: oklch(0.88 0.03 156);
+  --sidebar-primary: oklch(0.74 0.15 156);
+  --sidebar-primary-foreground: oklch(0.14 0.02 156);
+  --sidebar-ring: oklch(0.74 0.15 156);
+  --sidebar-border: oklch(0.55 0.08 156 / 35%);
+}
+.dark[data-acento="esmeralda"],
+.dark [data-acento="esmeralda"] {
+  --primary: oklch(0.74 0.15 156);
+  --primary-foreground: oklch(0.14 0.02 156);
+  --ring: oklch(0.74 0.15 156);
+  --accent: oklch(0.29 0.042 156);
+  --accent-foreground: oklch(0.95 0.01 156);
+  --border: oklch(0.34 0.045 156);
+  --sidebar-primary: oklch(0.77 0.15 156);
+  --sidebar-primary-foreground: oklch(0.14 0.02 156);
+  --sidebar-ring: oklch(0.74 0.15 156);
+  --sidebar-border: oklch(0.36 0.05 156);
+}
+.dark.intermedio[data-acento="esmeralda"],
+.dark.intermedio [data-acento="esmeralda"] {
+  --accent: oklch(0.39 0.045 156);
+  --border: oklch(0.46 0.05 156);
+  --sidebar-border: oklch(0.42 0.055 156);
+}
+
+[data-acento="ambar"] {
+  --primary: oklch(0.54 0.15 62);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.54 0.15 62);
+  --accent: oklch(0.94 0.04 65);
+  --accent-foreground: oklch(0.28 0.06 62);
+  --border: oklch(0.88 0.035 65);
+  --sidebar-primary: oklch(0.78 0.15 68);
+  --sidebar-primary-foreground: oklch(0.16 0.025 62);
+  --sidebar-ring: oklch(0.78 0.15 68);
+  --sidebar-border: oklch(0.58 0.09 65 / 35%);
+}
+.dark[data-acento="ambar"],
+.dark [data-acento="ambar"] {
+  --primary: oklch(0.78 0.15 68);
+  --primary-foreground: oklch(0.16 0.025 62);
+  --ring: oklch(0.78 0.15 68);
+  --accent: oklch(0.30 0.042 65);
+  --accent-foreground: oklch(0.96 0.01 65);
+  --border: oklch(0.35 0.042 65);
+  --sidebar-primary: oklch(0.80 0.15 68);
+  --sidebar-primary-foreground: oklch(0.15 0.025 62);
+  --sidebar-ring: oklch(0.78 0.15 68);
+  --sidebar-border: oklch(0.37 0.048 65);
+}
+.dark.intermedio[data-acento="ambar"],
+.dark.intermedio [data-acento="ambar"] {
+  --accent: oklch(0.40 0.045 65);
+  --border: oklch(0.47 0.048 65);
+  --sidebar-border: oklch(0.43 0.052 65);
+}
+
+[data-acento="coral"] {
+  --primary: oklch(0.52 0.18 18);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.52 0.18 18);
+  --accent: oklch(0.94 0.035 18);
+  --accent-foreground: oklch(0.28 0.06 18);
+  --border: oklch(0.89 0.03 18);
+  --sidebar-primary: oklch(0.72 0.17 20);
+  --sidebar-primary-foreground: oklch(0.16 0.02 18);
+  --sidebar-ring: oklch(0.72 0.17 20);
+  --sidebar-border: oklch(0.56 0.09 18 / 35%);
+}
+.dark[data-acento="coral"],
+.dark [data-acento="coral"] {
+  --primary: oklch(0.72 0.17 20);
+  --primary-foreground: oklch(0.15 0.02 18);
+  --ring: oklch(0.72 0.17 20);
+  --accent: oklch(0.30 0.044 18);
+  --accent-foreground: oklch(0.96 0.01 18);
+  --border: oklch(0.35 0.045 18);
+  --sidebar-primary: oklch(0.76 0.16 20);
+  --sidebar-primary-foreground: oklch(0.15 0.02 18);
+  --sidebar-ring: oklch(0.72 0.17 20);
+  --sidebar-border: oklch(0.37 0.05 18);
+}
+.dark.intermedio[data-acento="coral"],
+.dark.intermedio [data-acento="coral"] {
+  --accent: oklch(0.40 0.046 18);
+  --border: oklch(0.47 0.05 18);
+  --sidebar-border: oklch(0.43 0.054 18);
+}
+
+[data-acento="violeta"] {
+  --primary: oklch(0.50 0.19 302);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.50 0.19 302);
+  --accent: oklch(0.93 0.035 302);
+  --accent-foreground: oklch(0.26 0.06 302);
+  --border: oklch(0.89 0.03 302);
+  --sidebar-primary: oklch(0.72 0.17 302);
+  --sidebar-primary-foreground: oklch(0.15 0.02 302);
+  --sidebar-ring: oklch(0.72 0.17 302);
+  --sidebar-border: oklch(0.56 0.09 302 / 35%);
+}
+.dark[data-acento="violeta"],
+.dark [data-acento="violeta"] {
+  --primary: oklch(0.72 0.17 302);
+  --primary-foreground: oklch(0.15 0.02 302);
+  --ring: oklch(0.72 0.17 302);
+  --accent: oklch(0.30 0.045 302);
+  --accent-foreground: oklch(0.96 0.01 302);
+  --border: oklch(0.35 0.046 302);
+  --sidebar-primary: oklch(0.76 0.16 302);
+  --sidebar-primary-foreground: oklch(0.14 0.02 302);
+  --sidebar-ring: oklch(0.72 0.17 302);
+  --sidebar-border: oklch(0.37 0.052 302);
+}
+.dark.intermedio[data-acento="violeta"],
+.dark.intermedio [data-acento="violeta"] {
+  --accent: oklch(0.40 0.048 302);
+  --border: oklch(0.47 0.052 302);
+  --sidebar-border: oklch(0.43 0.056 302);
+}
+
+[data-acento="azul"] {
+  --primary: oklch(0.47 0.16 246);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.47 0.16 246);
+  --accent: oklch(0.93 0.035 246);
+  --accent-foreground: oklch(0.25 0.06 246);
+  --border: oklch(0.88 0.03 246);
+  --sidebar-primary: oklch(0.70 0.16 246);
+  --sidebar-primary-foreground: oklch(0.14 0.02 246);
+  --sidebar-ring: oklch(0.70 0.16 246);
+  --sidebar-border: oklch(0.55 0.08 246 / 35%);
+}
+.dark[data-acento="azul"],
+.dark [data-acento="azul"] {
+  --primary: oklch(0.70 0.16 246);
+  --primary-foreground: oklch(0.14 0.02 246);
+  --ring: oklch(0.70 0.16 246);
+  --accent: oklch(0.29 0.042 246);
+  --accent-foreground: oklch(0.96 0.01 246);
+  --border: oklch(0.34 0.045 246);
+  --sidebar-primary: oklch(0.75 0.15 246);
+  --sidebar-primary-foreground: oklch(0.14 0.02 246);
+  --sidebar-ring: oklch(0.70 0.16 246);
+  --sidebar-border: oklch(0.36 0.05 246);
+}
+.dark.intermedio[data-acento="azul"],
+.dark.intermedio [data-acento="azul"] {
+  --accent: oklch(0.39 0.046 246);
+  --border: oklch(0.46 0.05 246);
+  --sidebar-border: oklch(0.42 0.054 246);
+}
+
+[data-acento="grafito"] {
+  --primary: oklch(0.34 0.02 260);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.42 0.02 260);
+  --accent: oklch(0.93 0.008 260);
+  --accent-foreground: oklch(0.22 0.015 260);
+  --border: oklch(0.86 0.01 260);
+  --sidebar-primary: oklch(0.84 0.015 260);
+  --sidebar-primary-foreground: oklch(0.16 0.01 260);
+  --sidebar-ring: oklch(0.76 0.015 260);
+  --sidebar-border: oklch(0.50 0.015 260 / 35%);
+}
+.dark[data-acento="grafito"],
+.dark [data-acento="grafito"] {
+  --primary: oklch(0.84 0.015 260);
+  --primary-foreground: oklch(0.16 0.01 260);
+  --ring: oklch(0.78 0.015 260);
+  --accent: oklch(0.29 0.012 260);
+  --accent-foreground: oklch(0.96 0.006 260);
+  --border: oklch(0.34 0.012 260);
+  --sidebar-primary: oklch(0.86 0.014 260);
+  --sidebar-primary-foreground: oklch(0.15 0.01 260);
+  --sidebar-ring: oklch(0.78 0.015 260);
+  --sidebar-border: oklch(0.34 0.014 260);
+}
+.dark.intermedio[data-acento="grafito"],
+.dark.intermedio [data-acento="grafito"] {
+  --accent: oklch(0.40 0.014 260);
+  --border: oklch(0.47 0.015 260);
+  --sidebar-border: oklch(0.42 0.016 260);
+}
+
 /* La hoja clara ademas le avisa al navegador: con esto las barras de scroll
    del bloque de codigo y de la tabla ancha salen claras dentro de la hoja en
    vez de quedar oscuras sobre el papel. */
-.hoja-clara {
+.hoja-clara,
+[data-superficie="claro"] {
   color-scheme: light;
 }
+[data-superficie="oscuro"],
+[data-superficie="intermedio"] {
+  color-scheme: dark;
+}
+
+/* Cuando un curso fija su propio ambiente y su propio color predominante
+   (CourseThemeScope), garantizamos que el tinte de acento respete la superficie
+   propia del curso incluso si la plataforma global está en otro ambiente. */
+[data-superficie="claro"][data-acento="indigo"] {
+  --primary: oklch(0.52 0.19 264);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.52 0.19 264);
+  --border: oklch(0.9 0.012 264);
+}
+[data-superficie="oscuro"][data-acento="indigo"],
+[data-superficie="intermedio"][data-acento="indigo"] {
+  --primary: oklch(0.66 0.18 272);
+  --primary-foreground: oklch(0.15 0.01 265);
+  --ring: oklch(0.66 0.18 272);
+}
+[data-superficie="claro"][data-acento="cian"] { --primary: oklch(0.48 0.14 215); --primary-foreground: oklch(0.985 0 0); --ring: oklch(0.48 0.14 215); --border: oklch(0.88 0.03 215); }
+[data-superficie="claro"][data-acento="esmeralda"] { --primary: oklch(0.46 0.14 156); --primary-foreground: oklch(0.985 0 0); --ring: oklch(0.46 0.14 156); --border: oklch(0.88 0.03 156); }
+[data-superficie="claro"][data-acento="ambar"] { --primary: oklch(0.54 0.15 62); --primary-foreground: oklch(0.985 0 0); --ring: oklch(0.54 0.15 62); --border: oklch(0.88 0.035 65); }
+[data-superficie="claro"][data-acento="coral"] { --primary: oklch(0.52 0.18 18); --primary-foreground: oklch(0.985 0 0); --ring: oklch(0.52 0.18 18); --border: oklch(0.89 0.03 18); }
+[data-superficie="claro"][data-acento="violeta"] { --primary: oklch(0.50 0.19 302); --primary-foreground: oklch(0.985 0 0); --ring: oklch(0.50 0.19 302); --border: oklch(0.89 0.03 302); }
+[data-superficie="claro"][data-acento="azul"] { --primary: oklch(0.47 0.16 246); --primary-foreground: oklch(0.985 0 0); --ring: oklch(0.47 0.16 246); --border: oklch(0.88 0.03 246); }
+[data-superficie="claro"][data-acento="grafito"] { --primary: oklch(0.34 0.02 260); --primary-foreground: oklch(0.985 0 0); --ring: oklch(0.42 0.02 260); --border: oklch(0.86 0.01 260); }
+
+[data-superficie="oscuro"][data-acento="cian"],
+[data-superficie="intermedio"][data-acento="cian"] { --primary: oklch(0.73 0.14 212); --primary-foreground: oklch(0.15 0.02 215); --ring: oklch(0.73 0.14 212); --border: oklch(0.40 0.048 215); }
+[data-superficie="oscuro"][data-acento="esmeralda"],
+[data-superficie="intermedio"][data-acento="esmeralda"] { --primary: oklch(0.74 0.15 156); --primary-foreground: oklch(0.14 0.02 156); --ring: oklch(0.74 0.15 156); --border: oklch(0.40 0.048 156); }
+[data-superficie="oscuro"][data-acento="ambar"],
+[data-superficie="intermedio"][data-acento="ambar"] { --primary: oklch(0.78 0.15 68); --primary-foreground: oklch(0.16 0.025 62); --ring: oklch(0.78 0.15 68); --border: oklch(0.41 0.046 65); }
+[data-superficie="oscuro"][data-acento="coral"],
+[data-superficie="intermedio"][data-acento="coral"] { --primary: oklch(0.72 0.17 20); --primary-foreground: oklch(0.15 0.02 18); --ring: oklch(0.72 0.17 20); --border: oklch(0.41 0.048 18); }
+[data-superficie="oscuro"][data-acento="violeta"],
+[data-superficie="intermedio"][data-acento="violeta"] { --primary: oklch(0.72 0.17 302); --primary-foreground: oklch(0.15 0.02 302); --ring: oklch(0.72 0.17 302); --border: oklch(0.41 0.05 302); }
+[data-superficie="oscuro"][data-acento="azul"],
+[data-superficie="intermedio"][data-acento="azul"] { --primary: oklch(0.70 0.16 246); --primary-foreground: oklch(0.14 0.02 246); --ring: oklch(0.70 0.16 246); --border: oklch(0.40 0.048 246); }
+[data-superficie="oscuro"][data-acento="grafito"],
+[data-superficie="intermedio"][data-acento="grafito"] { --primary: oklch(0.84 0.015 260); --primary-foreground: oklch(0.16 0.01 260); --ring: oklch(0.78 0.015 260); --border: oklch(0.41 0.015 260); }
 
 /* US64 (23/12/2026) — el color de un bloque de curso.
 
@@ -323,6 +633,15 @@
 .dark .bloque-verde   { --bloque: oklch(0.76 0.15 150); --bloque-suave: oklch(0.275 0.05 150);  --bloque-linea: oklch(0.45 0.08 150); }
 .dark .bloque-rosa    { --bloque: oklch(0.74 0.15 350); --bloque-suave: oklch(0.285 0.05 350);  --bloque-linea: oklch(0.46 0.08 350); }
 .dark .bloque-lima    { --bloque: oklch(0.80 0.16 110); --bloque-suave: oklch(0.275 0.045 110); --bloque-linea: oklch(0.48 0.09 110); }
+
+/* En ambiente Intermedio (pizarra media), las cabeceras de bloque suben un paso
+   para destacarse con suavidad sobre la tarjeta (`--card: oklch(0.335 ...)`). */
+.dark.intermedio .bloque-cian    { --bloque-suave: oklch(0.38 0.05 215);  --bloque-linea: oklch(0.54 0.08 215); }
+.dark.intermedio .bloque-ambar   { --bloque-suave: oklch(0.38 0.042 62);  --bloque-linea: oklch(0.56 0.08 62); }
+.dark.intermedio .bloque-violeta { --bloque-suave: oklch(0.38 0.055 305); --bloque-linea: oklch(0.54 0.09 305); }
+.dark.intermedio .bloque-verde   { --bloque-suave: oklch(0.37 0.055 150); --bloque-linea: oklch(0.54 0.09 150); }
+.dark.intermedio .bloque-rosa    { --bloque-suave: oklch(0.38 0.055 350); --bloque-linea: oklch(0.55 0.09 350); }
+.dark.intermedio .bloque-lima    { --bloque-suave: oklch(0.37 0.05 110);  --bloque-linea: oklch(0.56 0.09 110); }
 
 @layer base {
   * {

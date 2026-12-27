@@ -6,12 +6,9 @@ import { prisma } from "@/lib/prisma";
 import { Rol } from "@prisma/client";
 import { filtroUsuarioVisibleEnEspacio } from "@/lib/espacio-scope";
 import { CreateEspacioForm } from "@/components/create-espacio-form";
-import { ToggleEspacioStatusForm } from "@/components/toggle-espacio-status-form";
-import { ResetEspacioAdminPasswordForm } from "@/components/reset-espacio-admin-password-form";
+import { SuperAdminWorkspace, type SuperAdminEspacioRow } from "@/components/superadmin-workspace";
 import { AppShell } from "@/components/app-shell";
-import { DataTable, Td, Th } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
-import { etiquetaEstado } from "@/lib/etiquetas";
 import { Badge } from "@/components/ui/badge";
 import { ModerateCourseControls } from "@/components/moderate-course-controls";
 import { MarkdownContent } from "@/components/markdown-content";
@@ -169,6 +166,181 @@ export default async function SuperAdminPage() {
   const totalCursos = espaciosConDetalle.reduce((acc, e) => acc + e.cantidadCursos, 0);
   const pendientesModeracion = porRevisar.length + cursosReportados.length;
 
+  const espaciosParaTabla: SuperAdminEspacioRow[] = espaciosConDetalle.map((espacio) => ({
+    id: espacio.id,
+    nombre: espacio.nombre,
+    estado: espacio.estado,
+    administradorPrincipal: espacio.administradorPrincipal
+      ? {
+          id: espacio.administradorPrincipal.id,
+          nombre: espacio.administradorPrincipal.nombre,
+          apellido: espacio.administradorPrincipal.apellido,
+        }
+      : null,
+    tutores: espacio.tutores.map((t) => ({
+      id: t.id,
+      nombre: t.nombre,
+      apellido: t.apellido,
+      email: t.email,
+    })),
+    cantidadTutores: espacio.cantidadTutores,
+    cantidadEstudiantes: espacio.cantidadEstudiantes,
+    cantidadCursos: espacio.cantidadCursos,
+  }));
+
+  const panelPorRevisar = (
+    /* POR REVISAR — US49 (28/11/2026). Desde hoy nada entra al catálogo
+        sin pasar por acá: el catálogo es el producto, y lo que circula
+        con el sello lleva el nombre de la plataforma. */
+    <section className="space-y-4">
+      <div className="flex items-center gap-2">
+        <Inbox className="size-5 text-primary" aria-hidden="true" />
+        <h2 className="font-heading text-xl font-bold text-foreground">Cursos por revisar</h2>
+        {porRevisar.length > 0 && (
+          <Badge variant="warning" className="text-xs font-semibold">
+            {porRevisar.length}
+          </Badge>
+        )}
+      </div>
+
+      {porRevisar.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-border/80 p-6 text-center text-sm text-muted-foreground">
+          Ningún curso espera revisión. Cuando un docente comparta uno, aparece acá antes de entrar
+          al catálogo.
+        </p>
+      ) : (
+        <ul className="space-y-4">
+          {porRevisar.map((curso) => (
+            <li
+              key={curso.id}
+              className="space-y-3 rounded-2xl border border-border/80 bg-card p-6"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <Link
+                    href={`/tutor/catalogo/${curso.id}`}
+                    className="font-heading text-base font-bold text-foreground hover:text-primary hover:underline"
+                  >
+                    {curso.titulo}
+                  </Link>
+                  <p className="text-xs text-muted-foreground">
+                    De {curso.tutor.nombre} {curso.tutor.apellido} · esperando desde el{" "}
+                    {formatearFecha(curso.createdAt, {
+                      day: "numeric",
+                      month: "long",
+                    })}
+                  </p>
+                  <p className="max-w-[70ch] text-sm text-muted-foreground">{curso.descripcion}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {curso._count.contenidos} lecciones · {curso._count.actividades} actividades ·{" "}
+                    {curso._count.quizzes} evaluaciones
+                  </p>
+                  {curso.licenciaAceptadaEn ? (
+                    <p className="text-xs text-muted-foreground">
+                      Licencia aceptada por el autor el{" "}
+                      {formatearFecha(curso.licenciaAceptadaEn, {
+                        day: "numeric",
+                        month: "long",
+                      })}
+                    </p>
+                  ) : (
+                    <p className="text-xs font-semibold text-amber-500">
+                      Sin licencia registrada — se compartió antes de que se pidiera. Pídele al
+                      autor que lo comparta de nuevo antes de aprobarlo.
+                    </p>
+                  )}
+                </div>
+
+                {/* Los mismos dos controles de siempre: dar el sello
+                    —que acá es lo que publica— o retirarlo del
+                    catálogo, que devuelve el curso a su autor. */}
+                <ModerateCourseControls
+                  courseId={curso.id}
+                  verificado={curso.verificado}
+                  compartible={curso.compartible}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+
+  const panelReportados = (
+    /* CURSOS REPORTADOS — US49 (27/11/2026). La plataforma es para
+        menores de edad: un curso con contenido inapropiado tiene que
+        poder retirarse a cualquier hora, y para eso hay que verlo. */
+    <section className="space-y-4">
+      <div className="flex items-center gap-2">
+        <Flag className="size-5 text-destructive" aria-hidden="true" />
+        <h2 className="font-heading text-xl font-bold text-foreground">Cursos reportados</h2>
+        {cursosReportados.length > 0 && (
+          <Badge variant="destructive" className="text-xs font-semibold">
+            {cursosReportados.length}
+          </Badge>
+        )}
+      </div>
+
+      {cursosReportados.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-border/80 p-6 text-center text-sm text-muted-foreground">
+          Ningún docente ha reportado un curso del catálogo.
+        </p>
+      ) : (
+        <ul className="space-y-4">
+          {cursosReportados.map((curso) => (
+            <li
+              key={curso.id}
+              className="space-y-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-5"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="font-heading text-base font-bold text-foreground">{curso.titulo}</p>
+                  <p className="text-xs text-muted-foreground">
+                    De {curso.tutor.nombre} {curso.tutor.apellido} ·{" "}
+                    <span className="font-semibold text-destructive">
+                      {curso.reportes.length}{" "}
+                      {curso.reportes.length === 1 ? "reporte" : "reportes"}
+                    </span>
+                  </p>
+                </div>
+
+                {/* Las dos acciones que ya existían (US49): quitar el
+                    sello o retirarlo del catálogo. */}
+                <ModerateCourseControls
+                  courseId={curso.id}
+                  verificado={curso.verificado}
+                  compartible={curso.compartible}
+                />
+              </div>
+
+              <ul className="space-y-2">
+                {curso.reportes.map((reporte) => (
+                  <li
+                    key={reporte.id}
+                    className="space-y-1 rounded-2xl border border-border/60 bg-card p-3"
+                  >
+                    <p className="text-xs font-semibold text-foreground">
+                      {reporte.motivo}
+                      <span className="ml-2 font-normal text-muted-foreground">
+                        {reporte.tutor.nombre} {reporte.tutor.apellido} ·{" "}
+                        {formatearFecha(reporte.createdAt, {
+                          day: "numeric",
+                          month: "long",
+                        })}
+                      </span>
+                    </p>
+                    {reporte.detalles && <MarkdownContent contenido={reporte.detalles} />}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Espacios" }]}>
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
@@ -181,7 +353,7 @@ export default async function SuperAdminPage() {
         />
 
         <section aria-label="Resumen de la plataforma" className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-6">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 border-t-2 border-t-primary/70 bg-card p-6">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Building2 className="size-5" aria-hidden="true" />
             </div>
@@ -193,7 +365,7 @@ export default async function SuperAdminPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-6">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 border-t-2 border-t-primary/70 bg-card p-6">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <UserCog className="size-5" aria-hidden="true" />
             </div>
@@ -203,7 +375,7 @@ export default async function SuperAdminPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-6">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 border-t-2 border-t-primary/70 bg-card p-6">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-success-soft text-success">
               <GraduationCap className="size-5" aria-hidden="true" />
             </div>
@@ -213,7 +385,7 @@ export default async function SuperAdminPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-6">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-border/80 border-t-2 border-t-primary/70 bg-card p-6">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="size-5" aria-hidden="true" />
             </div>
@@ -229,251 +401,13 @@ export default async function SuperAdminPage() {
           </div>
         </section>
 
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Building2 className="size-5 text-primary" aria-hidden="true" />
-            <h2 className="font-heading text-xl font-bold text-foreground">
-              Espacios registrados
-            </h2>
-          </div>
-
-          <DataTable anchoMinimo="48rem">
-            <thead>
-              <tr className="border-b border-border/60 bg-muted/40">
-                <Th primera>Nombre</Th>
-                <Th>Administrador</Th>
-                <Th>Tutores</Th>
-                <Th>Estudiantes</Th>
-                <Th>Cursos</Th>
-                <Th>Estado</Th>
-                <Th ultima>Acciones</Th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {espaciosConDetalle.length === 0 && (
-                <tr>
-                  <Td colSpan={7} className="py-8 text-center text-muted-foreground">
-                    No hay espacios registrados todavía.
-                  </Td>
-                </tr>
-              )}
-              {espaciosConDetalle.map((espacio) => (
-                <tr key={espacio.id} className="transition-colors hover:bg-muted/30">
-                  <Td primera className="min-w-[10rem] font-medium text-foreground">
-                    {espacio.nombre}
-                  </Td>
-                  <Td>
-                    {espacio.administradorPrincipal ? (
-                      `${espacio.administradorPrincipal.nombre} ${espacio.administradorPrincipal.apellido}`
-                    ) : (
-                      <span className="text-muted-foreground">Sin administrador</span>
-                    )}
-                  </Td>
-                  <Td className="min-w-[13rem]">
-                    {espacio.cantidadTutores === 0 ? (
-                      <span className="text-muted-foreground">Ninguno</span>
-                    ) : (
-                      <ul className="space-y-1.5">
-                        {espacio.tutores.map((tutor) => (
-                          <li key={tutor.id} className="flex flex-col gap-0.5">
-                            <span className="text-foreground">
-                              {tutor.nombre} {tutor.apellido}
-                            </span>
-                            <span className="text-xs text-muted-foreground">{tutor.email}</span>
-                            {/* US63: el Super Administrador solo alcanza al Tutor
-                                cuando su espacio no tiene Administrador — con
-                                Administrador, es él quien se ocupa de los suyos. */}
-                            {!espacio.administradorPrincipal && (
-                              <ResetEspacioAdminPasswordForm
-                                usuarioId={tutor.id}
-                                etiquetaRol="Tutor"
-                              />
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </Td>
-                  <Td>{espacio.cantidadEstudiantes}</Td>
-                  <Td>{espacio.cantidadCursos}</Td>
-                  <Td>
-                    <Badge
-                      variant={espacio.estado === "ACTIVO" ? "success" : "secondary"}
-                      className="text-xs font-semibold"
-                    >
-                      {etiquetaEstado(espacio.estado)}
-                    </Badge>
-                  </Td>
-                  <Td ultima>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <ToggleEspacioStatusForm espacioId={espacio.id} estadoActual={espacio.estado} />
-                      {espacio.administradorPrincipal && (
-                        <ResetEspacioAdminPasswordForm
-                          usuarioId={espacio.administradorPrincipal.id}
-                        />
-                      )}
-                    </div>
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
-        </section>
-
-        {/* POR REVISAR — US49 (28/11/2026). Desde hoy nada entra al catálogo
-            sin pasar por acá: el catálogo es el producto, y lo que circula
-            con el sello lleva el nombre de la plataforma. */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Inbox className="size-5 text-primary" aria-hidden="true" />
-            <h2 className="font-heading text-xl font-bold text-foreground">
-              Cursos por revisar
-            </h2>
-            {porRevisar.length > 0 && (
-              <Badge variant="warning" className="text-xs font-semibold">
-                {porRevisar.length}
-              </Badge>
-            )}
-          </div>
-
-          {porRevisar.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border/80 p-6 text-center text-sm text-muted-foreground">
-              Ningún curso espera revisión. Cuando un docente comparta uno, aparece acá antes de
-              entrar al catálogo.
-            </p>
-          ) : (
-            <ul className="space-y-4">
-              {porRevisar.map((curso) => (
-                <li
-                  key={curso.id}
-                  className="space-y-3 rounded-2xl border border-border/80 bg-card p-6"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <Link
-                        href={`/tutor/catalogo/${curso.id}`}
-                        className="font-heading text-base font-bold text-foreground hover:text-primary hover:underline"
-                      >
-                        {curso.titulo}
-                      </Link>
-                      <p className="text-xs text-muted-foreground">
-                        De {curso.tutor.nombre} {curso.tutor.apellido} · esperando desde el{" "}
-                        {formatearFecha(curso.createdAt, {
-                          day: "numeric",
-                          month: "long",
-                        })}
-                      </p>
-                      <p className="max-w-[70ch] text-sm text-muted-foreground">
-                        {curso.descripcion}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {curso._count.contenidos} lecciones · {curso._count.actividades} actividades
-                        · {curso._count.quizzes} evaluaciones
-                      </p>
-                      {curso.licenciaAceptadaEn ? (
-                        <p className="text-xs text-muted-foreground">
-                          Licencia aceptada por el autor el{" "}
-                          {formatearFecha(curso.licenciaAceptadaEn, {
-                            day: "numeric",
-                            month: "long",
-                          })}
-                        </p>
-                      ) : (
-                        <p className="text-xs font-semibold text-amber-500">
-                          Sin licencia registrada — se compartió antes de que se pidiera. Pídele al
-                          autor que lo comparta de nuevo antes de aprobarlo.
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Los mismos dos controles de siempre: dar el sello
-                        —que acá es lo que publica— o retirarlo del
-                        catálogo, que devuelve el curso a su autor. */}
-                    <ModerateCourseControls
-                      courseId={curso.id}
-                      verificado={curso.verificado}
-                      compartible={curso.compartible}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* CURSOS REPORTADOS — US49 (27/11/2026). La plataforma es para
-            menores de edad: un curso con contenido inapropiado tiene que
-            poder retirarse a cualquier hora, y para eso hay que verlo. */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Flag className="size-5 text-destructive" aria-hidden="true" />
-            <h2 className="font-heading text-xl font-bold text-foreground">Cursos reportados</h2>
-            {cursosReportados.length > 0 && (
-              <Badge variant="destructive" className="text-xs font-semibold">
-                {cursosReportados.length}
-              </Badge>
-            )}
-          </div>
-
-          {cursosReportados.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border/80 p-6 text-center text-sm text-muted-foreground">
-              Ningún docente ha reportado un curso del catálogo.
-            </p>
-          ) : (
-            <ul className="space-y-4">
-              {cursosReportados.map((curso) => (
-                <li
-                  key={curso.id}
-                  className="space-y-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-5"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="font-heading text-base font-bold text-foreground">
-                        {curso.titulo}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        De {curso.tutor.nombre} {curso.tutor.apellido} ·{" "}
-                        <span className="font-semibold text-destructive">
-                          {curso.reportes.length}{" "}
-                          {curso.reportes.length === 1 ? "reporte" : "reportes"}
-                        </span>
-                      </p>
-                    </div>
-
-                    {/* Las dos acciones que ya existían (US49): quitar el
-                        sello o retirarlo del catálogo. */}
-                    <ModerateCourseControls
-                      courseId={curso.id}
-                      verificado={curso.verificado}
-                      compartible={curso.compartible}
-                    />
-                  </div>
-
-                  <ul className="space-y-2">
-                    {curso.reportes.map((reporte) => (
-                      <li
-                        key={reporte.id}
-                        className="space-y-1 rounded-2xl border border-border/60 bg-card p-3"
-                      >
-                        <p className="text-xs font-semibold text-foreground">
-                          {reporte.motivo}
-                          <span className="ml-2 font-normal text-muted-foreground">
-                            {reporte.tutor.nombre} {reporte.tutor.apellido} ·{" "}
-                            {formatearFecha(reporte.createdAt, {
-                              day: "numeric",
-                              month: "long",
-                            })}
-                          </span>
-                        </p>
-                        {reporte.detalles && <MarkdownContent contenido={reporte.detalles} />}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <SuperAdminWorkspace
+          espacios={espaciosParaTabla}
+          totalPorRevisar={porRevisar.length}
+          totalReportados={cursosReportados.length}
+          panelPorRevisar={panelPorRevisar}
+          panelReportados={panelReportados}
+        />
       </main>
     </AppShell>
   );

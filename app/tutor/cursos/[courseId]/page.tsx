@@ -24,6 +24,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CourseStatusSelect } from "@/components/course-status-select";
 import { ChangeCoverDialog } from "@/components/change-cover-form";
+import { CourseAppearanceCard } from "@/components/course-appearance-card";
 import { ShareCourseForm } from "@/components/share-course-form";
 import { EnrollGroupDialog } from "@/components/enroll-group-dialog";
 import { AssignStudentsForm } from "@/components/assign-students-form";
@@ -276,6 +277,7 @@ export default async function CursoDetallePage({
   return (
     <AppShell
       usuario={usuarioActual}
+      courseId={curso.id}
       breadcrumbs={[{ label: "Mis cursos", href: "/tutor/cursos" }, { label: curso.titulo }]}
       accion={
         /* US42 (26/11/2026): acá arriba, no entre los accesos de la cabecera
@@ -546,6 +548,9 @@ export default async function CursoDetallePage({
 
                 <ChangeCoverDialog courseId={curso.id} sugerida={portadaSugerida} />
               </div>
+
+              {/* US75: apariencia y colores propios de este curso (Ambiente + línea cromática). */}
+              <CourseAppearanceCard courseId={curso.id} cursoTitulo={curso.titulo} />
 
               {/* US47: compartir este curso con otros docentes. */}
               <ShareCourseForm

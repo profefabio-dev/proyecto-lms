@@ -14,10 +14,12 @@ import {
   Plus,
   Route,
   Library,
+  Columns2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { AppShell } from "@/components/app-shell";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PORTADA_POR_OMISION, rutaDePortada } from "@/lib/portadas";
@@ -121,7 +123,7 @@ export default async function TutorPage() {
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Panel del docente" }]}>
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         {/* BANNER DE BIENVENIDA AL DOCENTE */}
-        <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border border-border/80 border-t-4 border-t-primary bg-card p-6 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2">
@@ -352,17 +354,29 @@ export default async function TutorPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-3 mt-4">
-                          <Link
-                            href={`/tutor/cursos/${curso.id}/seguimiento`}
-                            className={cn(
-                              buttonVariants({ variant: "ghost", size: "xs" }),
-                              "gap-1 text-muted-foreground hover:text-foreground text-xs"
-                            )}
-                          >
-                            <TrendingUp className="size-3.5" />
-                            Progreso
-                          </Link>
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3 mt-4">
+                          <div className="flex items-center gap-1">
+                            <Link
+                              href={`/tutor/cursos/${curso.id}/seguimiento`}
+                              className={cn(
+                                buttonVariants({ variant: "ghost", size: "xs" }),
+                                "gap-1 text-muted-foreground hover:text-foreground text-xs"
+                              )}
+                            >
+                              <TrendingUp className="size-3.5" />
+                              Progreso
+                            </Link>
+                            <Link
+                              href={`/tutor/cursos/${curso.id}/estudio`}
+                              className={cn(
+                                buttonVariants({ variant: "ghost", size: "xs" }),
+                                "gap-1 text-muted-foreground hover:text-foreground text-xs"
+                              )}
+                            >
+                              <Columns2 className="size-3.5" />
+                              Estudio
+                            </Link>
+                          </div>
 
                           <Link
                             href={`/tutor/cursos/${curso.id}`}
@@ -478,6 +492,17 @@ export default async function TutorPage() {
                 </Link>
 
                 <Link
+                  href="/tutor/grupos"
+                  className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <Users className="size-4 text-primary" />
+                    Grupos y salones
+                  </span>
+                  <ArrowRight className="size-3.5 text-muted-foreground" />
+                </Link>
+
+                <Link
                   href="/tutor/catalogo"
                   className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors"
                 >
@@ -487,6 +512,11 @@ export default async function TutorPage() {
                   </span>
                   <ArrowRight className="size-3.5 text-muted-foreground" />
                 </Link>
+
+                <div className="flex items-center justify-between p-2.5 pl-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground">
+                  <span>Colores de tu espacio</span>
+                  <ThemeToggle etiqueta="Personalizar" variante="outline" />
+                </div>
               </div>
             </div>
           </aside>

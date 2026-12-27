@@ -324,6 +324,7 @@ export default async function CursoEstudiantePage({
   return (
     <AppShell
       usuario={usuarioActual}
+      courseId={curso.id}
       breadcrumbs={[{ label: "Mis cursos", href: "/estudiante" }, { label: curso.titulo }]}
     >
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">

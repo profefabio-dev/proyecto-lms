@@ -6,6 +6,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { LoginForm } from "@/components/login-form";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const MENSAJE_CUENTA_DESACTIVADA =
   "Tu cuenta fue desactivada por el administrador. Contáctalo para más información.";
@@ -47,7 +48,7 @@ export default async function LoginPage({
 
           <h1 className="font-heading text-4xl xl:text-5xl font-extrabold tracking-tight text-foreground leading-tight">
             Aprende tecnología creando{" "}
-            <span className="bg-gradient-to-r from-primary via-indigo-400 to-sky-400 bg-clip-text text-transparent">
+            <span className="text-primary">
               proyectos reales
             </span>
             .
@@ -97,13 +98,18 @@ export default async function LoginPage({
       </section>
 
       {/* PANEL DERECHO: Formulario de Login centrado y accesible */}
-      <section className="col-span-1 lg:col-span-6 xl:col-span-5 flex flex-col justify-between p-6 sm:p-12 lg:p-16">
-        {/* Cabecera móvil */}
-        <div className="flex items-center gap-2.5 lg:hidden mb-6">
-          <div className="h-8 w-8 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center font-bold">
-            <GraduationCap className="h-4 w-4" />
+      <section className="col-span-1 lg:col-span-6 xl:col-span-5 flex flex-col justify-between border-t-2 border-t-primary/80 p-6 sm:p-12 lg:p-16">
+        {/* Cabecera superior con selector de apariencia */}
+        <div className="flex items-center justify-between gap-2.5 mb-6">
+          <div className="flex items-center gap-2.5 lg:hidden">
+            <div className="h-8 w-8 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center font-bold">
+              <GraduationCap className="h-4 w-4" />
+            </div>
+            <span className="text-sm font-bold font-heading text-foreground">Plataforma Educativa</span>
           </div>
-          <span className="text-sm font-bold font-heading text-foreground">Plataforma Educativa</span>
+          <div className="ml-auto">
+            <ThemeToggle variante="outline" />
+          </div>
         </div>
 
         {/* Contenedor central del formulario */}

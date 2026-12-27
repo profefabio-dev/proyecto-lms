@@ -33,8 +33,10 @@ import {
   ListTree,
   Loader2,
   Plus,
+  Search,
   Settings2,
   Sparkles,
+  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -67,6 +69,7 @@ import {
 import { crearSeccion } from "@/lib/actions/create-section";
 import { crearContenidoTexto } from "@/lib/actions/create-text-content";
 import { detectarColisionTemario, resolverDestinoTema } from "@/lib/dnd-temario";
+import { filtrarBloquePorBusqueda } from "@/lib/buscar-en-temario";
 import { calcularSaludCurso } from "@/lib/salud-curso";
 import { cn } from "@/lib/utils";
 
@@ -1390,6 +1393,28 @@ export function TutorBlocksWorkshop({
     sueltos.quizzes.length > 0;
 
   const salud = calcularSaludCurso(bloques, sueltos);
+  const [busquedaTemario, setBusquedaTemario] = useState("");
+  const hayBusquedaTemario = busquedaTemario.trim().length > 0;
+  const mostrarBuscadorTemario = bloques.length >= 2 || salud.totalSubtemas >= 4;
+
+  const bloquesConIndice = bloques
+    .map((bloque, indiceOriginal) => {
+      if (!hayBusquedaTemario) {
+        return { bloque, indiceOriginal, coincide: true };
+      }
+      const res = filtrarBloquePorBusqueda(bloque, busquedaTemario);
+      return {
+        bloque: {
+          ...bloque,
+          lecciones: res.lecciones,
+          actividades: res.actividades,
+          quizzes: res.quizzes,
+        },
+        indiceOriginal,
+        coincide: res.coincide,
+      };
+    })
+    .filter((entry) => entry.coincide);
 
   return (
     <DndContext
@@ -1570,6 +1595,43 @@ export function TutorBlocksWorkshop({
             </div>
           )}
 
+          {/* US73: Buscador rápido dentro del temario del Tutor */}
+          {mostrarBuscadorTemario && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  type="search"
+                  value={busquedaTemario}
+                  onChange={(e) => setBusquedaTemario(e.target.value)}
+                  placeholder="Filtrar rápido por tema, subtema, tarea o evaluación…"
+                  aria-label="Filtrar temario del curso"
+                  className="h-10 rounded-2xl bg-card pr-10 pl-10 text-sm"
+                />
+                {hayBusquedaTemario && (
+                  <button
+                    type="button"
+                    onClick={() => setBusquedaTemario("")}
+                    aria-label="Limpiar filtro del temario"
+                    className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {hayBusquedaTemario && (
+                <span className="text-xs font-medium text-muted-foreground">
+                  {bloquesConIndice.length}{" "}
+                  {bloquesConIndice.length === 1 ? "tema coincide" : "temas coinciden"} · limpia
+                  para reordenar
+                </span>
+              )}
+            </div>
+          )}
+
           {bloques.length === 0 && !haySueltos ? (
             <div className="space-y-4">
               {posicionInsercionProvisional === 0 && insercionEnCurso ? (
@@ -1606,7 +1668,7 @@ export function TutorBlocksWorkshop({
               strategy={verticalListSortingStrategy}
             >
               <div>
-                {panelBiblioteca && bloques.length > 0 && (
+                {panelBiblioteca && bloques.length > 0 && !hayBusquedaTemario && (
                   <RanuraPosicionBloque
                     posicion={0}
                     totalBloques={bloques.length}
@@ -1622,57 +1684,77 @@ export function TutorBlocksWorkshop({
                   />
                 )}
 
-                <div className={cn(panelBiblioteca ? "space-y-0" : "space-y-5")}>
-                  {bloques.map((bloque, idx) => (
-                    <div key={bloque.id}>
-                      <SortableBloqueCard
-                        courseId={courseId}
-                        bloque={bloque}
-                        indiceBloque={idx}
-                        totalBloques={bloques.length}
-                        totalInscritos={totalInscritos}
-                        opcionesSeccion={opcionesSeccion}
-                        abierto={estaBloqueAbierto(bloque.id)}
-                        onAlternar={() => alternarBloque(bloque.id)}
-                        arrastrandoTema={arrastrado?.tipo === "tema"}
-                        arrastrandoLeccionAjena={
-                          arrastrado?.tipo === "leccion" && arrastrado.seccionId !== bloque.id
-                        }
-                        recienAgregado={bloque.id === bloqueDestacadoId}
-                        insertandoEnEsteBloque={
-                          insercionEnCurso?.seccionDestinoId === bloque.id
-                            ? insercionEnCurso.temaTitulo
-                            : null
-                        }
-                        titulosRecienAgregados={titulosRecienAgregados}
-                        otrosCursos={otrosCursos}
-                        onAbrirBibliotecaParaBloque={alAbrirBibliotecaParaBloque}
-                      />
-
-                      {posicionInsercionProvisional === idx + 1 &&
-                        idx < bloques.length - 1 &&
-                        insercionEnCurso && (
-                          <TarjetaInsercionProvisional
-                            tituloTema={insercionEnCurso.temaTitulo}
-                            numeroTema={idx + 2}
-                          />
-                        )}
-
-                      {panelBiblioteca && idx < bloques.length - 1 && (
-                        <RanuraPosicionBloque
-                          posicion={idx + 1}
+                {hayBusquedaTemario && bloquesConIndice.length === 0 ? (
+                  <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/80 bg-card/60 px-6 py-8 text-center">
+                    <p className="text-sm font-semibold text-foreground">
+                      No encontramos temas ni subtemas que coincidan con «{busquedaTemario.trim()}».
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setBusquedaTemario("")}
+                    >
+                      Mostrar todo el índice
+                    </Button>
+                  </div>
+                ) : (
+                  <div className={cn(panelBiblioteca && !hayBusquedaTemario ? "space-y-0" : "space-y-5")}>
+                    {bloquesConIndice.map(({ bloque, indiceOriginal }) => (
+                      <div key={bloque.id}>
+                        <SortableBloqueCard
+                          courseId={courseId}
+                          bloque={bloque}
+                          indiceBloque={indiceOriginal}
                           totalBloques={bloques.length}
-                          arrastrandoTemaTitulo={
-                            arrastrado?.tipo === "tema" ? arrastrado.titulo : null
+                          totalInscritos={totalInscritos}
+                          opcionesSeccion={opcionesSeccion}
+                          abierto={hayBusquedaTemario ? true : estaBloqueAbierto(bloque.id)}
+                          onAlternar={() => alternarBloque(bloque.id)}
+                          arrastrandoTema={arrastrado?.tipo === "tema"}
+                          arrastrandoLeccionAjena={
+                            arrastrado?.tipo === "leccion" && arrastrado.seccionId !== bloque.id
                           }
-                          variante="entre"
+                          recienAgregado={bloque.id === bloqueDestacadoId}
+                          insertandoEnEsteBloque={
+                            insercionEnCurso?.seccionDestinoId === bloque.id
+                              ? insercionEnCurso.temaTitulo
+                              : null
+                          }
+                          titulosRecienAgregados={titulosRecienAgregados}
+                          otrosCursos={otrosCursos}
+                          onAbrirBibliotecaParaBloque={alAbrirBibliotecaParaBloque}
                         />
-                      )}
-                    </div>
-                  ))}
-                </div>
 
-                {posicionInsercionProvisional === bloques.length &&
+                        {!hayBusquedaTemario &&
+                          posicionInsercionProvisional === indiceOriginal + 1 &&
+                          indiceOriginal < bloques.length - 1 &&
+                          insercionEnCurso && (
+                            <TarjetaInsercionProvisional
+                              tituloTema={insercionEnCurso.temaTitulo}
+                              numeroTema={indiceOriginal + 2}
+                            />
+                          )}
+
+                        {panelBiblioteca &&
+                          !hayBusquedaTemario &&
+                          indiceOriginal < bloques.length - 1 && (
+                            <RanuraPosicionBloque
+                              posicion={indiceOriginal + 1}
+                              totalBloques={bloques.length}
+                              arrastrandoTemaTitulo={
+                                arrastrado?.tipo === "tema" ? arrastrado.titulo : null
+                              }
+                              variante="entre"
+                            />
+                          )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {!hayBusquedaTemario &&
+                  posicionInsercionProvisional === bloques.length &&
                   bloques.length > 0 &&
                   insercionEnCurso && (
                     <TarjetaInsercionProvisional
@@ -1681,7 +1763,7 @@ export function TutorBlocksWorkshop({
                     />
                   )}
 
-                {panelBiblioteca && (
+                {panelBiblioteca && !hayBusquedaTemario && (
                   <RanuraPosicionBloque
                     posicion={bloques.length}
                     totalBloques={bloques.length}
