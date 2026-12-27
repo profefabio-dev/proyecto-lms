@@ -7,6 +7,7 @@ import { marcarSeccionActual } from "@/lib/actions/mark-current-section";
 import { eliminarSeccion } from "@/lib/actions/delete-section";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DeleteSectionForm } from "@/components/delete-section-form";
 
 /**
  * US30: controles del Tutor sobre una sección — mismo criterio de
@@ -76,12 +77,12 @@ export function SectionControls({
         </Button>
       </form>
 
-      <form action={eliminarAction}>
-        <input type="hidden" name="seccionId" value={seccionId} />
-        <Button type="submit" variant="destructive" size="xs" disabled={eliminando}>
-          Eliminar sección
-        </Button>
-      </form>
+      <DeleteSectionForm
+        seccionId={seccionId}
+        accion={eliminarAction}
+        estado={resultadoEliminar}
+        enviando={eliminando}
+      />
 
       {estado === "NO_DISPONIBLE" && <Badge variant="secondary">No disponible</Badge>}
       {esActual && <Badge variant="success">Semana actual</Badge>}
