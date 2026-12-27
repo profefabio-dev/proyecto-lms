@@ -8,8 +8,8 @@ import {
 } from "./index";
 
 describe("Biblioteca de Temas Modulares (US68)", () => {
-  it("contiene al menos 24 temas con ids únicos, colores e íconos válidos de US64", () => {
-    expect(BIBLIOTECA_TEMAS.length).toBeGreaterThanOrEqual(24);
+  it("contiene al menos 36 temas con ids únicos, colores e íconos válidos de US64", () => {
+    expect(BIBLIOTECA_TEMAS.length).toBeGreaterThanOrEqual(36);
 
     const ids = new Set<string>();
     for (const tema of BIBLIOTECA_TEMAS) {
@@ -48,6 +48,18 @@ describe("Biblioteca de Temas Modulares (US68)", () => {
     // "diseno" sin ñ debe encontrar "Diseño web básico" y "Teoría del color"
     const conDiseno = filtrarTemasBiblioteca(BIBLIOTECA_TEMAS, { consulta: "diseno" });
     expect(conDiseno.some((t) => t.id === "diseno-web-html-css")).toBe(true);
+
+    // Los nuevos temas de ampliación también se encuentran sin tildes
+    const conRobotica = filtrarTemasBiblioteca(BIBLIOTECA_TEMAS, { consulta: "robotica" });
+    expect(conRobotica.some((t) => t.id === "robotica-sensores-arduino")).toBe(true);
+    const conEstadistica = filtrarTemasBiblioteca(BIBLIOTECA_TEMAS, { consulta: "estadistica" });
+    expect(conEstadistica.some((t) => t.id === "estadistica-graficos-medidas")).toBe(true);
+    const conAlgebra = filtrarTemasBiblioteca(BIBLIOTECA_TEMAS, { consulta: "algebra" });
+    expect(conAlgebra.some((t) => t.id === "algebra-ecuaciones-lineales")).toBe(true);
+    const conCiberseguridad = filtrarTemasBiblioteca(BIBLIOTECA_TEMAS, {
+      consulta: "ciberseguridad",
+    });
+    expect(conCiberseguridad.some((t) => t.id === "etica-digital-ciberseguridad")).toBe(true);
 
     // Filtro por área exacta
     const soloMate = filtrarTemasBiblioteca(BIBLIOTECA_TEMAS, { area: "Matemáticas" });

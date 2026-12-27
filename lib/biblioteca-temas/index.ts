@@ -1,4 +1,6 @@
 import { terminoParaComparar } from "@/lib/glosario";
+import { TEMAS_AMPLIACION } from "./temas-ampliacion";
+import { TEMAS_AMPLIACION_2 } from "./temas-ampliacion-2";
 import { TEMAS_HUMANIDADES } from "./temas-humanidades";
 import { TEMAS_STEM } from "./temas-stem";
 import {
@@ -25,6 +27,8 @@ export type { AreaTema, NivelGrado, TemaBiblioteca };
 export const BIBLIOTECA_TEMAS: readonly TemaBiblioteca[] = [
   ...TEMAS_STEM,
   ...TEMAS_HUMANIDADES,
+  ...TEMAS_AMPLIACION,
+  ...TEMAS_AMPLIACION_2,
 ];
 
 const MAPA_POR_ID = new Map<string, TemaBiblioteca>(

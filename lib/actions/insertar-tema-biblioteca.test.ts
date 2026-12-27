@@ -260,6 +260,47 @@ describe("insertarTemaBiblioteca (US68)", () => {
     expect(res).toMatchObject({ success: false });
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
+
+  it("permite insertar una selección parcial (solo 1 subtema y la evaluación, sin tarea ni glosario)", async () => {
+    const res = await insertarTemaBiblioteca({
+      courseId: "curso-1",
+      temaId: "python-variables-condicionales",
+      seleccion: {
+        indicesLecciones: [0],
+        incluirActividad: false,
+        incluirQuiz: true,
+        incluirGlosario: false,
+      },
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.resumen.leccionesCreadas).toBe(1);
+      expect(res.resumen.actividadCreada).toBe(false);
+      expect(res.resumen.quizCreado).toBe(true);
+      expect(res.resumen.terminosAgregados).toBe(0);
+    }
+    expect(txMock.contents.create).toHaveBeenCalledTimes(1);
+    expect(txMock.actividades.create).not.toHaveBeenCalled();
+    expect(txMock.quizzes.create).toHaveBeenCalledTimes(1);
+    expect(txMock.glosario.create).not.toHaveBeenCalled();
+  });
+
+  it("rechaza una selección vacía (sin subtemas, sin tarea y sin evaluación)", async () => {
+    const res = await insertarTemaBiblioteca({
+      courseId: "curso-1",
+      temaId: "python-variables-condicionales",
+      seleccion: {
+        indicesLecciones: [],
+        incluirActividad: false,
+        incluirQuiz: false,
+        incluirGlosario: false,
+      },
+    });
+
+    expect(res).toMatchObject({ success: false });
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
 });
 
 describe("insertarVariosTemasBiblioteca (Catálogo Amplio multi-selección)", () => {

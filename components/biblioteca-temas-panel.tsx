@@ -28,6 +28,7 @@ import {
   type TemaBiblioteca,
 } from "@/lib/biblioteca-temas";
 import { ICONO_POR_TIPO } from "@/lib/content-type-icon";
+import type { SeleccionTemaBiblioteca } from "@/lib/actions/insertar-tema-biblioteca";
 import { cn } from "@/lib/utils";
 
 const ETIQUETA_CORTA_AREA: Record<AreaTema, string> = {
@@ -79,7 +80,11 @@ function TarjetaTemaArrastrable({
   yaAgregado: boolean;
   onInsertar: (
     temaId: string,
-    destino: { seccionDestinoId: string | null; posicionBloque?: number | null }
+    destino: {
+      seccionDestinoId: string | null;
+      posicionBloque?: number | null;
+      seleccion?: SeleccionTemaBiblioteca;
+    }
   ) => void;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -210,7 +215,9 @@ function TarjetaTemaArrastrable({
             tema={tema}
             ocupada={algunaOcupada}
             yaAgregado={yaAgregado}
-            onInsertar={() => onInsertar(tema.id, convertirDestinoGlobal(destinoGlobal))}
+            onInsertar={(seleccion) =>
+              onInsertar(tema.id, { ...convertirDestinoGlobal(destinoGlobal), seleccion })
+            }
           />
 
           <Button
@@ -255,8 +262,46 @@ function VistaPreviaTemaDialog({
   tema: TemaBiblioteca;
   ocupada: boolean;
   yaAgregado: boolean;
-  onInsertar: () => void;
+  onInsertar: (seleccion?: SeleccionTemaBiblioteca) => void;
 }) {
+  const [leccionesMarcadas, setLeccionesMarcadas] = useState<number[]>(() =>
+    tema.lecciones.map((_, idx) => idx)
+  );
+  const [incluirActividad, setIncluirActividad] = useState(Boolean(tema.actividad));
+  const [incluirQuiz, setIncluirQuiz] = useState(Boolean(tema.quiz));
+  const [incluirGlosario, setIncluirGlosario] = useState(tema.glosario.length > 0);
+
+  const alternarLeccion = (idx: number) => {
+    setLeccionesMarcadas((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx].sort((a, b) => a - b)
+    );
+  };
+
+  const totalPiezasMarcadas =
+    leccionesMarcadas.length +
+    (tema.actividad && incluirActividad ? 1 : 0) +
+    (tema.quiz && incluirQuiz ? 1 : 0);
+
+  const todoMarcado =
+    leccionesMarcadas.length === tema.lecciones.length &&
+    (!tema.actividad || incluirActividad) &&
+    (!tema.quiz || incluirQuiz) &&
+    (tema.glosario.length === 0 || incluirGlosario);
+
+  const manejarConfirmar = () => {
+    if (totalPiezasMarcadas === 0) return;
+    if (todoMarcado) {
+      onInsertar(undefined);
+      return;
+    }
+    onInsertar({
+      indicesLecciones: leccionesMarcadas,
+      incluirActividad,
+      incluirQuiz,
+      incluirGlosario,
+    });
+  };
+
   return (
     <Dialog>
       <DialogTrigger
@@ -266,7 +311,7 @@ function VistaPreviaTemaDialog({
             variant="ghost"
             size="sm"
             aria-label={`Ver detalle de ${tema.titulo}`}
-            title="Ver qué incluye este tema"
+            title="Ver y elegir qué partes insertar de este tema"
             className="min-h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
           >
             <Eye className="size-3.5" aria-hidden="true" />
@@ -277,38 +322,56 @@ function VistaPreviaTemaDialog({
 
       <DialogContent
         titulo={tema.titulo}
-        descripcion={`${tema.area} · ${tema.grados} · ~${tema.duracionMinutos} min — Todo queda editable al insertarlo en tu curso.`}
+        descripcion={`${tema.area} · ${tema.grados} · ~${tema.duracionMinutos} min — Desmarca lo que no necesites; todo queda editable al insertarlo.`}
       >
         <div className="space-y-5">
           <p className="text-sm leading-relaxed text-muted-foreground">{tema.resumen}</p>
 
           <div className="space-y-2">
             <h4 className="font-heading text-xs font-bold tracking-wider text-muted-foreground uppercase">
-              Lecciones incluidas ({tema.lecciones.length})
+              Subtemas incluidos ({leccionesMarcadas.length}/{tema.lecciones.length})
             </h4>
             <ul className="space-y-2">
-              {tema.lecciones.map((lec) => {
+              {tema.lecciones.map((lec, idx) => {
                 const { Icon, clase, etiqueta } = ICONO_POR_TIPO[lec.tipo];
+                const marcada = leccionesMarcadas.includes(idx);
                 return (
-                  <li
-                    key={lec.titulo}
-                    className="flex items-start gap-3 rounded-2xl border border-border/70 bg-muted/20 p-3"
-                  >
-                    <span
+                  <li key={lec.titulo}>
+                    <label
                       className={cn(
-                        "flex size-8 shrink-0 items-center justify-center rounded-xl",
-                        clase
+                        "flex items-start gap-3 rounded-2xl border p-3 transition-colors",
+                        yaAgregado ? "cursor-default" : "cursor-pointer",
+                        marcada
+                          ? "border-border/70 bg-muted/20"
+                          : "border-dashed border-border/50 bg-transparent opacity-55"
                       )}
-                      aria-hidden="true"
                     >
-                      <Icon className="size-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-foreground">{lec.titulo}</p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {etiqueta} · {lec.descripcion}
-                      </p>
-                    </div>
+                      {!yaAgregado && (
+                        <input
+                          type="checkbox"
+                          checked={marcada}
+                          onChange={() => alternarLeccion(idx)}
+                          className="mt-1.5 size-4 shrink-0 accent-primary"
+                        />
+                      )}
+                      <span
+                        className={cn(
+                          "flex size-8 shrink-0 items-center justify-center rounded-xl",
+                          clase
+                        )}
+                        aria-hidden="true"
+                      >
+                        <Icon className="size-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-foreground">
+                          {idx + 1}. {lec.titulo}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {etiqueta} · {lec.descripcion}
+                        </p>
+                      </div>
+                    </label>
                   </li>
                 );
               })}
@@ -316,31 +379,77 @@ function VistaPreviaTemaDialog({
           </div>
 
           {tema.actividad && (
-            <div className="rounded-2xl border border-border/70 border-l-[3px] border-l-[var(--tipo-actividad)] bg-muted/20 p-3">
-              <p className="text-[10px] font-bold tracking-wider text-[var(--tipo-actividad)] uppercase">
-                Tarea evaluable · {tema.actividad.puntajeMaximo} pts
-              </p>
-              <p className="text-xs font-bold text-foreground">{tema.actividad.titulo}</p>
-              <p className="text-[11px] text-muted-foreground">{tema.actividad.descripcion}</p>
-            </div>
+            <label
+              className={cn(
+                "flex items-start gap-3 rounded-2xl border border-l-[3px] border-l-[var(--tipo-actividad)] p-3 transition-colors",
+                yaAgregado ? "cursor-default" : "cursor-pointer",
+                incluirActividad
+                  ? "border-border/70 bg-muted/20"
+                  : "border-dashed border-border/50 opacity-55"
+              )}
+            >
+              {!yaAgregado && (
+                <input
+                  type="checkbox"
+                  checked={incluirActividad}
+                  onChange={(e) => setIncluirActividad(e.target.checked)}
+                  className="mt-1 size-4 shrink-0 accent-primary"
+                />
+              )}
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold tracking-wider text-[var(--tipo-actividad)] uppercase">
+                  Tarea evaluable · {tema.actividad.puntajeMaximo} pts
+                </p>
+                <p className="text-xs font-bold text-foreground">{tema.actividad.titulo}</p>
+                <p className="text-[11px] text-muted-foreground">{tema.actividad.descripcion}</p>
+              </div>
+            </label>
           )}
 
           {tema.quiz && (
-            <div className="rounded-2xl border border-border/70 border-l-[3px] border-l-[var(--tipo-examen)] bg-muted/20 p-3">
-              <p className="text-[10px] font-bold tracking-wider text-[var(--tipo-examen)] uppercase">
-                Evaluación automática · {tema.quiz.preguntas.length} preguntas
-              </p>
-              <p className="text-xs font-bold text-foreground">{tema.quiz.titulo}</p>
-              <p className="text-[11px] text-muted-foreground">{tema.quiz.descripcion}</p>
-            </div>
+            <label
+              className={cn(
+                "flex items-start gap-3 rounded-2xl border border-l-[3px] border-l-[var(--tipo-examen)] p-3 transition-colors",
+                yaAgregado ? "cursor-default" : "cursor-pointer",
+                incluirQuiz
+                  ? "border-border/70 bg-muted/20"
+                  : "border-dashed border-border/50 opacity-55"
+              )}
+            >
+              {!yaAgregado && (
+                <input
+                  type="checkbox"
+                  checked={incluirQuiz}
+                  onChange={(e) => setIncluirQuiz(e.target.checked)}
+                  className="mt-1 size-4 shrink-0 accent-primary"
+                />
+              )}
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold tracking-wider text-[var(--tipo-examen)] uppercase">
+                  Evaluación automática · {tema.quiz.preguntas.length} preguntas
+                </p>
+                <p className="text-xs font-bold text-foreground">{tema.quiz.titulo}</p>
+                <p className="text-[11px] text-muted-foreground">{tema.quiz.descripcion}</p>
+              </div>
+            </label>
           )}
 
           {tema.glosario.length > 0 && (
             <div className="space-y-1.5">
-              <h4 className="font-heading text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                Términos que se suman al glosario ({tema.glosario.length})
-              </h4>
-              <div className="flex flex-wrap gap-1.5">
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                {!yaAgregado && (
+                  <input
+                    type="checkbox"
+                    checked={incluirGlosario}
+                    onChange={(e) => setIncluirGlosario(e.target.checked)}
+                    className="size-4 accent-primary"
+                  />
+                )}
+                <span className="font-heading text-xs font-bold tracking-wider text-muted-foreground uppercase">
+                  Sumar términos al glosario ({tema.glosario.length})
+                </span>
+              </label>
+              <div className={cn("flex flex-wrap gap-1.5", !incluirGlosario && "opacity-45")}>
                 {tema.glosario.map((g) => (
                   <Badge key={g.termino} variant="secondary" className="text-xs">
                     {g.termino}
@@ -371,9 +480,15 @@ function VistaPreviaTemaDialog({
             {!yaAgregado && (
               <DialogClose
                 render={
-                  <Button type="button" disabled={ocupada} onClick={onInsertar}>
+                  <Button
+                    type="button"
+                    disabled={ocupada || totalPiezasMarcadas === 0}
+                    onClick={manejarConfirmar}
+                  >
                     <Plus className="size-4" aria-hidden="true" />
-                    Insertar tema en mi curso
+                    {todoMarcado
+                      ? "Insertar tema completo"
+                      : `Insertar selección (${totalPiezasMarcadas})`}
                   </Button>
                 }
               />
@@ -410,7 +525,11 @@ export function BibliotecaTemasPanel({
   botonCatalogoAmplio?: ReactNode;
   onInsertar: (
     temaId: string,
-    destino: { seccionDestinoId: string | null; posicionBloque?: number | null }
+    destino: {
+      seccionDestinoId: string | null;
+      posicionBloque?: number | null;
+      seleccion?: SeleccionTemaBiblioteca;
+    }
   ) => void;
   onCerrar: () => void;
 }) {

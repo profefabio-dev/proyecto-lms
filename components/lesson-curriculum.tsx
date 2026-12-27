@@ -92,18 +92,30 @@ export function LessonCurriculum({
         {modulos.map((modulo, indiceModulo) => (
           <div key={modulo.titulo ?? `sueltos-${indiceModulo}`} className="space-y-1">
             <p className="flex items-center gap-2 px-1 text-xs font-bold text-foreground">
-              {modulo.titulo ?? "Contenidos generales"}
+              {modulo.titulo ? (
+                <span className="truncate">
+                  <span className="mr-1 font-mono text-[10px] font-bold text-primary">
+                    {String(indiceModulo + 1).padStart(2, "0")}.
+                  </span>
+                  {modulo.titulo}
+                </span>
+              ) : (
+                "Contenidos generales"
+              )}
               {modulo.esActual && (
-                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary uppercase">
+                <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary uppercase">
                   Actual
                 </span>
               )}
             </p>
 
             <ul className="space-y-1">
-              {modulo.lecciones.map((leccion) => {
+              {modulo.lecciones.map((leccion, idxSubtema) => {
                 const { Icon, clase } = ICONO_POR_TIPO[leccion.tipo];
                 const esActual = leccion.id === leccionActualId;
+                const codigoSubtema = modulo.titulo
+                  ? `${indiceModulo + 1}.${idxSubtema + 1}`
+                  : `${leccion.numero}`;
 
                 return (
                   <li key={leccion.id}>
@@ -131,7 +143,10 @@ export function LessonCurriculum({
                         )}
                       </span>
                       <span className="min-w-0 flex-1 truncate">
-                        {leccion.numero}. {leccion.titulo}
+                        <span className="mr-1 font-mono text-[10px] text-muted-foreground">
+                          {codigoSubtema}
+                        </span>
+                        {leccion.titulo}
                       </span>
                     </Link>
                   </li>

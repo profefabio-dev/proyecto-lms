@@ -9,15 +9,19 @@ import {
   Clock,
   Flag,
   Lock,
+  Search,
   Sparkles,
+  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { BloqueIcono } from "@/components/bloque-icono";
 import { MarkdownContent } from "@/components/markdown-content";
 import { SubmitActivityForm } from "@/components/submit-activity-form";
 import type { TipoEntrega } from "@/lib/activity-submission";
 import { claseColorBloque } from "@/lib/bloques";
 import { bloqueAbiertoPorDefecto } from "@/lib/bloques-curso-estudiante";
+import { filtrarBloquePorBusqueda } from "@/lib/buscar-en-temario";
 import {
   ESTILO_HITO,
   ICONO_POR_TIPO,
@@ -140,13 +144,13 @@ function resumenDeComposicion(seccion: SeccionItem): string {
   const partes: string[] = [];
   if (seccion.lecciones.length > 0) {
     partes.push(
-      `${seccion.lecciones.length} ${seccion.lecciones.length === 1 ? "lección" : "lecciones"}`
+      `${seccion.lecciones.length} ${seccion.lecciones.length === 1 ? "subtema" : "subtemas"}`
     );
   }
   if (seccion.actividades.length > 0) {
     partes.push(
       `${seccion.actividades.length} ${
-        seccion.actividades.length === 1 ? "actividad" : "actividades"
+        seccion.actividades.length === 1 ? "tarea" : "tareas"
       }`
     );
   }
@@ -363,6 +367,7 @@ export function CourseSectionsAccordion({
   vistaPrevia?: boolean;
 }) {
   const [filtro, setFiltro] = useState<FiltroTemario>("todo");
+  const [busqueda, setBusqueda] = useState("");
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>(() => {
     const idInicial = bloqueAbiertoPorDefecto(
       secciones.map((s) => ({
@@ -392,6 +397,9 @@ export function CourseSectionsAccordion({
     0
   );
   const hayMaterial = disponibles.some((s) => s.total > 0);
+  const totalItemsCurso = disponibles.reduce((acc, s) => acc + s.total, 0);
+  const mostrarBuscador = disponibles.length >= 2 || totalItemsCurso >= 4;
+  const hayBusqueda = busqueda.trim().length > 0;
 
   const alternarSeccion = (id: string) => {
     setAbiertas((prev) => ({
@@ -425,8 +433,85 @@ export function CourseSectionsAccordion({
     }
   };
 
+  const seccionesProcesadas = secciones.map((seccion) => {
+    const bloqueada = !seccion.disponible;
+    const porBusqueda = filtrarBloquePorBusqueda(seccion, busqueda);
+
+    const leccionesBase = porBusqueda.lecciones;
+    const actividadesBase = porBusqueda.actividades;
+    const quizzesBase = porBusqueda.quizzes;
+
+    const leccionesVisibles =
+      filtro === "evaluables"
+        ? []
+        : filtro === "pendientes"
+          ? leccionesBase.filter((l) => !l.visto)
+          : leccionesBase;
+
+    const actividadesVisibles =
+      filtro === "lecciones"
+        ? []
+        : filtro === "pendientes"
+          ? actividadesBase.filter((a) => a.entrega === null)
+          : actividadesBase;
+
+    const quizzesVisibles =
+      filtro === "lecciones"
+        ? []
+        : filtro === "pendientes"
+          ? quizzesBase.filter((q) => q.mejorPuntaje === null)
+          : quizzesBase;
+
+    const totalFiltrado =
+      leccionesVisibles.length + actividadesVisibles.length + quizzesVisibles.length;
+
+    const visible =
+      hayBusqueda || filtro !== "todo"
+        ? !bloqueada && porBusqueda.coincide && totalFiltrado > 0
+        : true;
+
+    return {
+      seccion,
+      bloqueada,
+      leccionesVisibles,
+      actividadesVisibles,
+      quizzesVisibles,
+      totalFiltrado,
+      visible,
+    };
+  });
+
+  const seccionesVisibles = seccionesProcesadas.filter((item) => item.visible);
+
   return (
     <div className="space-y-4">
+      {mostrarBuscador && (
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Buscar tema, subtema, tarea o evaluación en este curso…"
+            aria-label="Buscar dentro del temario del curso"
+            className="h-11 rounded-2xl bg-card pr-10 pl-10 text-sm"
+          />
+          {hayBusqueda && (
+            <button
+              type="button"
+              onClick={() => setBusqueda("")}
+              aria-label="Limpiar búsqueda"
+              className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
       {(hayMaterial || disponibles.length > 1) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {hayMaterial && (
@@ -491,42 +576,31 @@ export function CourseSectionsAccordion({
       )}
 
       <div className="space-y-5">
-        {secciones.map((seccion) => {
-          const bloqueada = !seccion.disponible;
-          const estaAbierta = !bloqueada && !!abiertas[seccion.id];
-          const resumen = resumenDeComposicion(seccion);
-          const numeroFormateado = String(seccion.numeroBloque).padStart(2, "0");
+        {seccionesVisibles.length === 0 && (hayBusqueda || filtro !== "todo") && (
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/80 bg-card/60 px-6 py-8 text-center">
+            <p className="text-sm font-semibold text-foreground">
+              No encontramos coincidencias
+              {hayBusqueda ? ` para «${busqueda.trim()}»` : " con este filtro"}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setBusqueda("");
+                setFiltro("todo");
+              }}
+              className="min-h-10 rounded-xl border border-border/80 bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            >
+              Mostrar todo el temario
+            </button>
+          </div>
+        )}
 
-          const leccionesVisibles =
-            filtro === "evaluables"
-              ? []
-              : filtro === "pendientes"
-                ? seccion.lecciones.filter((l) => !l.visto)
-                : seccion.lecciones;
-
-          const actividadesVisibles =
-            filtro === "lecciones"
-              ? []
-              : filtro === "pendientes"
-                ? seccion.actividades.filter((a) => a.entrega === null)
-                : seccion.actividades;
-
-          const quizzesVisibles =
-            filtro === "lecciones"
-              ? []
-              : filtro === "pendientes"
-                ? seccion.quizzes.filter((q) => q.mejorPuntaje === null)
-                : seccion.quizzes;
-
-          const hayHitosVisibles = actividadesVisibles.length > 0 || quizzesVisibles.length > 0;
-          const totalFiltrado =
-            leccionesVisibles.length + actividadesVisibles.length + quizzesVisibles.length;
-
-          // Cuando el estudiante aplica un filtro específico, ocultamos bloques
-          // que no tengan coincidencias para ir directo al grano.
-          if (filtro !== "todo" && (bloqueada || totalFiltrado === 0)) {
-            return null;
-          }
+        {seccionesVisibles.map(
+          ({ seccion, bloqueada, leccionesVisibles, actividadesVisibles, quizzesVisibles }) => {
+            const estaAbierta = !bloqueada && (hayBusqueda || !!abiertas[seccion.id]);
+            const resumen = resumenDeComposicion(seccion);
+            const numeroFormateado = String(seccion.numeroBloque).padStart(2, "0");
+            const hayHitosVisibles = actividadesVisibles.length > 0 || quizzesVisibles.length > 0;
 
           if (bloqueada) {
             return (
@@ -546,7 +620,7 @@ export function CourseSectionsAccordion({
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                          Bloque {numeroFormateado}
+                          Tema {numeroFormateado}
                         </span>
                         <Badge variant="secondary" className="gap-1 text-[11px]">
                           <Lock className="size-3" aria-hidden="true" />
@@ -557,7 +631,7 @@ export function CourseSectionsAccordion({
                         {seccion.titulo}
                       </h3>
                       <p className="text-xs text-muted-foreground">
-                        Tu docente habilitará este bloque según el avance de la clase.
+                        Tu docente habilitará este tema según el avance de la clase.
                       </p>
                     </div>
                   </div>
@@ -593,11 +667,11 @@ export function CourseSectionsAccordion({
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[11px] font-bold tracking-wider text-[var(--bloque)] uppercase">
-                        Bloque {numeroFormateado}
+                        Tema {numeroFormateado}
                       </span>
                       {seccion.esActual && (
                         <Badge variant="success" className="text-[11px] font-semibold">
-                          Bloque actual
+                          Tema actual
                         </Badge>
                       )}
                       {seccion.total > 0 && seccion.porcentaje === 100 && (
@@ -641,7 +715,7 @@ export function CourseSectionsAccordion({
                 <div className="space-y-6 border-t border-border/60 p-5 sm:p-6">
                   {seccion.total === 0 ? (
                     <p className="rounded-2xl border border-border/60 bg-muted/20 p-4 text-sm text-muted-foreground">
-                      Este bloque todavía no tiene material publicado.
+                      Este tema todavía no tiene material publicado.
                     </p>
                   ) : (
                     <>
@@ -657,6 +731,9 @@ export function CourseSectionsAccordion({
                             const { Icon, clase, badgeClase, etiqueta } =
                               ICONO_POR_TIPO[leccion.tipo];
                             const esSiguiente = leccion.id === seccion.siguienteLeccionId;
+                            const indiceEnTema =
+                              seccion.lecciones.findIndex((l) => l.id === leccion.id) + 1;
+                            const codigoSubtema = `${seccion.numeroBloque}.${indiceEnTema}`;
 
                             return (
                               <li key={leccion.id} className="relative">
@@ -709,7 +786,7 @@ export function CourseSectionsAccordion({
                                         {etiqueta}
                                       </span>
                                       <span className="text-[11px] font-semibold text-muted-foreground">
-                                        Lección {leccion.numero}
+                                        Subtema {codigoSubtema}
                                       </span>
                                       {leccion.duracionTexto && (
                                         <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">

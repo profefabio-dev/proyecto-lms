@@ -28,11 +28,21 @@ import { terminoRepetido } from "@/lib/glosario";
  *      duplicar nunca palabras que el curso ya tenga.
  */
 
+const seleccionTemaSchema = z.object({
+  indicesLecciones: z.array(z.number().int().min(0)).optional(),
+  incluirActividad: z.boolean().optional(),
+  incluirQuiz: z.boolean().optional(),
+  incluirGlosario: z.boolean().optional(),
+});
+
+export type SeleccionTemaBiblioteca = z.infer<typeof seleccionTemaSchema>;
+
 const insertarTemaSchema = z.object({
   courseId: z.string().min(1, "Curso inválido"),
   temaId: z.string().min(1, "Tema inválido"),
   seccionDestinoId: z.string().nullable().optional(),
   posicionBloque: z.number().int().min(0).nullable().optional(),
+  seleccion: seleccionTemaSchema.optional(),
 });
 
 export type ResumenInsercionTema = {
@@ -60,19 +70,41 @@ export async function insertarTemaBiblioteca(entrada: {
   temaId: string;
   seccionDestinoId?: string | null;
   posicionBloque?: number | null;
+  seleccion?: SeleccionTemaBiblioteca;
 }): Promise<ResultadoInsertarTema> {
   const parsed = insertarTemaSchema.safeParse(entrada);
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
 
-  const { courseId, temaId } = parsed.data;
+  const { courseId, temaId, seleccion } = parsed.data;
   const seccionDestinoPedida = parsed.data.seccionDestinoId?.trim() || null;
   const posicionBloquePedida = parsed.data.posicionBloque ?? null;
 
   const tema = buscarTemaPorId(temaId);
   if (!tema) {
     return { success: false, error: "Este tema no existe en la biblioteca." };
+  }
+
+  // Selección granular opcional (Opción 5B): permite elegir solo ciertos
+  // subtemas, tarea, evaluación o glosario. Sin `seleccion`, inserta todo.
+  const leccionesElegidas =
+    seleccion?.indicesLecciones !== undefined
+      ? Array.from(new Set(seleccion.indicesLecciones))
+          .filter((idx) => idx >= 0 && idx < tema.lecciones.length)
+          .sort((a, b) => a - b)
+          .map((idx) => tema.lecciones[idx])
+      : tema.lecciones;
+  const incluirActividad =
+    Boolean(tema.actividad) && (seleccion?.incluirActividad ?? true);
+  const incluirQuiz = Boolean(tema.quiz) && (seleccion?.incluirQuiz ?? true);
+  const incluirGlosario = seleccion?.incluirGlosario ?? true;
+
+  if (leccionesElegidas.length === 0 && !incluirActividad && !incluirQuiz) {
+    return {
+      success: false,
+      error: "Selecciona al menos un subtema, una tarea o una evaluación para insertar.",
+    };
   }
 
   const supabase = await createClient();
@@ -164,15 +196,17 @@ export async function insertarTemaBiblioteca(entrada: {
 
     const existentes = glosarioActual.map((g) => g.termino);
     const terminosNuevos: { termino: string; definicion: string }[] = [];
-    for (const item of tema.glosario) {
-      if (
-        !terminoRepetido(item.termino, existentes) &&
-        !terminoRepetido(
-          item.termino,
-          terminosNuevos.map((t) => t.termino)
-        )
-      ) {
-        terminosNuevos.push(item);
+    if (incluirGlosario) {
+      for (const item of tema.glosario) {
+        if (
+          !terminoRepetido(item.termino, existentes) &&
+          !terminoRepetido(
+            item.termino,
+            terminosNuevos.map((t) => t.termino)
+          )
+        ) {
+          terminosNuevos.push(item);
+        }
       }
     }
 
@@ -247,7 +281,7 @@ export async function insertarTemaBiblioteca(entrada: {
       }
 
       let ordenContenido = (ultimoContenido?.orden ?? -1) + 1;
-      for (const leccion of tema.lecciones) {
+      for (const leccion of leccionesElegidas) {
         await tx.contents.create({
           data: {
             courseId,
@@ -264,7 +298,7 @@ export async function insertarTemaBiblioteca(entrada: {
       }
 
       let actividadCreada = false;
-      if (tema.actividad) {
+      if (incluirActividad && tema.actividad) {
         await tx.actividades.create({
           data: {
             courseId,
@@ -282,7 +316,7 @@ export async function insertarTemaBiblioteca(entrada: {
       }
 
       let quizCreado = false;
-      if (tema.quiz) {
+      if (incluirQuiz && tema.quiz) {
         const quiz = await tx.quizzes.create({
           data: {
             courseId,
@@ -339,12 +373,12 @@ export async function insertarTemaBiblioteca(entrada: {
         bloqueTitulo,
         bloqueNuevo,
         ubicacionTexto,
-        leccionesCreadas: tema.lecciones.length,
-        titulosLecciones: tema.lecciones.map((l) => l.titulo),
+        leccionesCreadas: leccionesElegidas.length,
+        titulosLecciones: leccionesElegidas.map((l) => l.titulo),
         actividadCreada,
-        actividadTitulo: tema.actividad?.titulo ?? null,
+        actividadTitulo: actividadCreada ? (tema.actividad?.titulo ?? null) : null,
         quizCreado,
-        quizTitulo: tema.quiz?.titulo ?? null,
+        quizTitulo: quizCreado ? (tema.quiz?.titulo ?? null) : null,
         terminosAgregados: terminosNuevos.length,
       };
     });

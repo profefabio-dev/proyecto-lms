@@ -20,6 +20,7 @@ import {
   insertarVariosTemasBiblioteca,
   type ResumenInsercionLoteTemas,
   type ResumenInsercionTema,
+  type SeleccionTemaBiblioteca,
 } from "@/lib/actions/insertar-tema-biblioteca";
 
 /**
@@ -84,7 +85,11 @@ export function TutorTemarioConBiblioteca({
 
   const manejarInsertarTema = (
     temaId: string,
-    destino: { seccionDestinoId: string | null; posicionBloque?: number | null }
+    destino: {
+      seccionDestinoId: string | null;
+      posicionBloque?: number | null;
+      seleccion?: SeleccionTemaBiblioteca;
+    }
   ) => {
     if (temasYaIncluidos.has(temaId)) {
       setErrorInsercion("Este tema ya está incluido en el curso. No se agregó para evitar duplicados.");
@@ -108,6 +113,7 @@ export function TutorTemarioConBiblioteca({
         temaId,
         seccionDestinoId: destino.seccionDestinoId,
         posicionBloque: destino.posicionBloque ?? null,
+        seleccion: destino.seleccion,
       });
 
       setInsertandoId(null);
