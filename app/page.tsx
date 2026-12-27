@@ -158,7 +158,9 @@ export default async function Home() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <ThemeToggle />
+            {/* US90: En la portada pública solo se ofrece alternar Claro/Oscuro,
+                sin el modal administrativo de paletas y colores de espacio. */}
+            <ThemeToggle modo="simple" />
             {usuarioAutenticado ? (
               <Link
                 href="/dashboard"

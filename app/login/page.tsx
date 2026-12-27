@@ -108,7 +108,8 @@ export default async function LoginPage({
             <span className="text-sm font-bold font-heading text-foreground">Plataforma Educativa</span>
           </div>
           <div className="ml-auto">
-            <ThemeToggle variante="outline" />
+            {/* US90: En el acceso solo se ofrece alternar Claro/Oscuro (1 clic). */}
+            <ThemeToggle modo="simple" variante="outline" />
           </div>
         </div>
 

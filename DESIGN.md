@@ -208,6 +208,13 @@ Se auditó la plataforma completa por rol (`Superadmin`, `Administrador`, `Tutor
 - **Tutor (`/tutor`, `/tutor/cursos`, `/tutor/cursos/[courseId]`, `/tutor/estudiantes`, `/tutor/rutas`):** `/tutor/cursos` estrena `TutorCoursesList` con portada por omisión, estado legible, descripción, conteos, pestañas por estado y buscador; `/tutor/estudiantes` pasa a `DataTable` con `TutorStudentsTable`, píldoras de filtro por grupo y buscador; `/tutor/rutas` pasa a rejilla de 2 columnas; y `/tutor/cursos/[courseId]` suma barra de navegación rápida por anclas, extrae `TutorContentItem`, corrige el título *"Módulos y Lecciones del Curso"*, conecta `EnrollGroupDialog` para matricular salones completos y pliega portada/catálogo por defecto (OP07).
 - **Estudiante (`/estudiante`, `/estudiante/cursos/[courseId]`, `/estudiante/rutas`, `/estudiante/notas`, `/estudiante/buscar`):** acceso destacado al **Glosario** como botón en la cabecera del curso, tarjetas de notas en `p-6` y limpieza de sombras/radios en botones.
 
+## Hecho el 27/12/2026 — Control de apariencia por rol y color libre `#HEX` (US90)
+
+A pedido directo del docente, se ajustaron dos reglas de personalización visual (evolución sobre US75):
+
+- **Separación por rol (`puedePersonalizarColores`):** en la portada pública (`/`), en `/login` y para el rol **Estudiante**, el control de barra superior es ahora un botón simple de 1 clic (**Claro ↔ Oscuro**) para descanso visual o proyector — nunca abre el modal de paletas ni cambia la identidad cromática institucional. Solo **Super Administrador, Administrador y Tutor** acceden al panel completo de ambiente y colores.
+- **Colores libres sin amarrarlos a materias:** las 8 paletas rápidas pasaron a nombres neutrales (*Índigo, Cian, Esmeralda, Ámbar, Coral, Violeta, Azul, Grafito*) y se añadió un **selector de color libre (`#HEX` + picker visual)** tanto para el espacio como para cada curso individual, respaldado por `calcularTokensColorLibre()` en `lib/tema-ui.ts` que garantiza contraste legible WCAG en Oscuro, Intermedio y Claro.
+
 ## Pendiente (en orden)
 
 1. **Mirar el barrido y las mejoras recientes en navegador.** Verificar visualmente en https://proyecto-lms-psi.vercel.app el modo claro/oscuro en proyector, el Estudio de edición y las carátulas con índice.
