@@ -14,7 +14,7 @@ import type { TutorContentItemData } from "@/components/tutor-content-item";
 import { BibliotecaTemasPanel } from "@/components/biblioteca-temas-panel";
 import { CatalogoAmplioTemasDialog } from "@/components/catalogo-amplio-temas-dialog";
 import type { CursoDestinoResumen } from "@/components/duplicate-section-controls";
-import { BIBLIOTECA_TEMAS, buscarTemaPorId } from "@/lib/biblioteca-temas";
+import type { TemaBibliotecaResumen } from "@/lib/biblioteca-temas/resumen";
 import {
   insertarTemaBiblioteca,
   insertarVariosTemasBiblioteca,
@@ -33,6 +33,7 @@ import {
  */
 export function TutorTemarioConBiblioteca({
   courseId,
+  catalogoTemas,
   bloquesIniciales,
   sueltos,
   totalInscritos,
@@ -40,6 +41,7 @@ export function TutorTemarioConBiblioteca({
   otrosCursos = [],
 }: {
   courseId: string;
+  catalogoTemas: readonly TemaBibliotecaResumen[];
   bloquesIniciales: TutorBloqueData[];
   sueltos: {
     lecciones: TutorContentItemData[];
@@ -96,7 +98,7 @@ export function TutorTemarioConBiblioteca({
       return;
     }
 
-    const temaEncontrado = buscarTemaPorId(temaId);
+    const temaEncontrado = catalogoTemas.find((t) => t.id === temaId) ?? null;
     setErrorInsercion(null);
     setUltimoResumen(null);
     setUltimoResumenLote(null);
@@ -229,7 +231,7 @@ export function TutorTemarioConBiblioteca({
           ) : (
             <>
               <Sparkles className="size-4" aria-hidden="true" />
-              Biblioteca de temas ({BIBLIOTECA_TEMAS.length})
+              Biblioteca de temas ({catalogoTemas.length})
             </>
           )}
         </Button>
@@ -345,6 +347,7 @@ export function TutorTemarioConBiblioteca({
       panelBiblioteca={
         bibliotecaAbierta ? (
           <BibliotecaTemasPanel
+            catalogoTemas={catalogoTemas}
             seccionesDestino={seccionesDestino}
             destinoGlobal={destinoGlobal}
             onCambiarDestinoGlobal={setDestinoGlobal}
@@ -352,6 +355,7 @@ export function TutorTemarioConBiblioteca({
             temasAgregadosIds={temasYaIncluidos}
             botonCatalogoAmplio={
               <CatalogoAmplioTemasDialog
+                catalogoTemas={catalogoTemas}
                 totalTemasActuales={bloquesIniciales.length}
                 temasAgregadosIds={temasYaIncluidos}
                 insertandoLote={insertandoLote}

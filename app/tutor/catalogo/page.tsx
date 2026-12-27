@@ -106,13 +106,22 @@ export default async function CatalogoPage({
   // curso, más que cualquier descripción (ver US49).
   const idsCursos = cursos.map((curso: { id: string }) => curso.id);
 
-  const adopciones = idsCursos.length
-    ? await prisma.courses.groupBy({
-        by: ["origenCursoId"],
-        where: { origenCursoId: { in: idsCursos } },
-        _count: { _all: true },
-      })
-    : [];
+  // Adopciones y copias propias corren en paralelo (y se omiten ambas si el
+  // catálogo vino vacío, evitando dos viajes innecesarios a la base).
+  const [adopciones, misCopias] =
+    idsCursos.length > 0
+      ? await Promise.all([
+          prisma.courses.groupBy({
+            by: ["origenCursoId"],
+            where: { origenCursoId: { in: idsCursos } },
+            _count: { _all: true },
+          }),
+          prisma.courses.findMany({
+            where: { tutorId: usuarioActual.id, origenCursoId: { in: idsCursos } },
+            select: { origenCursoId: true },
+          }),
+        ])
+      : [[], []];
 
   const adopcionesPorCurso = new Map<string, number>(
     adopciones.map((fila: { origenCursoId: string | null; _count: { _all: number } }) => [
@@ -120,12 +129,6 @@ export default async function CatalogoPage({
       fila._count._all,
     ])
   );
-
-  // Cuáles ya tiene copiados, para no ofrecerle adoptar dos veces.
-  const misCopias = await prisma.courses.findMany({
-    where: { tutorId: usuarioActual.id, origenCursoId: { in: idsCursos } },
-    select: { origenCursoId: true },
-  });
 
   const yaAdoptados = new Set<string>(
     misCopias

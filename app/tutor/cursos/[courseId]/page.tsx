@@ -43,6 +43,7 @@ import type {
 } from "@/components/tutor-blocks-workshop";
 import { crearUrlDescarga } from "@/lib/supabase/storage";
 import { BIBLIOTECA_TEMAS, idsTemasYaEnCurso } from "@/lib/biblioteca-temas";
+import { resumirTemasBiblioteca } from "@/lib/biblioteca-temas/resumen";
 import {
   PORTADA_POR_OMISION,
   esPortadaDeBiblioteca,
@@ -124,18 +125,6 @@ export default async function CursoDetallePage({
     notFound();
   }
 
-  // US47: cuántos docentes tomaron este curso. Es la señal que hace que
-  // compartir se sienta útil, y la que US48 usará para ordenar el catálogo.
-  const [adopciones, otrosCursosDelTutor] = await Promise.all([
-    prisma.courses.count({ where: { origenCursoId: curso.id } }),
-    // Paso 4 (Ola 2): otros cursos propios del tutor para copiarles un tema en 1 clic.
-    prisma.courses.findMany({
-      where: { tutorId: usuarioActual.id, id: { not: curso.id } },
-      select: { id: true, titulo: true },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
-
   const idsInscritos = curso.inscritos.map((inscripcion) => inscripcion.userId);
 
   // Corrección del 16/09/2026: la revisión de seguridad de esta misma
@@ -177,44 +166,63 @@ export default async function CursoDetallePage({
   // Si el Tutor no tuviera espacio —no debería pasar, la migración de la
   // épica se lo asignó a todos— el filtro no encuentra a nadie y el selector
   // sale vacío. Falla cerrado, que es como debe fallar.
-  const estudiantesDisponibles = await prisma.users.findMany({
-    where: {
-      ...filtroUsuarioVisibleEnEspacio(usuarioActual.espacioId ?? "", Rol.ESTUDIANTE),
-      estado: "ACTIVO",
-      id: idsInscritos.length > 0 ? { notIn: idsInscritos } : undefined,
-    },
-    orderBy: { nombre: "asc" },
-  });
+  //
+  // US47 + rendimiento (27/12/2026): las cinco consultas independientes tras
+  // validar el curso (adopciones, otros cursos del tutor, estudiantes del
+  // espacio, grupos y URLs firmadas de documentos) corren en un único
+  // `Promise.all` para recortar latencia en Vercel → Supabase.
+  const [
+    adopciones,
+    otrosCursosDelTutor,
+    estudiantesDisponibles,
+    gruposDelEspacio,
+    contenidosConDocumentos,
+  ] = await Promise.all([
+    prisma.courses.count({ where: { origenCursoId: curso.id } }),
+    // Paso 4 (Ola 2): otros cursos propios del tutor para copiarles un tema en 1 clic.
+    prisma.courses.findMany({
+      where: { tutorId: usuarioActual.id, id: { not: curso.id } },
+      select: { id: true, titulo: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.users.findMany({
+      where: {
+        ...filtroUsuarioVisibleEnEspacio(usuarioActual.espacioId ?? "", Rol.ESTUDIANTE),
+        estado: "ACTIVO",
+        id: idsInscritos.length > 0 ? { notIn: idsInscritos } : undefined,
+      },
+      orderBy: { nombre: "asc" },
+    }),
+    usuarioActual.espacioId
+      ? prisma.grupos.findMany({
+          where: { espacioId: usuarioActual.espacioId },
+          select: {
+            id: true,
+            nombre: true,
+            _count: { select: { estudiantes: true } },
+          },
+          orderBy: { nombre: "asc" },
+        })
+      : Promise.resolve([]),
+    Promise.all(
+      curso.contenidos.map(async (contenido) => {
+        if (contenido.tipo !== "DOCUMENTO") {
+          return { ...contenido, documentosConUrl: [], vistas: contenido._count.vistos };
+        }
 
-  const gruposDelEspacio = usuarioActual.espacioId
-    ? await prisma.grupos.findMany({
-        where: { espacioId: usuarioActual.espacioId },
-        select: {
-          id: true,
-          nombre: true,
-          _count: { select: { estudiantes: true } },
-        },
-        orderBy: { nombre: "asc" },
+        const documentosConUrl = await Promise.all(
+          contenido.documentos.map(async (documento) => ({
+            ...documento,
+            url: await crearUrlDescarga(documento.archivo),
+          }))
+        );
+
+        return { ...contenido, documentosConUrl, vistas: contenido._count.vistos };
       })
-    : [];
+    ),
+  ]);
 
-  // URLs firmadas para descarga de documentos
-  const contenidosConDocumentos = await Promise.all(
-    curso.contenidos.map(async (contenido) => {
-      if (contenido.tipo !== "DOCUMENTO") {
-        return { ...contenido, documentosConUrl: [], vistas: contenido._count.vistos };
-      }
-
-      const documentosConUrl = await Promise.all(
-        contenido.documentos.map(async (documento) => ({
-          ...documento,
-          url: await crearUrlDescarga(documento.archivo),
-        }))
-      );
-
-      return { ...contenido, documentosConUrl, vistas: contenido._count.vistos };
-    })
-  );
+  const catalogoTemasLigero = resumirTemasBiblioteca(BIBLIOTECA_TEMAS);
 
   const actividadesSerializadas: TutorActividadItem[] = curso.actividades.map((actividad) => ({
     id: actividad.id,
@@ -402,6 +410,7 @@ export default async function CursoDetallePage({
           tabTemario={
             <TutorTemarioConBiblioteca
               courseId={curso.id}
+              catalogoTemas={catalogoTemasLigero}
               bloquesIniciales={bloquesParaTaller}
               sueltos={sueltosParaTaller}
               totalInscritos={curso.inscritos.length}

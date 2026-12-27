@@ -60,18 +60,19 @@ export default async function ResponderQuizPage({
     notFound();
   }
 
-  const inscripcion = await prisma.courseUsers.findFirst({
-    where: { courseId, userId: usuarioActual.id },
-  });
+  const [inscripcion, intentos] = await Promise.all([
+    prisma.courseUsers.findFirst({
+      where: { courseId, userId: usuarioActual.id },
+    }),
+    prisma.intentosQuiz.findMany({
+      where: { quizId, userId: usuarioActual.id },
+      orderBy: { realizadoEn: "desc" },
+    }),
+  ]);
 
   if (!inscripcion) {
     notFound();
   }
-
-  const intentos = await prisma.intentosQuiz.findMany({
-    where: { quizId, userId: usuarioActual.id },
-    orderBy: { realizadoEn: "desc" },
-  });
 
   const mejor = intentos.reduce(
     (maximo: number, intento: { puntaje: number }) => Math.max(maximo, intento.puntaje),

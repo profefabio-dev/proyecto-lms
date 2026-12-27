@@ -20,13 +20,12 @@ import { BloqueIcono } from "@/components/bloque-icono";
 import { claseColorBloque } from "@/lib/bloques";
 import {
   AREAS_BIBLIOTECA,
-  BIBLIOTECA_TEMAS,
   GRADOS_BIBLIOTECA,
-  filtrarTemasBiblioteca,
+  filtrarTemasPorMeta,
   type AreaTema,
   type NivelGrado,
-  type TemaBiblioteca,
-} from "@/lib/biblioteca-temas";
+  type TemaBibliotecaResumen,
+} from "@/lib/biblioteca-temas/resumen";
 import { ICONO_POR_TIPO } from "@/lib/content-type-icon";
 import type { SeleccionTemaBiblioteca } from "@/lib/actions/insertar-tema-biblioteca";
 import { cn } from "@/lib/utils";
@@ -42,13 +41,13 @@ const ETIQUETA_CORTA_AREA: Record<AreaTema, string> = {
   "Artística y Creatividad": "Artística",
 };
 
-function resumenCapsula(tema: TemaBiblioteca): string {
+function resumenCapsula(tema: TemaBibliotecaResumen): string {
   const partes: string[] = [
     `${tema.lecciones.length} ${tema.lecciones.length === 1 ? "subtema" : "subtemas"}`,
   ];
   if (tema.actividad) partes.push("1 tarea");
   if (tema.quiz) partes.push("1 evaluación");
-  if (tema.glosario.length > 0) partes.push(`${tema.glosario.length} glosario`);
+  if (tema.glosarioTerminos.length > 0) partes.push(`${tema.glosarioTerminos.length} glosario`);
   return partes.join(" · ");
 }
 
@@ -74,7 +73,7 @@ function TarjetaTemaArrastrable({
   yaAgregado,
   onInsertar,
 }: {
-  tema: TemaBiblioteca;
+  tema: TemaBibliotecaResumen;
   destinoGlobal: string;
   insertandoId: string | null;
   yaAgregado: boolean;
@@ -259,7 +258,7 @@ function VistaPreviaTemaDialog({
   yaAgregado,
   onInsertar,
 }: {
-  tema: TemaBiblioteca;
+  tema: TemaBibliotecaResumen;
   ocupada: boolean;
   yaAgregado: boolean;
   onInsertar: (seleccion?: SeleccionTemaBiblioteca) => void;
@@ -269,7 +268,7 @@ function VistaPreviaTemaDialog({
   );
   const [incluirActividad, setIncluirActividad] = useState(Boolean(tema.actividad));
   const [incluirQuiz, setIncluirQuiz] = useState(Boolean(tema.quiz));
-  const [incluirGlosario, setIncluirGlosario] = useState(tema.glosario.length > 0);
+  const [incluirGlosario, setIncluirGlosario] = useState(tema.glosarioTerminos.length > 0);
 
   const alternarLeccion = (idx: number) => {
     setLeccionesMarcadas((prev) =>
@@ -286,7 +285,7 @@ function VistaPreviaTemaDialog({
     leccionesMarcadas.length === tema.lecciones.length &&
     (!tema.actividad || incluirActividad) &&
     (!tema.quiz || incluirQuiz) &&
-    (tema.glosario.length === 0 || incluirGlosario);
+    (tema.glosarioTerminos.length === 0 || incluirGlosario);
 
   const manejarConfirmar = () => {
     if (totalPiezasMarcadas === 0) return;
@@ -426,7 +425,7 @@ function VistaPreviaTemaDialog({
               )}
               <div className="min-w-0">
                 <p className="text-[10px] font-bold tracking-wider text-[var(--tipo-examen)] uppercase">
-                  Evaluación automática · {tema.quiz.preguntas.length} preguntas
+                  Evaluación automática · {tema.quiz.totalPreguntas} preguntas
                 </p>
                 <p className="text-xs font-bold text-foreground">{tema.quiz.titulo}</p>
                 <p className="text-[11px] text-muted-foreground">{tema.quiz.descripcion}</p>
@@ -434,7 +433,7 @@ function VistaPreviaTemaDialog({
             </label>
           )}
 
-          {tema.glosario.length > 0 && (
+          {tema.glosarioTerminos.length > 0 && (
             <div className="space-y-1.5">
               <label className="inline-flex cursor-pointer items-center gap-2">
                 {!yaAgregado && (
@@ -446,13 +445,13 @@ function VistaPreviaTemaDialog({
                   />
                 )}
                 <span className="font-heading text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                  Sumar términos al glosario ({tema.glosario.length})
+                  Sumar términos al glosario ({tema.glosarioTerminos.length})
                 </span>
               </label>
               <div className={cn("flex flex-wrap gap-1.5", !incluirGlosario && "opacity-45")}>
-                {tema.glosario.map((g) => (
-                  <Badge key={g.termino} variant="secondary" className="text-xs">
-                    {g.termino}
+                {tema.glosarioTerminos.map((termino) => (
+                  <Badge key={termino} variant="secondary" className="text-xs">
+                    {termino}
                   </Badge>
                 ))}
               </div>
@@ -508,6 +507,7 @@ function VistaPreviaTemaDialog({
  * con arrastre directo o botón `+ Agregar`.
  */
 export function BibliotecaTemasPanel({
+  catalogoTemas,
   seccionesDestino,
   destinoGlobal,
   onCambiarDestinoGlobal,
@@ -517,6 +517,7 @@ export function BibliotecaTemasPanel({
   onInsertar,
   onCerrar,
 }: {
+  catalogoTemas: readonly TemaBibliotecaResumen[];
   seccionesDestino: { id: string; titulo: string }[];
   destinoGlobal: string;
   onCambiarDestinoGlobal: (id: string) => void;
@@ -537,7 +538,7 @@ export function BibliotecaTemasPanel({
   const [area, setArea] = useState<AreaTema | "todas">("todas");
   const [grado, setGrado] = useState<NivelGrado | "todos">("todos");
 
-  const filtrados = filtrarTemasBiblioteca(BIBLIOTECA_TEMAS, {
+  const filtrados = filtrarTemasPorMeta(catalogoTemas, {
     consulta,
     area,
     grado,
@@ -552,7 +553,7 @@ export function BibliotecaTemasPanel({
         <div className="space-y-0.5">
           <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-primary uppercase">
             <Sparkles className="size-3.5" aria-hidden="true" />
-            Biblioteca de Temas ({BIBLIOTECA_TEMAS.length})
+            Biblioteca de Temas ({catalogoTemas.length})
           </p>
           <p className="text-xs text-muted-foreground">
             Arrastra un tema al índice (<strong>al comienzo</strong>, <strong>entre temas</strong> o{" "}
