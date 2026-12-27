@@ -117,6 +117,24 @@ describe("EstudioCursoPage (Paso 6)", () => {
           documentos: [],
         },
       ],
+      actividades: [
+        {
+          id: "act-1",
+          seccionId: "s1",
+          titulo: "Taller inicial",
+          visible: true,
+          _count: { entregas: 3 },
+        },
+      ],
+      quizzes: [
+        {
+          id: "quiz-1",
+          seccionId: "s1",
+          titulo: "Comprobación rápida",
+          visible: true,
+          _count: { preguntas: 5 },
+        },
+      ],
     });
 
     const resultado = await EstudioCursoPage({

@@ -7,8 +7,10 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Eye,
   EyeOff,
+  HelpCircle,
   Loader2,
   Monitor,
   PanelLeftClose,
@@ -25,9 +27,11 @@ import { Label } from "@/components/ui/label";
 import { BloqueIcono } from "@/components/bloque-icono";
 import { ContentBody } from "@/components/content-body";
 import { EditorLecturaVisual } from "@/components/editor-lectura-visual";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { editarContenido } from "@/lib/actions/edit-content";
 import { alternarVisibilidadContenido } from "@/lib/actions/toggle-content-visibility";
 import { crearContenidoTexto } from "@/lib/actions/create-text-content";
+import { crearSeccion } from "@/lib/actions/create-section";
 import { claseColorBloque } from "@/lib/bloques";
 import { ICONO_POR_TIPO, type TipoContenidoConIcono } from "@/lib/content-type-icon";
 import { cn } from "@/lib/utils";
@@ -48,6 +52,22 @@ export type EstudioSubtemaData = {
   }[];
 };
 
+export type EstudioActividadData = {
+  id: string;
+  seccionId: string | null;
+  titulo: string;
+  visible: boolean;
+  totalEntregas: number;
+};
+
+export type EstudioQuizData = {
+  id: string;
+  seccionId: string | null;
+  titulo: string;
+  visible: boolean;
+  totalPreguntas: number;
+};
+
 export type EstudioSeccionData = {
   id: string;
   titulo: string;
@@ -55,6 +75,8 @@ export type EstudioSeccionData = {
   icono: string;
   estado: "DISPONIBLE" | "NO_DISPONIBLE";
   subtemas: EstudioSubtemaData[];
+  actividades: EstudioActividadData[];
+  quizzes: EstudioQuizData[];
 };
 
 type SubtemaIndexado = {
@@ -165,6 +187,7 @@ export function TutorEstudioEditor({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <ThemeToggle />
           {/* Alternador de Vista Previa Escritorio / Celular */}
           {itemActivo && (
             <div
@@ -339,8 +362,56 @@ export function TutorEstudioEditor({
                       seccionId={sec.id}
                       onCreado={(nuevoId) => setActivoId(nuevoId)}
                     />
+
+                    {(sec.actividades.length > 0 || sec.quizzes.length > 0) && (
+                      <div className="space-y-1 border-t border-border/50 pt-1.5">
+                        {sec.actividades.map((act) => (
+                          <Link
+                            key={act.id}
+                            href={`/tutor/cursos/${courseId}/actividades/${act.id}`}
+                            className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-[11px] font-medium text-foreground/85 transition-colors hover:bg-muted/60"
+                            title="Abrir tarea y calificación"
+                          >
+                            <span
+                              className="flex size-5 shrink-0 items-center justify-center rounded-md bg-[var(--tipo-tarea-suave)] text-[var(--tipo-tarea)]"
+                              aria-hidden="true"
+                            >
+                              <ClipboardList className="size-3" />
+                            </span>
+                            <span className="min-w-0 flex-1 truncate">{act.titulo}</span>
+                            {!act.visible && (
+                              <EyeOff className="size-3 shrink-0 opacity-60" aria-label="Oculta" />
+                            )}
+                          </Link>
+                        ))}
+                        {sec.quizzes.map((quiz) => (
+                          <Link
+                            key={quiz.id}
+                            href={`/tutor/cursos/${courseId}/quizzes/${quiz.id}`}
+                            className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-[11px] font-medium text-foreground/85 transition-colors hover:bg-muted/60"
+                            title="Abrir evaluación y preguntas"
+                          >
+                            <span
+                              className="flex size-5 shrink-0 items-center justify-center rounded-md bg-[var(--tipo-evaluacion-suave)] text-[var(--tipo-evaluacion)]"
+                              aria-hidden="true"
+                            >
+                              <HelpCircle className="size-3" />
+                            </span>
+                            <span className="min-w-0 flex-1 truncate">{quiz.titulo}</span>
+                            <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                              {quiz.totalPreguntas}p
+                            </span>
+                            {!quiz.visible && (
+                              <EyeOff className="size-3 shrink-0 opacity-60" aria-label="Oculta" />
+                            )}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
+
+                <CrearTemaEnEstudio courseId={courseId} />
 
                 {sueltos.length > 0 && (
                   <div className="space-y-1.5 rounded-2xl border border-border/60 bg-card/60 p-2.5">
@@ -411,6 +482,91 @@ export function TutorEstudioEditor({
         )}
       </div>
     </div>
+  );
+}
+
+function CrearTemaEnEstudio({ courseId }: { courseId: string }) {
+  const [abierto, setAbierto] = useState(false);
+  const [titulo, setTitulo] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [creando, startTransition] = useTransition();
+
+  if (!abierto) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border/80 bg-card/40 px-3 py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/40 hover:text-foreground"
+      >
+        <Plus className="size-3.5 text-primary" aria-hidden="true" />
+        Nuevo tema en el libro
+      </button>
+    );
+  }
+
+  const enviar = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const limpio = titulo.trim();
+    if (limpio.length < 3) {
+      setError("Escribe al menos 3 caracteres.");
+      return;
+    }
+
+    setError(null);
+    const datos = new FormData();
+    datos.set("courseId", courseId);
+    datos.set("titulo", limpio);
+
+    startTransition(async () => {
+      const res = await crearSeccion(null, datos);
+      if (res.success) {
+        setTitulo("");
+        setAbierto(false);
+      } else {
+        setError(res.error);
+      }
+    });
+  };
+
+  return (
+    <form
+      onSubmit={enviar}
+      className="space-y-2 rounded-2xl border border-primary/40 bg-card p-3"
+    >
+      <p className="text-[11px] font-bold text-foreground">Nuevo tema</p>
+      <Input
+        type="text"
+        value={titulo}
+        onChange={(e) => setTitulo(e.target.value)}
+        placeholder="Título del tema y Enter…"
+        disabled={creando}
+        autoFocus
+        className="h-8 text-xs"
+      />
+      {error && (
+        <p role="alert" className="text-[11px] text-destructive">
+          {error}
+        </p>
+      )}
+      <div className="flex items-center justify-end gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          disabled={creando}
+          onClick={() => {
+            setAbierto(false);
+            setTitulo("");
+            setError(null);
+          }}
+        >
+          Cancelar
+        </Button>
+        <Button type="submit" size="xs" disabled={creando || titulo.trim().length < 3}>
+          {creando ? "Creando…" : "Crear tema"}
+        </Button>
+      </div>
+    </form>
   );
 }
 

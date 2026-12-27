@@ -1,6 +1,6 @@
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, HelpCircle, ListChecks, Users } from "lucide-react";
+import { ArrowLeft, AlertTriangle, CheckCircle2, HelpCircle, ListChecks, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { AppShell } from "@/components/app-shell";
@@ -8,9 +8,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/empty-state";
 import { AddQuestionForm } from "@/components/add-question-form";
+import { DuplicateEvaluableButton } from "@/components/duplicate-evaluable-button";
+import { EditQuizDetailsDialog } from "@/components/edit-quiz-details-dialog";
+import { QuizQuestionItemControls } from "@/components/quiz-question-item-controls";
 import { ToggleQuizVisibilityForm } from "@/components/toggle-quiz-visibility-form";
 import { DataTable, Th, Td } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import { analizarPreguntasQuiz } from "@/lib/analitica-quiz";
 import { ZONA_DEL_COLEGIO } from "@/lib/zona-horaria";
 
 // Pantalla del Tutor para armar una evaluación y ver sus resultados
@@ -86,6 +90,7 @@ export default async function EditarQuizPage({
   }
 
   const resultados = [...mejorPorEstudiante.values()].sort((a, b) => b.mejor - a.mejor);
+  const analiticaQuiz = analizarPreguntasQuiz(quiz.preguntas, quiz.intentos);
 
   const formatoFecha = new Intl.DateTimeFormat("es-CO", {
     // Con la zona explícita: sin ella, el servidor formatea en UTC y el
@@ -98,6 +103,7 @@ export default async function EditarQuizPage({
   return (
     <AppShell
       usuario={usuarioActual}
+      courseId={courseId}
       breadcrumbs={[
         { label: "Mis cursos", href: "/tutor/cursos" },
         { label: quiz.course.titulo, href: `/tutor/cursos/${courseId}` },
@@ -146,12 +152,61 @@ export default async function EditarQuizPage({
               </div>
             </div>
 
-            <ToggleQuizVisibilityForm quizId={quiz.id} visible={quiz.visible} />
+            <div className="flex flex-wrap items-center gap-2">
+              <EditQuizDetailsDialog
+                quizId={quiz.id}
+                tituloActual={quiz.titulo}
+                descripcionActual={quiz.descripcion}
+                intentosMaximosActual={quiz.intentosMaximos}
+              />
+              <DuplicateEvaluableButton tipo="quiz" id={quiz.id} />
+              <ToggleQuizVisibilityForm quizId={quiz.id} visible={quiz.visible} />
+            </div>
           </div>
         </div>
 
         <section className="space-y-4">
-          <h2 className="font-heading text-xl font-bold text-foreground">Preguntas</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-heading text-xl font-bold text-foreground">Preguntas</h2>
+            {analiticaQuiz.totalIntentos > 0 && analiticaQuiz.promedioPuntaje !== null && (
+              <Badge variant="outline" className="text-xs font-semibold tabular-nums">
+                Promedio en {analiticaQuiz.totalIntentos}{" "}
+                {analiticaQuiz.totalIntentos === 1 ? "intento" : "intentos"}:{" "}
+                {analiticaQuiz.promedioPuntaje}%
+              </Badge>
+            )}
+          </div>
+
+          {/* US79: Mapa de dificultad — señala en 3 segundos qué preguntas falló más el salón */}
+          {analiticaQuiz.paraReforzar.length > 0 && (
+            <div className="space-y-2 rounded-2xl border border-warning/40 bg-warning/10 p-4">
+              <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                <AlertTriangle className="size-4 text-warning" aria-hidden="true" />
+                Mapa de dificultad · {analiticaQuiz.paraReforzar.length}{" "}
+                {analiticaQuiz.paraReforzar.length === 1
+                  ? "pregunta para reforzar en clase"
+                  : "preguntas para reforzar en clase"}
+              </div>
+              <ul className="space-y-1 text-xs text-muted-foreground">
+                {analiticaQuiz.paraReforzar.map((item) => (
+                  <li key={item.preguntaId} className="flex flex-wrap items-center gap-2">
+                    <Badge variant="destructive" className="text-[10px] font-bold tabular-nums">
+                      {item.porcentajeAcierto}% acierto
+                    </Badge>
+                    <span className="font-medium text-foreground">
+                      P{item.numero}. {item.enunciado}
+                    </span>
+                    {item.distractorPrincipal && (
+                      <span>
+                        · error más común: «{item.distractorPrincipal.texto}» (
+                        {item.distractorPrincipal.veces})
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {quiz.preguntas.length === 0 ? (
             <EmptyState
@@ -160,33 +215,68 @@ export default async function EditarQuizPage({
             />
           ) : (
             <ol className="space-y-3">
-              {quiz.preguntas.map((pregunta, indice) => (
-                <li
-                  key={pregunta.id}
-                  className="space-y-2 rounded-2xl border border-border/80 bg-card p-6"
-                >
-                  <p className="font-heading text-base font-bold text-foreground">
-                    {indice + 1}. {pregunta.enunciado}
-                  </p>
-                  <ul className="space-y-1">
-                    {pregunta.opciones.map((opcion) => (
-                      <li
-                        key={opcion.id}
-                        className={`flex items-center gap-2 text-sm ${
-                          opcion.esCorrecta ? "font-medium text-success" : "text-muted-foreground"
-                        }`}
-                      >
-                        {opcion.esCorrecta ? (
-                          <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <span className="size-4 shrink-0" aria-hidden="true" />
+              {quiz.preguntas.map((pregunta, indice) => {
+                const stats = analiticaQuiz.porPregunta.get(pregunta.id);
+                return (
+                  <li
+                    key={pregunta.id}
+                    className="space-y-3 rounded-2xl border border-border/80 bg-card p-6"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <p className="font-heading text-base font-bold text-foreground">
+                          {indice + 1}. {pregunta.enunciado}
+                        </p>
+                        {stats && stats.porcentajeAcierto !== null && (
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <Badge
+                              variant={
+                                stats.nivel === "facil"
+                                  ? "success"
+                                  : stats.nivel === "media"
+                                    ? "warning"
+                                    : "destructive"
+                              }
+                              className="text-[11px] font-semibold tabular-nums"
+                            >
+                              {stats.porcentajeAcierto}% acierto ({stats.aciertos}/
+                              {stats.totalRespuestas})
+                            </Badge>
+                            {stats.distractorPrincipal && (
+                              <span className="text-muted-foreground">
+                                Error más común: «{stats.distractorPrincipal.texto}» (
+                                {stats.distractorPrincipal.veces})
+                              </span>
+                            )}
+                          </div>
                         )}
-                        {opcion.texto}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
+                      </div>
+                      <QuizQuestionItemControls
+                        pregunta={pregunta}
+                        numero={indice + 1}
+                        tieneIntentos={quiz.intentos.length > 0}
+                      />
+                    </div>
+                    <ul className="space-y-1">
+                      {pregunta.opciones.map((opcion) => (
+                        <li
+                          key={opcion.id}
+                          className={`flex items-center gap-2 text-sm ${
+                            opcion.esCorrecta ? "font-medium text-success" : "text-muted-foreground"
+                          }`}
+                        >
+                          {opcion.esCorrecta ? (
+                            <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <span className="size-4 shrink-0" aria-hidden="true" />
+                          )}
+                          {opcion.texto}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                );
+              })}
             </ol>
           )}
         </section>

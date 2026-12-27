@@ -24,10 +24,10 @@ const agregarPreguntaSchema = z.object({
 const CAMPOS = [
   "enunciado",
   "correcta",
+  "opcion0",
   "opcion1",
   "opcion2",
   "opcion3",
-  "opcion4",
 ] as const;
 
 type ResultadoAgregarPregunta = ResultadoDeFormulario;

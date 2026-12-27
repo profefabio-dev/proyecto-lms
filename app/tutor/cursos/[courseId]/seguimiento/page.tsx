@@ -6,18 +6,17 @@ import {
   ClipboardList,
   FileQuestion,
   TrendingUp,
-  Users,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { AppShell } from "@/components/app-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
-import { DataTable, Th, Td } from "@/components/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import {
+  SeguimientoPlanillaView,
+  type FilaSeguimientoCombinada,
+} from "@/components/seguimiento-planilla-view";
 import { calcularPromedioDelCurso, construirPlanilla } from "@/lib/gradebook";
 
 // Panel de seguimiento del curso (19/11/2026): una fila por estudiante
@@ -157,19 +156,25 @@ export default async function SeguimientoPage({
   // Un solo cálculo de promedio (actividades + evaluaciones) para la tarjeta
   // superior, la tabla de resumen y la planilla de abajo — antes los dos
   // bloques de arriba solo promediaban actividades y no coincidían con "Mis notas".
-  const promedioPorEstudiante = new Map<string, number | null>(
-    planilla.filas.map((fila) => [fila.estudiante.id, fila.promedio])
+  const planillaPorEstudiante = new Map<string, (typeof planilla.filas)[number]>(
+    planilla.filas.map((fila) => [fila.estudiante.id, fila])
   );
-  const filasConPromedio = filas.map((fila) => ({
-    ...fila,
-    promedio: promedioPorEstudiante.get(fila.userId) ?? null,
-  }));
+  const filasCombinadas: FilaSeguimientoCombinada[] = filas.map((fila) => {
+    const filaPlanilla = planillaPorEstudiante.get(fila.userId);
+    return {
+      ...fila,
+      promedio: filaPlanilla?.promedio ?? null,
+      celdas: filaPlanilla?.celdas ?? [],
+      sinEntregar: filaPlanilla?.sinEntregar ?? 0,
+    };
+  });
 
   const promedioCurso = calcularPromedioDelCurso(planilla.filas);
 
   return (
     <AppShell
       usuario={usuarioActual}
+      courseId={courseId}
       breadcrumbs={[
         { label: "Mis cursos", href: "/tutor/cursos" },
         { label: curso.titulo, href: `/tutor/cursos/${courseId}` },
@@ -246,167 +251,14 @@ export default async function SeguimientoPage({
           </div>
         </div>
 
-        {filas.length === 0 ? (
-          <EmptyState icon={Users} message="Este curso todavía no tiene estudiantes inscritos." />
-        ) : (
-          <DataTable anchoMinimo="44rem">
-            <thead>
-              <tr className="border-b border-border/60 bg-muted/40">
-                <Th primera>Estudiante</Th>
-                <Th>Avance en lecciones</Th>
-                <Th>Actividades</Th>
-                <Th ultima>Promedio</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {filasConPromedio.map((fila) => (
-                <tr key={fila.id} className="border-b border-border/40 last:border-0">
-                  <Td primera>
-                    <span className="font-medium text-foreground">{fila.nombre}</span>
-                    {fila.grado && (
-                      <span className="ml-2 text-xs text-muted-foreground">{fila.grado}</span>
-                    )}
-                  </Td>
-
-                  <Td>
-                    <div className="flex items-center gap-3">
-                      <Progress value={fila.avance} className="w-28" />
-                      <span className="text-xs tabular-nums text-muted-foreground">
-                        {fila.vistas}/{curso.contenidos.length}
-                      </span>
-                    </div>
-                  </Td>
-
-                  <Td>
-                    <span className="tabular-nums text-foreground">
-                      {fila.entregadas}/{curso.actividades.length}
-                    </span>
-                    {fila.entregadas > fila.calificadas && (
-                      <Badge variant="warning" className="ml-2 font-semibold">
-                        {fila.entregadas - fila.calificadas} por calificar
-                      </Badge>
-                    )}
-                  </Td>
-
-                  <Td ultima>
-                    {fila.promedio === null ? (
-                      <span className="text-muted-foreground">—</span>
-                    ) : (
-                      <Badge
-                        variant={fila.promedio >= 60 ? "success" : "destructive"}
-                        className="font-semibold tabular-nums"
-                      >
-                        {fila.promedio.toFixed(0)}%
-                      </Badge>
-                    )}
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
-        )}
-
-        {/* PLANILLA DE NOTAS (22/11/2026)
-            La tabla de arriba resume; esta responde "¿quién no entregó qué?".
-            Cada encabezado enlaza a la pantalla donde se califica esa
-            columna, porque antes había que volver al curso y bajar hasta la
-            actividad para llegar ahí, y en la práctica no se encontraba. */}
-        {filas.length > 0 && planilla.columnas.length > 0 && (
-          <section className="space-y-3">
-            <div className="space-y-1">
-              <h2 className="font-heading text-xl font-bold text-foreground">Planilla de notas</h2>
-              <p className="text-sm text-muted-foreground">
-                Una columna por actividad y evaluación. Toca el título de una columna para
-                calificarla.
-              </p>
-            </div>
-
-            <DataTable anchoMinimo={`${16 + planilla.columnas.length * 12}rem`}>
-              <thead>
-                <tr className="border-b border-border/60 bg-muted/40">
-                  <Th primera>Estudiante</Th>
-                  {/* El título va completo y en caja normal: cortado con
-                      puntos suspensivos y en mayúsculas no se distinguía
-                      una actividad de otra, que es justo lo que esta tabla
-                      tiene que dejar claro. Crece en alto, no en ancho. */}
-                  {planilla.columnas.map((columna) => (
-                    <Th key={columna.id}>
-                      <Link
-                        href={
-                          columna.tipo === "ACTIVIDAD"
-                            ? `/tutor/cursos/${courseId}/actividades/${columna.id}`
-                            : `/tutor/cursos/${courseId}/quizzes/${columna.id}`
-                        }
-                        className="block max-w-44 normal-case underline-offset-4 hover:text-foreground hover:underline"
-                      >
-                        <span className="block text-xs font-semibold text-muted-foreground">
-                          {columna.tipo === "ACTIVIDAD" ? "Actividad" : "Evaluación"}
-                        </span>
-                        <span className="block whitespace-normal text-sm leading-snug text-foreground">
-                          {columna.titulo}
-                        </span>
-                      </Link>
-                    </Th>
-                  ))}
-                  <Th ultima>Promedio</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {planilla.filas.map((fila) => (
-                  <tr
-                    key={fila.estudiante.id}
-                    className="border-b border-border/40 last:border-0"
-                  >
-                    <Td primera>
-                      <span className="font-medium text-foreground">{fila.estudiante.nombre}</span>
-                    </Td>
-
-                    {fila.celdas.map((celda, indice) => (
-                      <Td key={planilla.columnas[indice].id}>
-                        {celda.estado === "sin_entregar" && (
-                          <span
-                            className="text-muted-foreground"
-                            title="Todavía no ha entregado"
-                          >
-                            —
-                          </span>
-                        )}
-                        {celda.estado === "sin_calificar" && (
-                          <Badge variant="warning" className="font-semibold">
-                            Por calificar
-                          </Badge>
-                        )}
-                        {celda.estado === "calificada" && (
-                          <span className="font-semibold tabular-nums text-foreground">
-                            {celda.porcentaje}%
-                          </span>
-                        )}
-                      </Td>
-                    ))}
-
-                    <Td ultima>
-                      {fila.promedio === null ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : (
-                        <Badge
-                          variant={fila.promedio >= 60 ? "success" : "destructive"}
-                          className="font-semibold tabular-nums"
-                        >
-                          {fila.promedio}%
-                        </Badge>
-                      )}
-                    </Td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
-
-            <p className="text-xs text-muted-foreground">
-              — sin entregar · <span className="font-semibold">Por calificar</span> espera tu
-              revisión · el porcentaje es la nota sobre el puntaje máximo de esa actividad.
-            </p>
-          </section>
-        )}
+        <SeguimientoPlanillaView
+          courseId={courseId}
+          tituloCurso={curso.titulo}
+          totalContenidos={curso.contenidos.length}
+          totalActividades={curso.actividades.length}
+          columnas={planilla.columnas}
+          filas={filasCombinadas}
+        />
       </main>
     </AppShell>
   );

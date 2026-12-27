@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   CalendarClock,
   ClipboardList,
-  Download,
   Inbox,
   Lock,
   Users,
@@ -14,13 +13,17 @@ import { prisma } from "@/lib/prisma";
 import { AppShell } from "@/components/app-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { EmptyState } from "@/components/empty-state";
 import { MarkdownContent } from "@/components/markdown-content";
-import { GradeSubmissionForm } from "@/components/grade-submission-form";
+import {
+  ActivitySubmissionsList,
+  type EntregaRevisionItem,
+} from "@/components/activity-submissions-list";
 import { Badge } from "@/components/ui/badge";
 import { crearUrlDescarga } from "@/lib/supabase/storage";
 import { estadoDeLaEntrega } from "@/lib/activity-submission";
 import { EditActivityWindowForm } from "@/components/edit-activity-window-form";
+import { EditActivityDetailsDialog } from "@/components/edit-activity-details-dialog";
+import { DuplicateEvaluableButton } from "@/components/duplicate-evaluable-button";
 import { ZONA_DEL_COLEGIO } from "@/lib/zona-horaria";
 
 // Pantalla de revisión de una actividad (19/11/2026): el tutor ve quién
@@ -96,6 +99,20 @@ export default async function RevisarActividadPage({
     timeStyle: "short",
   });
 
+  const entregasParaRevision: EntregaRevisionItem[] = entregasConArchivo.map((entrega) => ({
+    id: entrega.id,
+    nombreEstudiante: `${entrega.user.nombre} ${entrega.user.apellido}`,
+    entregadaEnMs: entrega.entregadaEn.getTime(),
+    fechaEntregaTexto: formatoFecha.format(entrega.entregadaEn),
+    fueraDePlazo: Boolean(actividad.fechaLimite && entrega.entregadaEn > actividad.fechaLimite),
+    texto: entrega.texto,
+    archivo: entrega.archivo,
+    nombreArchivo: entrega.nombreArchivo,
+    urlArchivo: entrega.urlArchivo,
+    nota: entrega.nota,
+    retroalimentacion: entrega.retroalimentacion,
+  }));
+
   // US52 (26/11/2026): el estado de la ventana de entrega se veía solo del
   // lado del estudiante. El tutor califica sin saber si la actividad sigue
   // aceptando trabajos, que es justo lo que decide si tiene sentido esperar
@@ -114,6 +131,7 @@ export default async function RevisarActividadPage({
   return (
     <AppShell
       usuario={usuarioActual}
+      courseId={courseId}
       breadcrumbs={[
         { label: "Mis cursos", href: "/tutor/cursos" },
         { label: actividad.course.titulo, href: `/tutor/cursos/${courseId}` },
@@ -191,82 +209,31 @@ export default async function RevisarActividadPage({
           </Badge>
         </div>
 
-        <EditActivityWindowForm
-          actividadId={actividad.id}
-          fechaLimite={actividad.fechaLimite}
-          fechaCierre={actividad.fechaCierre}
-        />
+        <div className="flex flex-wrap items-start gap-3">
+          <EditActivityDetailsDialog
+            actividadId={actividad.id}
+            tituloActual={actividad.titulo}
+            descripcionActual={actividad.descripcion}
+            instruccionesActuales={actividad.instrucciones}
+            puntajeMaximoActual={actividad.puntajeMaximo}
+            tipoEntregaActual={actividad.tipoEntrega}
+            tieneEntregas={actividad.entregas.length > 0}
+          />
+          <EditActivityWindowForm
+            actividadId={actividad.id}
+            fechaLimite={actividad.fechaLimite}
+            fechaCierre={actividad.fechaCierre}
+          />
+          <DuplicateEvaluableButton tipo="actividad" id={actividad.id} />
+        </div>
 
         <section className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-foreground">Entregas</h2>
 
-          {entregasConArchivo.length === 0 ? (
-            <EmptyState icon={Inbox} message="Todavía nadie ha entregado esta actividad." />
-          ) : (
-            <ul className="space-y-4">
-              {entregasConArchivo.map((entrega) => (
-                <li
-                  key={entrega.id}
-                  className="space-y-4 rounded-2xl border border-border/80 bg-card p-6"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="font-heading text-base font-bold text-foreground">
-                        {entrega.user.nombre} {entrega.user.apellido}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Entregó el {formatoFecha.format(entrega.entregadaEn)}
-                        {actividad.fechaLimite && entrega.entregadaEn > actividad.fechaLimite
-                          ? " · fuera de plazo"
-                          : ""}
-                      </p>
-                    </div>
-
-                    <Badge
-                      variant={entrega.nota === null ? "warning" : "success"}
-                      className="font-semibold"
-                    >
-                      {entrega.nota === null
-                        ? "Sin calificar"
-                        : `${entrega.nota} / ${actividad.puntajeMaximo}`}
-                    </Badge>
-                  </div>
-
-                  {entrega.texto && (
-                    <div className="rounded-2xl border border-border/60 bg-muted/30 px-3 py-2 text-sm whitespace-pre-wrap text-foreground">
-                      {entrega.texto}
-                    </div>
-                  )}
-
-                  {entrega.archivo &&
-                    (entrega.urlArchivo ? (
-                      <a
-                        href={entrega.urlArchivo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm text-primary underline underline-offset-4"
-                      >
-                        <Download className="size-4" aria-hidden="true" />
-                        {entrega.nombreArchivo ?? "Archivo adjunto"}
-                      </a>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        {entrega.nombreArchivo ?? "Archivo adjunto"} (no se pudo generar el enlace)
-                      </p>
-                    ))}
-
-                  <div className="border-t border-border/60 pt-4">
-                    <GradeSubmissionForm
-                      entregaId={entrega.id}
-                      puntajeMaximo={actividad.puntajeMaximo}
-                      notaPrevia={entrega.nota}
-                      retroalimentacionPrevia={entrega.retroalimentacion}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ActivitySubmissionsList
+            entregas={entregasParaRevision}
+            puntajeMaximo={actividad.puntajeMaximo}
+          />
         </section>
 
         {sinEntregar.length > 0 && (

@@ -4,9 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { crearUrlDescarga } from "@/lib/supabase/storage";
 import {
   TutorEstudioEditor,
+  type EstudioActividadData,
+  type EstudioQuizData,
   type EstudioSeccionData,
   type EstudioSubtemaData,
 } from "@/components/tutor-estudio-editor";
+import { CourseThemeScope } from "@/components/course-theme-scope";
 
 /**
  * Paso 6 (Ola 3) — Estudio de Edición en Pantalla Dividida (`/tutor/cursos/[courseId]/estudio`).
@@ -66,6 +69,26 @@ export default async function EstudioCursoPage({
         orderBy: { orden: "asc" },
         include: { documentos: true },
       },
+      actividades: {
+        orderBy: { orden: "asc" },
+        select: {
+          id: true,
+          seccionId: true,
+          titulo: true,
+          visible: true,
+          _count: { select: { entregas: true } },
+        },
+      },
+      quizzes: {
+        orderBy: { orden: "asc" },
+        select: {
+          id: true,
+          seccionId: true,
+          titulo: true,
+          visible: true,
+          _count: { select: { preguntas: true } },
+        },
+      },
     },
   });
 
@@ -100,6 +123,22 @@ export default async function EstudioCursoPage({
     })
   );
 
+  const actividadesEstudio: EstudioActividadData[] = (curso.actividades ?? []).map((act) => ({
+    id: act.id,
+    seccionId: act.seccionId,
+    titulo: act.titulo,
+    visible: act.visible,
+    totalEntregas: act._count.entregas,
+  }));
+
+  const quizzesEstudio: EstudioQuizData[] = (curso.quizzes ?? []).map((quiz) => ({
+    id: quiz.id,
+    seccionId: quiz.seccionId,
+    titulo: quiz.titulo,
+    visible: quiz.visible,
+    totalPreguntas: quiz._count.preguntas,
+  }));
+
   const idsSecciones = new Set<string>(curso.secciones.map((s) => s.id));
   const seccionesParaEstudio: EstudioSeccionData[] = curso.secciones.map((sec) => ({
     id: sec.id,
@@ -108,6 +147,8 @@ export default async function EstudioCursoPage({
     icono: sec.icono,
     estado: sec.estado,
     subtemas: subtemasConDocumentos.filter((c) => c.seccionId === sec.id),
+    actividades: actividadesEstudio.filter((a) => a.seccionId === sec.id),
+    quizzes: quizzesEstudio.filter((q) => q.seccionId === sec.id),
   }));
 
   const sueltos = subtemasConDocumentos.filter(
@@ -115,12 +156,14 @@ export default async function EstudioCursoPage({
   );
 
   return (
-    <TutorEstudioEditor
-      courseId={curso.id}
-      cursoTitulo={curso.titulo}
-      secciones={seccionesParaEstudio}
-      sueltos={sueltos}
-      subtemaInicialId={subtemaInicialId ?? null}
-    />
+    <CourseThemeScope courseId={curso.id}>
+      <TutorEstudioEditor
+        courseId={curso.id}
+        cursoTitulo={curso.titulo}
+        secciones={seccionesParaEstudio}
+        sueltos={sueltos}
+        subtemaInicialId={subtemaInicialId ?? null}
+      />
+    </CourseThemeScope>
   );
 }

@@ -91,6 +91,7 @@ export async function crearSeccion(
     });
 
     revalidatePath(`/tutor/cursos/${courseId}`);
+    revalidatePath(`/tutor/cursos/${courseId}/estudio`);
     revalidatePath(`/estudiante/cursos/${courseId}`);
 
     return { success: true, seccionId: seccion.id };
