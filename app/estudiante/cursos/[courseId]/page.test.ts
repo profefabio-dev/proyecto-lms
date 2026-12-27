@@ -27,6 +27,9 @@ vi.mock("@/lib/prisma", () => ({
     contentViews: {
       findMany: vi.fn(),
     },
+    perfilesTutor: {
+      findUnique: vi.fn(),
+    },
   },
 }));
 
@@ -57,6 +60,7 @@ describe("CursoEstudiantePage (US15)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (prisma.contentViews.findMany as any).mockResolvedValue([]);
+    (prisma.perfilesTutor.findUnique as any).mockResolvedValue(null);
   });
 
   it("redirige a /login si no hay sesion activa", async () => {
@@ -359,6 +363,36 @@ describe("CursoEstudiantePage (US15)", () => {
     expect(prisma.contentViews.findMany).toHaveBeenCalledWith({
       where: { userId: "est-1", contentId: { in: ["c1"] } },
       select: { contentId: true },
+    });
+  });
+
+  it("US33: consulta el perfil del docente del curso sin alterar la consulta principal de Courses", async () => {
+    mockSesion("auth-2");
+    (prisma.users.findUnique as any).mockResolvedValue({ id: "est-1", rol: "ESTUDIANTE" });
+    (prisma.courses.findUnique as any).mockResolvedValue({
+      id: "curso-1",
+      titulo: "Robótica",
+      descripcion: "desc",
+      tutorId: "tutor-99",
+      tutor: { nombre: "Fabio", apellido: "Aguirre" },
+      contenidos: [],
+      secciones: [],
+      anuncios: [],
+      _count: { glosario: 0 },
+      actividades: [],
+      quizzes: [],
+    });
+    (prisma.courseUsers.findFirst as any).mockResolvedValue({ id: "insc-1" });
+    (prisma.perfilesTutor.findUnique as any).mockResolvedValue({
+      titular: "Docente STEAM",
+      mensajeMotivador: "¡Crea sin miedo!",
+      visibleParaEstudiantes: true,
+    });
+
+    const vista = await CursoEstudiantePage(buildParams("curso-1"));
+    expect(vista).toBeTruthy();
+    expect(prisma.perfilesTutor.findUnique).toHaveBeenCalledWith({
+      where: { userId: "tutor-99" },
     });
   });
 });

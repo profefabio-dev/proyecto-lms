@@ -10,6 +10,7 @@ import {
   GraduationCap,
   BookOpen,
   Library,
+  IdCard,
   Route as RouteIcon,
   Award,
   Search,
@@ -49,6 +50,8 @@ const NAV_POR_ROL: Record<RolConocido, { href: string; label: string; icon: Luci
     // menú y no dentro de "Mis cursos" porque no es material propio — es la
     // puerta a lo de los demás.
     { href: "/tutor/catalogo", label: "Catálogo", icon: Library },
+    // US33 (27/12/2026): perfil motivacional y hoja de vida del Tutor.
+    { href: "/tutor/perfil", label: "Mi perfil", icon: IdCard },
   ],
   ESTUDIANTE: [
     { href: "/estudiante", label: "Mis cursos", icon: BookOpen },
