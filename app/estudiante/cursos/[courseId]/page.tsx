@@ -206,6 +206,14 @@ export default async function CursoEstudiantePage({
 
   // US19 + US33: consultamos en paralelo qué lecciones confirmó como vistas y
   // el perfil opcional del docente (siempre se muestra contraído por defecto).
+  //
+  // **`visibleParaEstudiantes` se filtra aquí, en el servidor, no al pintar.**
+  // `TutorProfileCollapsible` es un componente cliente: lo que reciba viaja al
+  // navegador del estudiante aunque no se dibuje, y se lee en el código fuente
+  // de la página. Con el filtro en el componente, un docente que apagaba la
+  // visibilidad seguía mandando su biografía, su experiencia y sus redes a
+  // cada alumno del curso. Es la misma regla que con `OpcionesQuiz.esCorrecta`
+  // (Regla 8): lo que el estudiante no debe ver no sale del servidor.
   const [vistos, registroPerfilTutor] = await Promise.all([
     contenidosVisibles.length === 0
       ? Promise.resolve([])
@@ -217,8 +225,8 @@ export default async function CursoEstudiantePage({
           select: { contentId: true },
         }),
     curso.tutorId
-      ? prisma.perfilesTutor.findUnique({
-          where: { userId: curso.tutorId },
+      ? prisma.perfilesTutor.findFirst({
+          where: { userId: curso.tutorId, visibleParaEstudiantes: true },
         })
       : Promise.resolve(null),
   ]);

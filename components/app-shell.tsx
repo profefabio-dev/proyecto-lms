@@ -22,6 +22,7 @@ import {
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CourseThemeScope } from "@/components/course-theme-scope";
+import { puedePersonalizarColores } from "@/lib/tema-ui";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, iniciales } from "@/components/ui/avatar";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/breadcrumbs";
@@ -180,7 +181,11 @@ export function AppShell({
           )}
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <ThemeToggle />
+            {/* US90: Estudiantes solo alternan Claro/Oscuro (modo simple);
+                Superadmin, Admin y Tutor acceden al panel completo de colores. */}
+            <ThemeToggle
+              modo={puedePersonalizarColores(usuario.rol) ? "completo" : "simple"}
+            />
             {accion}
           </div>
         </div>

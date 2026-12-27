@@ -20,7 +20,8 @@ export type AccionEditorLectura =
   | "relacionar"
   | "completar"
   | "ordenar"
-  | "clasificar";
+  | "clasificar"
+  | "vf";
 
 export type ResultadoEdicionLectura = {
   texto: string;
@@ -200,6 +201,17 @@ export function aplicarAccionEditor(
     return asegurarBloqueSeparado(antes, plantilla, despues, titulo);
   }
 
+  if (accion === "vf") {
+    const titulo = seleccion.trim().length > 0 ? seleccion.trim() : "¿Mito o Realidad?";
+    const plantilla = [
+      `::: vf ${titulo}`,
+      "[V] Primera afirmación verdadera | Explicación breve de por qué es verdadera.",
+      "[F] Segunda afirmación falsa | Explicación breve de por qué es falsa.",
+      ":::",
+    ].join("\n");
+    return asegurarBloqueSeparado(antes, plantilla, despues, titulo);
+  }
+
   // accion === "dato"
   const cuerpo =
     seleccion.trim().length > 0
@@ -227,6 +239,19 @@ export function insertarVideoEnTexto(
   return asegurarBloqueSeparado(antes, bloque, despues);
 }
 
+export function insertarBloqueCrudoEnTexto(
+  textoActual: string,
+  inicio: number,
+  fin: number,
+  bloqueMarkdown: string
+): ResultadoEdicionLectura {
+  const ini = Math.max(0, Math.min(inicio, textoActual.length));
+  const end = Math.max(ini, Math.min(fin, textoActual.length));
+  const antes = textoActual.slice(0, ini);
+  const despues = textoActual.slice(end);
+  return asegurarBloqueSeparado(antes, bloqueMarkdown.trim(), despues);
+}
+
 export type EstadisticasLectura = {
   palabras: number;
   minutosLectura: number;
@@ -235,6 +260,7 @@ export type EstadisticasLectura = {
   retos: number;
   datos: number;
   juegos: number;
+  simuladores: number;
 };
 
 export function analizarLecturaEnVivo(texto: string): EstadisticasLectura {
@@ -248,21 +274,24 @@ export function analizarLecturaEnVivo(texto: string): EstadisticasLectura {
   let retos = 0;
   let datos = 0;
   let juegos = 0;
+  let simuladores = 0;
 
   for (const bloque of bloques) {
     if (bloque.tipo === "video") videos += 1;
     else if (bloque.tipo === "pregunta") preguntas += 1;
     else if (bloque.tipo === "intentalo") retos += 1;
     else if (bloque.tipo === "dato") datos += 1;
+    else if (bloque.tipo === "simulador") simuladores += 1;
     else if (
       bloque.tipo === "relacionar" ||
       bloque.tipo === "completar" ||
       bloque.tipo === "ordenar" ||
-      bloque.tipo === "clasificar"
+      bloque.tipo === "clasificar" ||
+      bloque.tipo === "vf"
     ) {
       juegos += 1;
     }
   }
 
-  return { palabras, minutosLectura, videos, preguntas, retos, datos, juegos };
+  return { palabras, minutosLectura, videos, preguntas, retos, datos, juegos, simuladores };
 }

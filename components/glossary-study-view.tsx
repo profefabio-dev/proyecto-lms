@@ -4,7 +4,9 @@ import { useState } from "react";
 import {
   BookA,
   CheckCircle2,
+  CircleDot,
   Grid3X3,
+  Keyboard,
   Layers,
   Puzzle,
   RotateCcw,
@@ -31,21 +33,27 @@ import {
   type TableroSopaDeLetras,
 } from "@/lib/juegos-glosario";
 import { GlossaryList } from "@/components/glossary-list";
+import {
+  JuegoAdivinaGlosario,
+  JuegoRoscoGlosario,
+} from "@/components/glossary-extra-games";
 import { MarkdownContent } from "@/components/markdown-content";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type ModoGlosario = "lista" | "tarjetas" | "memoria" | "sopa";
+type ModoGlosario = "lista" | "tarjetas" | "memoria" | "sopa" | "adivina" | "rosco";
 
 /**
- * US72 + US80 (Fase A2, 26/12/2026) — Sala de Estudio y Juegos del Glosario.
+ * US72 + US80 + US82 (27/12/2026) — Sala de Estudio y Juegos del Glosario.
  *
- * Con 2 o más términos en el glosario del curso, ofrece automáticamente 4 modos:
+ * Con 2 o más términos en el glosario del curso, ofrece automáticamente 6 modos:
  *   1. **Lista A–Z** (consulta clásica)
  *   2. **Flashcards** (tarjetas de repaso por rondas)
  *   3. **Memoria de parejas** (término ↔ definición)
  *   4. **Sopa de letras** (cuadrícula interactiva con pistas de definición)
+ *   5. **Adivina la palabra** (Ahorcado amigable con teclado A–Z + Ñ)
+ *   6. **Rosco de palabras** (estilo Pasapalabra con botón «Pasapalabra»)
  */
 export function GlossaryStudyView({ terminos }: { terminos: TerminoDelGlosario[] }) {
   const [modo, setModo] = useState<ModoGlosario>("lista");
@@ -124,6 +132,38 @@ export function GlossaryStudyView({ terminos }: { terminos: TerminoDelGlosario[]
           <Grid3X3 className="size-4 text-primary" aria-hidden="true" />
           Sopa de letras
         </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === "adivina"}
+          onClick={() => setModo("adivina")}
+          className={cn(
+            "inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors sm:text-sm",
+            modo === "adivina"
+              ? "bg-card text-foreground shadow-xs"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          <Keyboard className="size-4 text-primary" aria-hidden="true" />
+          Adivina
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === "rosco"}
+          onClick={() => setModo("rosco")}
+          className={cn(
+            "inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors sm:text-sm",
+            modo === "rosco"
+              ? "bg-card text-foreground shadow-xs"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          <CircleDot className="size-4 text-primary" aria-hidden="true" />
+          Rosco
+        </button>
       </div>
 
       {modo === "lista" && <GlossaryList terminos={terminos} />}
@@ -132,6 +172,8 @@ export function GlossaryStudyView({ terminos }: { terminos: TerminoDelGlosario[]
       )}
       {modo === "memoria" && <JuegoMemoriaGlosario terminos={terminos} />}
       {modo === "sopa" && <JuegoSopaDeLetras terminos={terminos} />}
+      {modo === "adivina" && <JuegoAdivinaGlosario terminos={terminos} />}
+      {modo === "rosco" && <JuegoRoscoGlosario terminos={terminos} />}
     </div>
   );
 }

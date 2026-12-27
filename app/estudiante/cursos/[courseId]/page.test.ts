@@ -28,7 +28,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: vi.fn(),
     },
     perfilesTutor: {
-      findUnique: vi.fn(),
+      findFirst: vi.fn(),
     },
   },
 }));
@@ -60,7 +60,7 @@ describe("CursoEstudiantePage (US15)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (prisma.contentViews.findMany as any).mockResolvedValue([]);
-    (prisma.perfilesTutor.findUnique as any).mockResolvedValue(null);
+    (prisma.perfilesTutor.findFirst as any).mockResolvedValue(null);
   });
 
   it("redirige a /login si no hay sesion activa", async () => {
@@ -383,7 +383,7 @@ describe("CursoEstudiantePage (US15)", () => {
       quizzes: [],
     });
     (prisma.courseUsers.findFirst as any).mockResolvedValue({ id: "insc-1" });
-    (prisma.perfilesTutor.findUnique as any).mockResolvedValue({
+    (prisma.perfilesTutor.findFirst as any).mockResolvedValue({
       titular: "Docente STEAM",
       mensajeMotivador: "¡Crea sin miedo!",
       visibleParaEstudiantes: true,
@@ -391,8 +391,38 @@ describe("CursoEstudiantePage (US15)", () => {
 
     const vista = await CursoEstudiantePage(buildParams("curso-1"));
     expect(vista).toBeTruthy();
-    expect(prisma.perfilesTutor.findUnique).toHaveBeenCalledWith({
-      where: { userId: "tutor-99" },
+    // El filtro de visibilidad va en la consulta, no al pintar: un perfil
+    // apagado no debe salir del servidor (ver el comentario en `page.tsx`).
+    expect(prisma.perfilesTutor.findFirst).toHaveBeenCalledWith({
+      where: { userId: "tutor-99", visibleParaEstudiantes: true },
     });
+  });
+
+  it("no trae del servidor el perfil del docente que apagó la visibilidad", async () => {
+    mockSesion("auth-2");
+    (prisma.users.findUnique as any).mockResolvedValue({ id: "est-1", rol: "ESTUDIANTE" });
+    (prisma.courses.findUnique as any).mockResolvedValue({
+      id: "curso-1",
+      titulo: "Robótica",
+      descripcion: "desc",
+      tutorId: "tutor-99",
+      tutor: { nombre: "Fabio", apellido: "Aguirre" },
+      contenidos: [],
+      secciones: [],
+      anuncios: [],
+      _count: { glosario: 0 },
+      actividades: [],
+      quizzes: [],
+    });
+    (prisma.courseUsers.findFirst as any).mockResolvedValue({ id: "insc-1" });
+    // Con el filtro en la consulta, un perfil oculto devuelve null: no hay
+    // biografía, experiencia ni redes que viajen al navegador del alumno.
+    (prisma.perfilesTutor.findFirst as any).mockResolvedValue(null);
+
+    const vista = await CursoEstudiantePage(buildParams("curso-1"));
+
+    expect(vista).toBeTruthy();
+    const llamada = (prisma.perfilesTutor.findFirst as any).mock.calls[0][0];
+    expect(llamada.where.visibleParaEstudiantes).toBe(true);
   });
 });

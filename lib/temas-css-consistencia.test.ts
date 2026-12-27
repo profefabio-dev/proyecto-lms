@@ -83,6 +83,10 @@ describe("Consistencia de temas CSS, alcance por curso y fronteras cliente/servi
       "components/student-grades-view.tsx",
       "components/edit-ruta-controls.tsx",
       "components/bloques-juegos-interactivos.tsx",
+      "components/bloques-juegos-extras.tsx",
+      "components/constructor-juegos-dialog.tsx",
+      "components/ruleta-aula-dialog.tsx",
+      "components/glossary-extra-games.tsx",
       "components/tutor-profile-collapsible.tsx",
       "components/tutor-profile-editor.tsx",
     ];
@@ -96,5 +100,11 @@ describe("Consistencia de temas CSS, alcance por curso y fronteras cliente/servi
         "@/lib/supabase/storage"
       );
     }
+  });
+
+  it("US90: portada (/), /login y estudiantes usan modo simple Claro/Oscuro (sin panel completo de colores)", () => {
+    expect(leerArchivo("app/page.tsx")).toContain('modo="simple"');
+    expect(leerArchivo("app/login/page.tsx")).toContain('modo="simple"');
+    expect(leerArchivo("components/app-shell.tsx")).toContain("puedePersonalizarColores");
   });
 });

@@ -19,13 +19,16 @@ import {
   Puzzle,
   Quote,
   Wrench,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LeccionConBloques } from "@/components/leccion-con-bloques";
+import { ConstructorJuegosDialog } from "@/components/constructor-juegos-dialog";
 import {
   analizarLecturaEnVivo,
   aplicarAccionEditor,
+  insertarBloqueCrudoEnTexto,
   insertarVideoEnTexto,
   type AccionEditorLectura,
 } from "@/lib/editor-lectura";
@@ -124,6 +127,18 @@ export function EditorLecturaVisual({
     setVideoTitulo("");
     setErrorVideo(null);
     setPanelVideoAbierto(false);
+    if (modo === "vista_previa") {
+      setModo("dividido");
+    }
+    enfocarRango(res.seleccionFin, res.seleccionFin);
+  };
+
+  const manejarInsertarBloqueConstructor = (bloqueMarkdown: string) => {
+    const el = textareaRef.current;
+    const inicio = el ? el.selectionStart : texto.length;
+    const fin = el ? el.selectionEnd : texto.length;
+    const res = insertarBloqueCrudoEnTexto(texto, inicio, fin, bloqueMarkdown);
+    actualizarTexto(res.texto);
     if (modo === "vista_previa") {
       setModo("dividido");
     }
@@ -250,12 +265,13 @@ export function EditorLecturaVisual({
         </div>
       </div>
 
-      {/* FILA DE JUEGOS INTERACTIVOS EN 1 CLIC (Hot Potatoes / Educaplay · US81) */}
+      {/* FILA DE JUEGOS INTERACTIVOS EN 1 CLIC + CONSTRUCTOR VISUAL (US81 + US82) */}
       <div className="flex flex-wrap items-center gap-1 border-b border-border/60 bg-primary/[0.03] px-3 py-1.5">
         <span className="mr-1 inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-primary uppercase">
           <Gamepad2 className="size-3.5" aria-hidden="true" />
           Juegos interactivos:
         </span>
+        <ConstructorJuegosDialog onInsertarBloque={manejarInsertarBloqueConstructor} />
         <BotonToolbar
           icon={Link2}
           etiqueta="+ Relacionar"
@@ -279,6 +295,12 @@ export function EditorLecturaVisual({
           etiqueta="+ Clasificar"
           acento="text-duo-gold"
           onClick={() => ejecutarAccion("clasificar")}
+        />
+        <BotonToolbar
+          icon={Zap}
+          etiqueta="+ Mito/Realidad"
+          acento="text-primary"
+          onClick={() => ejecutarAccion("vf")}
         />
       </div>
 
@@ -422,11 +444,17 @@ export function EditorLecturaVisual({
               {stats.juegos} {stats.juegos === 1 ? "juego interactivo" : "juegos interactivos"}
             </span>
           )}
+          {stats.simuladores > 0 && (
+            <span className="text-[var(--tipo-codigo)]">
+              {stats.simuladores} {stats.simuladores === 1 ? "simulador" : "simuladores"}
+            </span>
+          )}
           {stats.videos === 0 &&
             stats.preguntas === 0 &&
             stats.retos === 0 &&
             stats.datos === 0 &&
-            stats.juegos === 0 && (
+            stats.juegos === 0 &&
+            stats.simuladores === 0 && (
               <span>
                 Tip: puedes combinar texto, video, código, preguntas y juegos interactivos en una
                 sola lectura.

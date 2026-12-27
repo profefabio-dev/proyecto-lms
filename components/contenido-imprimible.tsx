@@ -1,6 +1,7 @@
 import {
   Columns3,
   FileText,
+  FlaskConical,
   HelpCircle,
   Lightbulb,
   Link2,
@@ -8,6 +9,7 @@ import {
   PlayCircle,
   Puzzle,
   Wrench,
+  Zap,
 } from "lucide-react";
 import { MarkdownContent } from "@/components/markdown-content";
 import {
@@ -460,6 +462,62 @@ function TextoImprimible({
                     <RenglonesEscritura cantidad={Math.max(3, cat.elementos.length)} />
                   </div>
                 ))}
+              </div>
+            </section>
+          );
+        }
+
+        if (bloque.tipo === "vf") {
+          return (
+            <section key={indice} className="guia-bloque-actividad">
+              <div className="guia-bloque-cabecera">
+                <span className="guia-bloque-etiqueta">
+                  <Zap className="size-3.5" aria-hidden="true" />
+                  Mito o Realidad · Verdadero / Falso
+                </span>
+                <span className="text-[10.5px] font-medium text-[#4a5168]">
+                  Marca V o F en cada afirmación
+                </span>
+              </div>
+              <h3 className="guia-bloque-enunciado">{bloque.titulo}</h3>
+              <ol className="mt-2 space-y-2 text-[12.5px] text-[#161925]">
+                {bloque.afirmaciones.map((af, idxAf) => (
+                  <li
+                    key={`vf-imp-${idxAf}`}
+                    className="flex items-start justify-between gap-3 border-b border-dashed border-[#dce1ee] pb-1.5"
+                  >
+                    <span>
+                      <strong>{idxAf + 1}.</strong> {af.enunciado}
+                    </span>
+                    <span className="shrink-0 font-mono text-[11px] font-bold text-[#4a5168]">
+                      [ V ] &nbsp; [ F ]
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+        }
+
+        if (bloque.tipo === "simulador") {
+          return (
+            <section key={indice} className="guia-recurso-ficha my-4">
+              <div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--bloque)]">
+                <FlaskConical className="size-4 shrink-0" aria-hidden="true" />
+                Laboratorio interactivo STEAM · {bloque.proveedor}
+              </div>
+              <p className="font-heading text-sm font-bold text-[#161925]">{bloque.titulo}</p>
+              <p className="mt-1 text-xs text-[#4a5168]">
+                Explora esta simulación desde la plataforma o abriendo el siguiente enlace seguro:
+              </p>
+              <p className="mt-1.5 break-all rounded-lg border border-[#dce1ee] bg-white px-3 py-1.5 font-mono text-[11px] text-[#161925]">
+                {bloque.url}
+              </p>
+              <div className="mt-3">
+                <p className="text-[11px] font-bold text-[#161925]">
+                  Observaciones de tu práctica en el simulador:
+                </p>
+                <RenglonesEscritura cantidad={3} />
               </div>
             </section>
           );
