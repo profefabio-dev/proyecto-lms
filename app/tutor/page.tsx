@@ -14,6 +14,7 @@ import {
   Plus,
   Route,
   Library,
+  IdCard,
   Columns2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -509,6 +510,17 @@ export default async function TutorPage() {
                   <span className="flex items-center gap-2">
                     <Library className="size-4 text-primary" />
                     Catálogo de Cursos Compartidos
+                  </span>
+                  <ArrowRight className="size-3.5 text-muted-foreground" />
+                </Link>
+
+                <Link
+                  href="/tutor/perfil"
+                  className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <IdCard className="size-4 text-primary" />
+                    Mi perfil y hoja de vida
                   </span>
                   <ArrowRight className="size-3.5 text-muted-foreground" />
                 </Link>

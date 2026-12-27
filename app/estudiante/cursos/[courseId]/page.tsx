@@ -8,7 +8,6 @@ import {
   ClipboardList,
   ListChecks,
   BookOpen,
-  GraduationCap,
   PlayCircle,
   Layers,
 } from "lucide-react";
@@ -34,6 +33,8 @@ import { calcularProgreso } from "@/lib/course-progress";
 import { entregaCerrada } from "@/lib/activity-submission";
 import { accesoAlCurso, esVistaPrevia } from "@/lib/course-preview";
 import { PreviewBanner } from "@/components/preview-banner";
+import { TutorProfileCollapsible } from "@/components/tutor-profile-collapsible";
+import { parsearPerfilTutor } from "@/lib/perfil-tutor";
 import {
   filtrarContenidosAccesibles,
   ordenarLecciones,
@@ -203,18 +204,26 @@ export default async function CursoEstudiantePage({
     curso.secciones
   );
 
-  // US19: "visto" solo cuenta cuando el estudiante lo confirma; aquí se
-  // consulta qué confirmó antes para pintar los visto-buenos del temario.
-  const vistos =
+  // US19 + US33: consultamos en paralelo qué lecciones confirmó como vistas y
+  // el perfil opcional del docente (siempre se muestra contraído por defecto).
+  const [vistos, registroPerfilTutor] = await Promise.all([
     contenidosVisibles.length === 0
-      ? []
-      : await prisma.contentViews.findMany({
+      ? Promise.resolve([])
+      : prisma.contentViews.findMany({
           where: {
             userId: usuarioActual.id,
             contentId: { in: contenidosVisibles.map((contenido) => contenido.id) },
           },
           select: { contentId: true },
-        });
+        }),
+    curso.tutorId
+      ? prisma.perfilesTutor.findUnique({
+          where: { userId: curso.tutorId },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  const perfilTutor = parsearPerfilTutor(registroPerfilTutor);
 
   const idsVistos = new Set<string>(vistos.map((visto) => visto.contentId));
 
@@ -378,10 +387,11 @@ export default async function CursoEstudiantePage({
                 </p>
               )}
               {curso.tutor && (
-                <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                  <GraduationCap className="size-4 text-primary" aria-hidden="true" />
-                  Docente: {curso.tutor.nombre} {curso.tutor.apellido}
-                </p>
+                <TutorProfileCollapsible
+                  nombre={curso.tutor.nombre}
+                  apellido={curso.tutor.apellido}
+                  perfil={perfilTutor}
+                />
               )}
               {/* US47 (23/11/2026): si el curso es una adaptación, el autor
                   original también se acredita ante el estudiante. Quien hizo

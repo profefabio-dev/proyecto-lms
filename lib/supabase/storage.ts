@@ -187,3 +187,30 @@ export function pathDeImagenCursoSubida(valor: string | null | undefined): strin
 export async function eliminarImagenCursoDeStorage(path: string): Promise<void> {
   await supabaseAdmin.storage.from(BUCKET_IMAGENES_CURSO).remove([path]);
 }
+
+/**
+ * US33 (27/12/2026) — Sube la foto de perfil del Tutor al bucket público
+ * `imagenes-cursos` bajo la carpeta `perfiles/{userId}/`, evitando crear un
+ * bucket nuevo en Supabase y reutilizando `pathDeImagenCursoSubida` /
+ * `eliminarImagenCursoDeStorage` para limpiar fotos anteriores.
+ */
+export async function subirFotoPerfilTutorAStorage(
+  userId: string,
+  archivo: File
+): Promise<{ path: string; url: string }> {
+  const path = `perfiles/${userId}/${randomUUID()}-${sanearNombreArchivo(archivo.name)}`;
+
+  const { error } = await supabaseAdmin.storage
+    .from(BUCKET_IMAGENES_CURSO)
+    .upload(path, archivo, { contentType: archivo.type, upsert: false });
+
+  if (error) {
+    throw new Error(`No se pudo subir la foto de perfil: ${error.message}`);
+  }
+
+  const {
+    data: { publicUrl },
+  } = supabaseAdmin.storage.from(BUCKET_IMAGENES_CURSO).getPublicUrl(path);
+
+  return { path, url: publicUrl };
+}

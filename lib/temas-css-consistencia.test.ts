@@ -83,6 +83,8 @@ describe("Consistencia de temas CSS, alcance por curso y fronteras cliente/servi
       "components/student-grades-view.tsx",
       "components/edit-ruta-controls.tsx",
       "components/bloques-juegos-interactivos.tsx",
+      "components/tutor-profile-collapsible.tsx",
+      "components/tutor-profile-editor.tsx",
     ];
 
     for (const ruta of componentesCliente) {
