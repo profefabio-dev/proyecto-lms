@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PALETAS_ACENTO_UI } from "@/lib/tema-ui";
@@ -87,6 +87,7 @@ describe("Consistencia de temas CSS, alcance por curso y fronteras cliente/servi
       "components/constructor-juegos-dialog.tsx",
       "components/ruleta-aula-dialog.tsx",
       "components/glossary-extra-games.tsx",
+      "components/navigation-progress-bar.tsx",
       "components/tutor-profile-collapsible.tsx",
       "components/tutor-profile-editor.tsx",
     ];
@@ -106,5 +107,19 @@ describe("Consistencia de temas CSS, alcance por curso y fronteras cliente/servi
     expect(leerArchivo("app/page.tsx")).toContain('modo="simple"');
     expect(leerArchivo("app/login/page.tsx")).toContain('modo="simple"');
     expect(leerArchivo("components/app-shell.tsx")).toContain("puedePersonalizarColores");
+  });
+
+  it("no existen pantallas loading.tsx que reemplacen la vista actual al navegar entre roles", () => {
+    const rutasProhibidas = [
+      "app/loading.tsx",
+      "app/tutor/loading.tsx",
+      "app/tutor/cursos/[courseId]/loading.tsx",
+      "app/estudiante/loading.tsx",
+      "app/estudiante/cursos/[courseId]/loading.tsx",
+    ];
+    for (const ruta of rutasProhibidas) {
+      expect(existsSync(resolve(RAIZ, ruta)), `No debe existir ${ruta}`).toBe(false);
+    }
+    expect(leerArchivo("app/layout.tsx")).toContain("<NavigationProgressBar />");
   });
 });
