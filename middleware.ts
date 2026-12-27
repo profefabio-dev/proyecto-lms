@@ -31,11 +31,11 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Protección básica de rutas: sin sesión, solo se permite /login
-  const rutasPublicas = ["/login"];
-  const esRutaPublica = rutasPublicas.some((ruta) =>
-    request.nextUrl.pathname.startsWith(ruta)
-  );
+  // Protección básica de rutas: sin sesión solo se permiten la portada pública
+  // (`/`) y `/login`. Antes `"/"` no estaba incluida y cualquier visitante
+  // nuevo era redirigido a `/login` sin ver nunca `app/page.tsx`.
+  const pathname = request.nextUrl.pathname;
+  const esRutaPublica = pathname === "/" || pathname.startsWith("/login");
 
   if (!user && !esRutaPublica) {
     const url = request.nextUrl.clone();

@@ -19,12 +19,12 @@ import { BloqueIcono } from "@/components/bloque-icono";
 import { claseColorBloque } from "@/lib/bloques";
 import {
   AREAS_BIBLIOTECA,
-  BIBLIOTECA_TEMAS,
   GRADOS_BIBLIOTECA,
-  filtrarTemasBiblioteca,
+  filtrarTemasPorMeta,
   type AreaTema,
   type NivelGrado,
-} from "@/lib/biblioteca-temas";
+  type TemaBibliotecaResumen,
+} from "@/lib/biblioteca-temas/resumen";
 import { cn } from "@/lib/utils";
 
 const ETIQUETA_CORTA_AREA: Record<AreaTema, string> = {
@@ -48,6 +48,7 @@ const MAX_SELECCION_LOTE = 12;
  * vez y armar la estructura de un libro entero en un solo clic.
  */
 export function CatalogoAmplioTemasDialog({
+  catalogoTemas,
   totalTemasActuales,
   temasAgregadosIds,
   insertandoLote,
@@ -55,6 +56,7 @@ export function CatalogoAmplioTemasDialog({
   etiquetaBoton = "Catálogo amplio (varios a la vez)",
   varianteBoton = "outline",
 }: {
+  catalogoTemas: readonly TemaBibliotecaResumen[];
   totalTemasActuales: number;
   temasAgregadosIds: ReadonlySet<string>;
   insertandoLote: boolean;
@@ -77,7 +79,7 @@ export function CatalogoAmplioTemasDialog({
   // Limpiamos de la selección cualquier tema que ya haya entrado al curso.
   const seleccionVigente = seleccionados.filter((id) => !temasAgregadosIds.has(id));
 
-  const filtrados = filtrarTemasBiblioteca(BIBLIOTECA_TEMAS, {
+  const filtrados = filtrarTemasPorMeta(catalogoTemas, {
     consulta,
     area,
     grado,
@@ -96,7 +98,7 @@ export function CatalogoAmplioTemasDialog({
     });
   };
 
-  const temasSeleccionadosDetalle = BIBLIOTECA_TEMAS.filter((t) =>
+  const temasSeleccionadosDetalle = catalogoTemas.filter((t) =>
     seleccionVigente.includes(t.id)
   );
   const totalSubtemas = temasSeleccionadosDetalle.reduce(
@@ -191,7 +193,7 @@ export function CatalogoAmplioTemasDialog({
                     : "border-border/70 bg-background text-muted-foreground hover:text-foreground"
                 )}
               >
-                Todas ({BIBLIOTECA_TEMAS.length})
+                Todas ({catalogoTemas.length})
               </button>
               {AREAS_BIBLIOTECA.map((nombreArea) => {
                 const activa = area === nombreArea;
@@ -323,7 +325,9 @@ export function CatalogoAmplioTemasDialog({
                       <span>
                         {tema.lecciones.length}{" "}
                         {tema.lecciones.length === 1 ? "subtema" : "subtemas"}
-                        {tema.glosario.length > 0 ? ` · ${tema.glosario.length} glosario` : ""}
+                        {tema.glosarioTerminos.length > 0
+                          ? ` · ${tema.glosarioTerminos.length} glosario`
+                          : ""}
                       </span>
                       {yaEnCurso ? (
                         <span className="inline-flex items-center gap-1 font-semibold text-success">

@@ -212,7 +212,7 @@ export function AppearancePanel({
           <span className="text-xs font-semibold text-primary">{paletaActual.nombre}</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5">
           {PALETAS_ACENTO_UI.map((paleta) => {
             const activo = acento === paleta.id;
             const tonoPrincipal =
@@ -224,32 +224,32 @@ export function AppearancePanel({
                 onClick={() => aplicarAcentoGlobal(paleta.id)}
                 aria-pressed={activo}
                 className={cn(
-                  "flex flex-col gap-2 rounded-2xl border-2 p-3 text-left transition-all",
+                  "flex items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-colors",
                   activo
-                    ? "border-primary bg-primary/8 shadow-xs"
+                    ? "border-primary bg-primary/10 shadow-xs"
                     : "border-border/80 bg-card hover:border-primary/40"
                 )}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="flex size-7 items-center justify-center rounded-full shadow-xs"
-                    style={{ backgroundColor: tonoPrincipal }}
-                    aria-hidden="true"
-                  >
-                    {activo && <Check className="size-3.5 text-white drop-shadow-xs" />}
-                  </span>
-                  <span
-                    className="h-1.5 flex-1 rounded-full opacity-80"
-                    style={{ backgroundColor: paleta.lineaMuestra }}
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-foreground">{paleta.nombre}</p>
-                  <p className="truncate text-[10px] text-muted-foreground">
+                <span
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full shadow-xs ring-2 ring-background"
+                  style={{ backgroundColor: tonoPrincipal }}
+                  aria-hidden="true"
+                >
+                  {activo && <Check className="size-4 text-white drop-shadow-xs" />}
+                </span>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="text-xs font-bold leading-tight text-foreground">
+                    {paleta.nombre}
+                  </p>
+                  <p className="text-[11px] leading-tight text-muted-foreground">
                     {paleta.usoSugerido}
                   </p>
                 </div>
+                <span
+                  className="hidden h-6 w-1.5 shrink-0 rounded-full opacity-85 sm:block"
+                  style={{ backgroundColor: paleta.lineaMuestra }}
+                  aria-hidden="true"
+                />
               </button>
             );
           })}
@@ -333,7 +333,7 @@ export function ThemeToggle({
       <DialogContent
         titulo="Apariencia y colores de la plataforma"
         descripcion="Personaliza el ambiente (Oscuro, Intermedio o Claro) y el color predominante de líneas y acentos en todos los roles."
-        className="sm:max-w-xl"
+        className="sm:max-w-2xl"
       >
         <AppearancePanel mostrarBotonCerrar />
       </DialogContent>

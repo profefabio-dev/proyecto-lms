@@ -128,6 +128,10 @@ model Users {
   grupo              Grupos?        @relation(fields: [grupoId], references: [id])
   reportesEnviados   ReportesCurso[] @relation("ReportesDelTutor")
   rutasInscritas   RutaUsuarios[]
+  // US33 (27/12/2026): la hoja de vida del Tutor. Opcional y 1:1 — una
+  // cuenta sin perfil es el estado normal, no un error: el perfil nace
+  // cuando el Tutor decide llenarlo.
+  perfilTutor      PerfilesTutor?
 
   @@map("users")
 }
@@ -136,6 +140,52 @@ model Users {
 // institución. Administradores y Tutores pertenecen a exactamente un
 // espacio (Users.espacioId); los cursos lo heredan de su Tutor. Ver
 // Diagrama_de_Arquitectura.md, sección "Cambios previstos".
+// US33 (27/12/2026): el perfil y la hoja de vida del Tutor.
+//
+// **Por qué casi todo es opcional.** Un perfil a medio llenar es el estado
+// normal de esta tabla, no un error: el docente agrega su formación un día y
+// sus logros tres meses después. Obligar a cualquiera de estos campos
+// convertiría "quiero poner mi foto" en "llene usted este formulario", que es
+// justo la razón por la que las hojas de vida institucionales se quedan vacías.
+//
+// **Las listas van en `Json` y no en tablas aparte.** `formacion`,
+// `capacitaciones`, `experiencia`, `logros`, `intereses` y `redesSociales` son
+// listas que solo se leen completas, solo las escribe su dueño y nadie busca,
+// filtra ni cuenta por dentro. Seis tablas con su clave foránea y su `orden`
+// darían seis veces más código para mantener el mismo texto. Si algún día hace
+// falta buscar "todos los tutores con maestría", eso sí pide una tabla, y
+// entonces se migra — ver `respuestas Json` en IntentosQuiz, misma decisión.
+//
+// **`visibleParaEstudiantes` nace en `true`, al revés que `compartible` en
+// Courses.** No se contradicen: compartir un curso lo saca del aula del autor y
+// lo entrega a otros docentes, así que nada se comparte sin decirlo. Aquí no
+// sale nada de ningún lado — el estudiante ya ve el nombre de su profesor—, y
+// mientras los campos estén vacíos no se muestra nada. El interruptor existe
+// para el docente que prefiere no aparecer, no como una barrera de entrada.
+model PerfilesTutor {
+  id                     String   @id @default(uuid())
+  userId                 String   @unique
+  fotoUrl                String?
+  titular                String?
+  mensajeMotivador       String?
+  biografia              String?
+  formacion              Json?
+  capacitaciones         Json?
+  experiencia            Json?
+  logros                 Json?
+  intereses              Json?
+  redesSociales          Json?
+  visibleParaEstudiantes Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  // En cascada: si la cuenta del Tutor se borra, su hoja de vida se va con
+  // ella. No es dato de nadie más, a diferencia de un curso o una entrega.
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("perfiles_tutor")
+}
+
 model Espacios {
   id        String        @id @default(uuid())
   nombre    String

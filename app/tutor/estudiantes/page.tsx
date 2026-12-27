@@ -45,27 +45,27 @@ export default async function EstudiantesPage({
     redirect("/login");
   }
 
-  const grupos = await prisma.grupos.findMany({
-    where: { espacioId: usuarioActual.espacioId },
-    select: { id: true, nombre: true },
-    orderBy: { nombre: "asc" },
-  });
-
   const baseWhere = filtroUsuarioVisibleEnEspacio(usuarioActual.espacioId, Rol.ESTUDIANTE);
   const whereEstudiantes = grupoFiltro
     ? { ...baseWhere, grupoId: grupoFiltro }
     : baseWhere;
 
-  const estudiantes = await prisma.users.findMany({
-    where: whereEstudiantes,
-    orderBy: { createdAt: "desc" },
-  });
-
-  const cursos = await prisma.courses.findMany({
-    where: { tutorId: usuarioActual.id },
-    select: { id: true, titulo: true },
-    orderBy: { titulo: "asc" },
-  });
+  const [grupos, estudiantes, cursos] = await Promise.all([
+    prisma.grupos.findMany({
+      where: { espacioId: usuarioActual.espacioId },
+      select: { id: true, nombre: true },
+      orderBy: { nombre: "asc" },
+    }),
+    prisma.users.findMany({
+      where: whereEstudiantes,
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.courses.findMany({
+      where: { tutorId: usuarioActual.id },
+      select: { id: true, titulo: true },
+      orderBy: { titulo: "asc" },
+    }),
+  ]);
 
   return (
     <AppShell usuario={usuarioActual} breadcrumbs={[{ label: "Estudiantes" }]}>

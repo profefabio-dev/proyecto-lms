@@ -53,10 +53,14 @@ export default async function SeguimientoPage({
       inscritos: {
         include: { user: true },
       },
-      // Solo lo que el estudiante puede ver cuenta para su avance: incluir
-      // contenido oculto haría que nadie llegara nunca al 100 %.
+      // Solo lo que el estudiante puede ver cuenta para su avance: excluir
+      // tanto contenido oculto como lecciones dentro de bloques NO_DISPONIBLE
+      // para que el % de Seguimiento coincida 1:1 con el 100 % del estudiante.
       contenidos: {
-        where: { visible: true },
+        where: {
+          visible: true,
+          OR: [{ seccionId: null }, { seccion: { estado: "DISPONIBLE" } }],
+        },
         select: { id: true },
       },
       actividades: {
@@ -81,32 +85,30 @@ export default async function SeguimientoPage({
 
   const idsContenidos = curso.contenidos.map((contenido) => contenido.id);
   const idsActividades = curso.actividades.map((actividad) => actividad.id);
-
-  // Dos consultas para todo el curso, en vez de una por estudiante: el
-  // cruce se arma en memoria, que a esta escala (un curso escolar) es
-  // mucho más barato que ir a la base por cada fila.
-  const vistas = idsContenidos.length
-    ? await prisma.contentViews.findMany({
-        where: { contentId: { in: idsContenidos } },
-        select: { userId: true },
-      })
-    : [];
-
-  const entregas = idsActividades.length
-    ? await prisma.entregas.findMany({
-        where: { actividadId: { in: idsActividades } },
-        select: { userId: true, nota: true, actividadId: true },
-      })
-    : [];
-
   const idsQuizzes = curso.quizzes.map((quiz: { id: string }) => quiz.id);
 
-  const intentos = idsQuizzes.length
-    ? await prisma.intentosQuiz.findMany({
-        where: { quizId: { in: idsQuizzes } },
-        select: { userId: true, quizId: true, puntaje: true },
-      })
-    : [];
+  // Tres consultas independientes en paralelo (Promise.all) en vez de tres
+  // viajes secuenciales a Postgres — el cruce sigue armándose en memoria.
+  const [vistas, entregas, intentos] = await Promise.all([
+    idsContenidos.length
+      ? prisma.contentViews.findMany({
+          where: { contentId: { in: idsContenidos } },
+          select: { userId: true },
+        })
+      : Promise.resolve([]),
+    idsActividades.length
+      ? prisma.entregas.findMany({
+          where: { actividadId: { in: idsActividades } },
+          select: { userId: true, nota: true, actividadId: true },
+        })
+      : Promise.resolve([]),
+    idsQuizzes.length
+      ? prisma.intentosQuiz.findMany({
+          where: { quizId: { in: idsQuizzes } },
+          select: { userId: true, quizId: true, puntaje: true },
+        })
+      : Promise.resolve([]),
+  ]);
 
   const filas = curso.inscritos
     .map((inscripcion) => {

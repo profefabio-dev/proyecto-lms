@@ -49,23 +49,24 @@ export default async function GlosarioPage({
     redirect("/login");
   }
 
-  const curso = await prisma.courses.findUnique({
-    where: { id: courseId },
-    select: {
-      id: true,
-      titulo: true,
-      tutorId: true,
-      glosario: { select: { id: true, termino: true, definicion: true } },
-    },
-  });
+  const [curso, inscripcion] = await Promise.all([
+    prisma.courses.findUnique({
+      where: { id: courseId },
+      select: {
+        id: true,
+        titulo: true,
+        tutorId: true,
+        glosario: { select: { id: true, termino: true, definicion: true } },
+      },
+    }),
+    prisma.courseUsers.findFirst({
+      where: { courseId, userId: usuarioActual.id },
+    }),
+  ]);
 
   if (!curso) {
     notFound();
   }
-
-  const inscripcion = await prisma.courseUsers.findFirst({
-    where: { courseId: curso.id, userId: usuarioActual.id },
-  });
 
   const acceso = accesoAlCurso({
     rol: usuarioActual.rol,

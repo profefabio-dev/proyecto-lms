@@ -85,9 +85,9 @@ export function LandingCoursesCatalog({
   return (
     <div className="space-y-8">
       {/* Barra de Filtros y Búsqueda */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Chips de Categorías en Píldoras (Estilo Platzi) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        {/* Chips de Categorías en Píldoras con wrap limpio (sin recortes ni scroll horizontal) */}
+        <div className="flex flex-wrap items-center gap-2">
           {CATEGORIAS.map((cat) => {
             const Icono = cat.icon;
             const activa = categoriaSeleccionada === cat.id;

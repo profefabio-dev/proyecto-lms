@@ -81,23 +81,26 @@ export default async function Home() {
 
   try {
     const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const [{ data: { user } }, cursosDb] = await Promise.all([
+      supabase.auth.getUser(),
+      prisma.courses.findMany({
+        where: {
+          estado: "PUBLICADO",
+          // Solo mostrar en la vitrina pública cursos con al menos 1 lección visible
+          contenidos: { some: { visible: true } },
+        },
+        include: {
+          tutor: { select: { nombre: true, apellido: true } },
+          contenidos: { where: { visible: true }, select: { id: true } },
+        },
+        take: 8,
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
 
     if (user) {
       usuarioAutenticado = user;
     }
-
-    const cursosDb = await prisma.courses.findMany({
-      where: { estado: "PUBLICADO" },
-      include: {
-        tutor: { select: { nombre: true, apellido: true } },
-        contenidos: { where: { visible: true }, select: { id: true } },
-      },
-      take: 8,
-      orderBy: { createdAt: "desc" },
-    });
 
     if (cursosDb && cursosDb.length > 0) {
       cursosParaMostrar = cursosDb.map((c, index) => {
@@ -120,20 +123,20 @@ export default async function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20 selection:text-primary">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground flex flex-col selection:bg-primary/20 selection:text-primary">
       {/* HEADER DE NAVEGACIÓN */}
       <header className="sticky top-0 z-50 w-full border-t-2 border-t-primary/80 border-b border-border/60 bg-background/90 backdrop-blur-md transition-all">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-xs transition-transform group-hover:scale-105">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3 group">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-xs transition-transform group-hover:scale-105 sm:h-10 sm:w-10">
               <GraduationCap className="h-5 w-5" />
             </div>
-            <div className="flex flex-col">
-              <span className="font-heading text-base font-bold tracking-tight text-foreground flex items-center gap-1.5">
-                Plataforma Educativa
-                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="min-w-0 flex flex-col">
+              <span className="font-heading text-sm sm:text-base font-bold tracking-tight text-foreground flex items-center gap-1.5 truncate">
+                <span className="truncate">Plataforma Educativa</span>
+                <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500 animate-pulse" />
               </span>
-              <span className="text-xs text-muted-foreground font-medium">
+              <span className="hidden sm:block truncate text-xs text-muted-foreground font-medium">
                 Prof. Fabio Andrés Aguirre
               </span>
             </div>
@@ -154,14 +157,15 @@ export default async function Home() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <ThemeToggle />
             {usuarioAutenticado ? (
               <Link
                 href="/dashboard"
-                className={cn(buttonVariants(), "gap-2 font-medium min-h-10 touch:min-h-11")}
+                className={cn(buttonVariants({ size: "sm" }), "gap-1.5 font-medium min-h-10 px-3 sm:px-4")}
               >
-                Ir a mi Panel
+                <span className="sm:hidden">Panel</span>
+                <span className="hidden sm:inline">Ir a mi Panel</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             ) : (
@@ -178,11 +182,12 @@ export default async function Home() {
                 <Link
                   href="/login"
                   className={cn(
-                    buttonVariants(),
-                    "gap-2 shadow-xs font-semibold min-h-10 touch:min-h-11 rounded-2xl"
+                    buttonVariants({ size: "sm" }),
+                    "gap-1.5 shadow-xs font-semibold min-h-10 px-3 sm:px-4 rounded-2xl"
                   )}
                 >
-                  Ingresar al Campus
+                  <span className="sm:hidden">Ingresar</span>
+                  <span className="hidden sm:inline">Ingresar al Campus</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </>
