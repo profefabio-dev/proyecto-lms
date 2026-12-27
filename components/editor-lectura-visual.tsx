@@ -5,13 +5,18 @@ import {
   Bold,
   Code2,
   Columns2,
+  Columns3,
   Eye,
+  Gamepad2,
   Heading2,
   HelpCircle,
   Lightbulb,
+  Link2,
   List,
+  ListOrdered,
   PencilLine,
   PlayCircle,
+  Puzzle,
   Quote,
   Wrench,
 } from "lucide-react";
@@ -245,6 +250,38 @@ export function EditorLecturaVisual({
         </div>
       </div>
 
+      {/* FILA DE JUEGOS INTERACTIVOS EN 1 CLIC (Hot Potatoes / Educaplay · US81) */}
+      <div className="flex flex-wrap items-center gap-1 border-b border-border/60 bg-primary/[0.03] px-3 py-1.5">
+        <span className="mr-1 inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-primary uppercase">
+          <Gamepad2 className="size-3.5" aria-hidden="true" />
+          Juegos interactivos:
+        </span>
+        <BotonToolbar
+          icon={Link2}
+          etiqueta="+ Relacionar"
+          acento="text-[var(--tipo-lectura)]"
+          onClick={() => ejecutarAccion("relacionar")}
+        />
+        <BotonToolbar
+          icon={Puzzle}
+          etiqueta="+ Completar"
+          acento="text-primary"
+          onClick={() => ejecutarAccion("completar")}
+        />
+        <BotonToolbar
+          icon={ListOrdered}
+          etiqueta="+ Ordenar"
+          acento="text-[var(--tipo-actividad)]"
+          onClick={() => ejecutarAccion("ordenar")}
+        />
+        <BotonToolbar
+          icon={Columns3}
+          etiqueta="+ Clasificar"
+          acento="text-duo-gold"
+          onClick={() => ejecutarAccion("clasificar")}
+        />
+      </div>
+
       {/* PANEL RÁPIDO PARA INCRUSTAR VIDEO DE YOUTUBE EN 1 CLIC */}
       {panelVideoAbierto && (
         <div className="space-y-2.5 border-b border-primary/25 bg-primary/5 px-3.5 py-3">
@@ -380,9 +417,21 @@ export function EditorLecturaVisual({
               {stats.datos} {stats.datos === 1 ? "dato curioso" : "datos curiosos"}
             </span>
           )}
-          {stats.videos === 0 && stats.preguntas === 0 && stats.retos === 0 && stats.datos === 0 && (
-            <span>Tip: puedes combinar texto, video, código y preguntas en una sola lectura.</span>
+          {stats.juegos > 0 && (
+            <span className="text-primary">
+              {stats.juegos} {stats.juegos === 1 ? "juego interactivo" : "juegos interactivos"}
+            </span>
           )}
+          {stats.videos === 0 &&
+            stats.preguntas === 0 &&
+            stats.retos === 0 &&
+            stats.datos === 0 &&
+            stats.juegos === 0 && (
+              <span>
+                Tip: puedes combinar texto, video, código, preguntas y juegos interactivos en una
+                sola lectura.
+              </span>
+            )}
         </div>
       </div>
     </div>

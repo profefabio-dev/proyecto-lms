@@ -7,7 +7,7 @@ import { accesoAlCurso, esVistaPrevia } from "@/lib/course-preview";
 import { ordenarTerminos, type TerminoDelGlosario } from "@/lib/glosario";
 import { AppShell } from "@/components/app-shell";
 import { PreviewBanner } from "@/components/preview-banner";
-import { GlossaryList } from "@/components/glossary-list";
+import { GlossaryStudyView } from "@/components/glossary-study-view";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -86,6 +86,7 @@ export default async function GlosarioPage({
   return (
     <AppShell
       usuario={usuarioActual}
+      courseId={curso.id}
       breadcrumbs={[
         { label: "Mis cursos", href: "/estudiante" },
         { label: curso.titulo, href: `/estudiante/cursos/${curso.id}` },
@@ -126,7 +127,7 @@ export default async function GlosarioPage({
           </p>
         </div>
 
-        <GlossaryList terminos={terminos} />
+        <GlossaryStudyView terminos={terminos} />
       </main>
     </AppShell>
   );

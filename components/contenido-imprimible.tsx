@@ -1,6 +1,19 @@
-import { FileText, HelpCircle, Lightbulb, Link2, PlayCircle, Wrench } from "lucide-react";
+import {
+  Columns3,
+  FileText,
+  HelpCircle,
+  Lightbulb,
+  Link2,
+  ListOrdered,
+  PlayCircle,
+  Puzzle,
+  Wrench,
+} from "lucide-react";
 import { MarkdownContent } from "@/components/markdown-content";
-import { partirEnBloques } from "@/lib/bloques-de-leccion";
+import {
+  ordenDesordenadoDeterminista,
+  partirEnBloques,
+} from "@/lib/bloques-de-leccion";
 import { separarCodigo } from "@/lib/code-content";
 import type { TipoContenidoConIcono } from "@/lib/content-type-icon";
 import { extraerDominioLimpio } from "@/lib/guia-imprimible";
@@ -292,6 +305,162 @@ function TextoImprimible({
               <p className="mt-1.5 break-all rounded-lg border border-[#dce1ee] bg-white px-3 py-1.5 font-mono text-[11px] text-[#161925]">
                 {urlWatch}
               </p>
+            </section>
+          );
+        }
+
+        if (bloque.tipo === "relacionar") {
+          const ordenDer = ordenDesordenadoDeterminista(
+            bloque.pares.length,
+            `rel:${bloque.titulo}:${bloque.pares.map((p) => p.derecha).join("|")}`
+          );
+          return (
+            <section key={indice} className="guia-bloque-actividad">
+              <div className="guia-bloque-cabecera">
+                <span className="guia-bloque-etiqueta">
+                  <Link2 className="size-3.5" aria-hidden="true" />
+                  Relaciona las columnas
+                </span>
+                <span className="text-[10.5px] font-medium text-[#4a5168]">
+                  Escribe la letra correcta en cada paréntesis
+                </span>
+              </div>
+              <h3 className="guia-bloque-enunciado">{bloque.titulo}</h3>
+              <div className="mt-2 grid grid-cols-2 gap-4 text-[12.5px] text-[#161925]">
+                <ol className="space-y-1.5">
+                  {bloque.pares.map((par, i) => (
+                    <li key={`p-izq-${i}`} className="flex items-start gap-2">
+                      <span className="font-mono font-bold text-[#4a5168]">( &nbsp; )</span>
+                      <span>
+                        <strong>{i + 1}.</strong> {par.izquierda}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                <ol className="space-y-1.5">
+                  {ordenDer.map((origIdx, pos) => (
+                    <li key={`p-der-${origIdx}`} className="flex items-start gap-1.5">
+                      <strong className="font-mono">{String.fromCharCode(65 + pos)}.</strong>
+                      <span>{bloque.pares[origIdx].derecha}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+          );
+        }
+
+        if (bloque.tipo === "completar") {
+          const ordenBanco = ordenDesordenadoDeterminista(
+            bloque.respuestas.length,
+            `cloze:${bloque.titulo}:${bloque.respuestas.join("|")}`
+          );
+          return (
+            <section key={indice} className="guia-bloque-actividad">
+              <div className="guia-bloque-cabecera">
+                <span className="guia-bloque-etiqueta">
+                  <Puzzle className="size-3.5" aria-hidden="true" />
+                  Completa los espacios
+                </span>
+                <span className="text-[10.5px] font-medium text-[#4a5168]">
+                  Usa las palabras del banco
+                </span>
+              </div>
+              <h3 className="guia-bloque-enunciado">{bloque.titulo}</h3>
+              <p className="mt-2 text-[13px] leading-7 text-[#161925] whitespace-pre-line">
+                {bloque.segmentos.map((seg, i) =>
+                  seg.tipo === "texto" ? (
+                    <span key={`c-txt-${i}`}>{seg.valor}</span>
+                  ) : (
+                    <span
+                      key={`c-hueco-${seg.indice}`}
+                      className="mx-1 inline-block min-w-24 border-b border-[#161925] text-center font-mono text-[10px] text-[#4a5168]"
+                    >
+                      ({seg.indice + 1})
+                    </span>
+                  )
+                )}
+              </p>
+              <div className="mt-3 rounded-lg border border-[#dce1ee] bg-white px-3 py-2 text-[11.5px] text-[#161925]">
+                <strong className="mr-2 uppercase text-[#4a5168]">Banco de palabras:</strong>
+                {ordenBanco.map((idx) => bloque.respuestas[idx]).join("  ·  ")}
+              </div>
+            </section>
+          );
+        }
+
+        if (bloque.tipo === "ordenar") {
+          const ordenDes = ordenDesordenadoDeterminista(
+            bloque.pasos.length,
+            `jmix:${bloque.titulo}:${bloque.pasos.join("|")}`
+          );
+          return (
+            <section key={indice} className="guia-bloque-actividad">
+              <div className="guia-bloque-cabecera">
+                <span className="guia-bloque-etiqueta">
+                  <ListOrdered className="size-3.5" aria-hidden="true" />
+                  Ordena la secuencia
+                </span>
+                <span className="text-[10.5px] font-medium text-[#4a5168]">
+                  Numera del 1 al {bloque.pasos.length} en las casillas
+                </span>
+              </div>
+              <h3 className="guia-bloque-enunciado">{bloque.titulo}</h3>
+              <ul className="mt-2 space-y-2 text-[12.5px] text-[#161925]">
+                {ordenDes.map((origIdx) => (
+                  <li key={`o-paso-${origIdx}`} className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 inline-block size-5 shrink-0 rounded border border-[#4a5168] bg-white"
+                    />
+                    <span>{bloque.pasos[origIdx]}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        }
+
+        if (bloque.tipo === "clasificar") {
+          const todas = bloque.categorias.flatMap((c) => c.elementos);
+          const ordenFichas = ordenDesordenadoDeterminista(
+            todas.length,
+            `clas:${bloque.titulo}:${todas.join("|")}`
+          );
+          return (
+            <section key={indice} className="guia-bloque-actividad">
+              <div className="guia-bloque-cabecera">
+                <span className="guia-bloque-etiqueta">
+                  <Columns3 className="size-3.5" aria-hidden="true" />
+                  Clasifica los elementos
+                </span>
+                <span className="text-[10.5px] font-medium text-[#4a5168]">
+                  Ubica cada término en su columna
+                </span>
+              </div>
+              <h3 className="guia-bloque-enunciado">{bloque.titulo}</h3>
+              <div className="mt-2 rounded-lg border border-[#dce1ee] bg-white px-3 py-2 text-[11.5px] text-[#161925]">
+                <strong className="mr-2 uppercase text-[#4a5168]">Términos:</strong>
+                {ordenFichas.map((idx) => todas[idx]).join("  ·  ")}
+              </div>
+              <div
+                className="mt-3 grid gap-2"
+                style={{
+                  gridTemplateColumns: `repeat(${Math.min(3, bloque.categorias.length)}, minmax(0, 1fr))`,
+                }}
+              >
+                {bloque.categorias.map((cat, idxCat) => (
+                  <div
+                    key={`p-cat-${idxCat}-${cat.nombre}`}
+                    className="rounded-lg border border-[#dce1ee] bg-white p-2.5"
+                  >
+                    <p className="border-b border-[#dce1ee] pb-1 text-center text-xs font-bold text-[#161925]">
+                      {cat.nombre}
+                    </p>
+                    <RenglonesEscritura cantidad={Math.max(3, cat.elementos.length)} />
+                  </div>
+                ))}
+              </div>
             </section>
           );
         }

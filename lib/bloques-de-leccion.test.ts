@@ -7,7 +7,11 @@
  * equivocarse tiene que ser un bloque feo, nunca una pantalla en blanco.
  */
 import { describe, it, expect } from "vitest";
-import { partirEnBloques, tieneBloques } from "./bloques-de-leccion";
+import {
+  ordenDesordenadoDeterminista,
+  partirEnBloques,
+  tieneBloques,
+} from "./bloques-de-leccion";
 
 const PREGUNTA = `::: pregunta ¿Qué hace el bloque "repetir"?
 - [ ] Suma dos números
@@ -228,5 +232,84 @@ describe("lo que no puede pasar nunca", () => {
     const texto = "    ::: pregunta esto es código\n    - [x] no\n    :::";
 
     expect(partirEnBloques(texto)).toEqual([{ tipo: "markdown", texto }]);
+  });
+});
+
+describe("bloques interactivos tipo Hot Potatoes / Educaplay (US81)", () => {
+  it("parsea ::: relacionar con = o -> y rechaza menos de 2 parejas", () => {
+    const [bloque] = partirEnBloques(
+      "::: relacionar Componentes del PC\nCPU = Procesa instrucciones\nRAM -> Memoria temporal\n:::"
+    );
+    expect(bloque).toEqual({
+      tipo: "relacionar",
+      titulo: "Componentes del PC",
+      pares: [
+        { izquierda: "CPU", derecha: "Procesa instrucciones" },
+        { izquierda: "RAM", derecha: "Memoria temporal" },
+      ],
+    });
+
+    const invalido = "::: relacionar Solo uno\nCPU = Procesa\n:::";
+    expect(partirEnBloques(invalido)).toEqual([{ tipo: "markdown", texto: invalido }]);
+  });
+
+  it("parsea ::: completar extrayendo huecos entre corchetes y devuelve texto si no hay huecos", () => {
+    const [bloque] = partirEnBloques(
+      "::: completar Célula\nLa [mitocondria] genera [energía] celular.\n:::"
+    );
+    expect(bloque).toEqual({
+      tipo: "completar",
+      titulo: "Célula",
+      respuestas: ["mitocondria", "energía"],
+      segmentos: [
+        { tipo: "texto", valor: "La " },
+        { tipo: "hueco", respuesta: "mitocondria", indice: 0 },
+        { tipo: "texto", valor: " genera " },
+        { tipo: "hueco", respuesta: "energía", indice: 1 },
+        { tipo: "texto", valor: " celular." },
+      ],
+    });
+
+    const sinHuecos = "::: completar Vacío\nTexto sin corchetes.\n:::";
+    expect(partirEnBloques(sinHuecos)).toEqual([{ tipo: "markdown", texto: sinHuecos }]);
+  });
+
+  it("parsea ::: ordenar limpiando numeración y exige mínimo 3 pasos", () => {
+    const [bloque] = partirEnBloques(
+      "::: ordenar Método científico\n1. Observar\n2. Hipótesis\n3. Experimentar\n:::"
+    );
+    expect(bloque).toEqual({
+      tipo: "ordenar",
+      titulo: "Método científico",
+      pasos: ["Observar", "Hipótesis", "Experimentar"],
+    });
+
+    const corto = "::: ordenar Muy corto\n1. Paso uno\n2. Paso dos\n:::";
+    expect(partirEnBloques(corto)).toEqual([{ tipo: "markdown", texto: corto }]);
+  });
+
+  it("parsea ::: clasificar con 2+ categorías y 3+ elementos", () => {
+    const [bloque] = partirEnBloques(
+      "::: clasificar Hardware y Software\nHardware: Teclado, Monitor\nSoftware: Linux, Navegador\n:::"
+    );
+    expect(bloque).toEqual({
+      tipo: "clasificar",
+      titulo: "Hardware y Software",
+      categorias: [
+        { nombre: "Hardware", elementos: ["Teclado", "Monitor"] },
+        { nombre: "Software", elementos: ["Linux", "Navegador"] },
+      ],
+    });
+
+    const unaCategoria = "::: clasificar Incompleto\nHardware: Teclado, Monitor, Mouse\n:::";
+    expect(partirEnBloques(unaCategoria)).toEqual([{ tipo: "markdown", texto: unaCategoria }]);
+  });
+
+  it("ordenDesordenadoDeterminista es reproducible y nunca deja un juego de 2+ ítems ya resuelto", () => {
+    const a = ordenDesordenadoDeterminista(4, "semilla-prueba");
+    const b = ordenDesordenadoDeterminista(4, "semilla-prueba");
+    expect(a).toEqual(b);
+    expect([...a].sort((x, y) => x - y)).toEqual([0, 1, 2, 3]);
+    expect(a).not.toEqual([0, 1, 2, 3]);
   });
 });

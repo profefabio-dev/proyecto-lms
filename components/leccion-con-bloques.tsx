@@ -1,6 +1,12 @@
 import { Lightbulb, PlayCircle, Wrench } from "lucide-react";
 import { MarkdownContent } from "@/components/markdown-content";
 import { BloquePregunta } from "@/components/bloque-pregunta";
+import {
+  BloqueClasificar,
+  BloqueCompletar,
+  BloqueOrdenar,
+  BloqueRelacionar,
+} from "@/components/bloques-juegos-interactivos";
 import { YoutubeEmbed } from "@/components/youtube-embed";
 import { partirEnBloques } from "@/lib/bloques-de-leccion";
 
@@ -68,6 +74,47 @@ export function LeccionConBloques({
               </div>
               <YoutubeEmbed url={bloque.url} titulo={bloque.titulo ?? "Video de apoyo"} />
             </section>
+          );
+        }
+
+        if (bloque.tipo === "relacionar") {
+          return (
+            <BloqueRelacionar
+              key={indice}
+              titulo={bloque.titulo}
+              pares={bloque.pares}
+            />
+          );
+        }
+
+        if (bloque.tipo === "completar") {
+          return (
+            <BloqueCompletar
+              key={indice}
+              titulo={bloque.titulo}
+              segmentos={bloque.segmentos}
+              respuestas={bloque.respuestas}
+            />
+          );
+        }
+
+        if (bloque.tipo === "ordenar") {
+          return (
+            <BloqueOrdenar
+              key={indice}
+              titulo={bloque.titulo}
+              pasos={bloque.pasos}
+            />
+          );
+        }
+
+        if (bloque.tipo === "clasificar") {
+          return (
+            <BloqueClasificar
+              key={indice}
+              titulo={bloque.titulo}
+              categorias={bloque.categorias}
+            />
           );
         }
 

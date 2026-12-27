@@ -64,6 +64,20 @@ export type OpcionDePregunta = {
   correcta: boolean;
 };
 
+export type ParRelacionar = {
+  izquierda: string;
+  derecha: string;
+};
+
+export type SegmentoCompletar =
+  | { tipo: "texto"; valor: string }
+  | { tipo: "hueco"; respuesta: string; indice: number };
+
+export type CategoriaClasificar = {
+  nombre: string;
+  elementos: string[];
+};
+
 export type BloqueDeLeccion =
   | { tipo: "markdown"; texto: string }
   | {
@@ -74,10 +88,28 @@ export type BloqueDeLeccion =
     }
   | { tipo: "intentalo"; enunciado: string; reto: string; solucion: string | null }
   | { tipo: "dato"; titulo: string | null; cuerpo: string }
-  | { tipo: "video"; titulo: string | null; url: string };
+  | { tipo: "video"; titulo: string | null; url: string }
+  | { tipo: "relacionar"; titulo: string; pares: ParRelacionar[] }
+  | {
+      tipo: "completar";
+      titulo: string;
+      segmentos: SegmentoCompletar[];
+      respuestas: string[];
+    }
+  | { tipo: "ordenar"; titulo: string; pasos: string[] }
+  | { tipo: "clasificar"; titulo: string; categorias: CategoriaClasificar[] };
 
 /** Los nombres que se reconocen después de `:::`. */
-const NOMBRES = ["pregunta", "intentalo", "dato", "video"] as const;
+const NOMBRES = [
+  "pregunta",
+  "intentalo",
+  "dato",
+  "video",
+  "relacionar",
+  "completar",
+  "ordenar",
+  "clasificar",
+] as const;
 
 type Nombre = (typeof NOMBRES)[number];
 
@@ -198,13 +230,198 @@ function leerVideo(cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
   return null;
 }
 
+/**
+ * US81 (Fase A3) — bloque tipo Hot Potatoes JMatch (`::: relacionar`).
+ * Cada línea lleva `Concepto = Definición` (o `Concepto -> Definición`).
+ * Exige al menos 2 parejas válidas; ante la duda vuelve a texto plano.
+ */
+function leerRelacionar(cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
+  const pares: ParRelacionar[] = [];
+
+  for (const linea of cuerpo) {
+    const limpia = linea.trim().replace(/^[-*•]\s+/, "");
+    if (limpia.length === 0) continue;
+
+    const match = /^(.+?)\s*(?:->|=)\s*(.+)$/.exec(limpia);
+    if (!match) continue;
+
+    const izquierda = match[1].trim();
+    const derecha = match[2].trim();
+    if (izquierda.length > 0 && derecha.length > 0) {
+      pares.push({ izquierda, derecha });
+    }
+  }
+
+  if (pares.length < 2) {
+    return null;
+  }
+
+  return {
+    tipo: "relacionar",
+    titulo: cabecera.length > 0 ? cabecera : "Relaciona las columnas",
+    pares,
+  };
+}
+
+/**
+ * US81 (Fase A3) — bloque tipo Hot Potatoes JCloze (`::: completar`).
+ * Los huecos se marcan entre corchetes `[palabra]` dentro del texto.
+ * Exige al menos 1 hueco no vacío; ante la duda vuelve a texto plano.
+ */
+function leerCompletar(cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
+  const texto = cuerpo.join("\n").trim();
+  if (texto.length === 0) return null;
+
+  const segmentos: SegmentoCompletar[] = [];
+  const respuestas: string[] = [];
+  const regex = /\[([^\[\]\n]+?)\]/g;
+
+  let ultimoIndice = 0;
+  let match: RegExpExecArray | null = regex.exec(texto);
+
+  while (match !== null) {
+    const respuesta = match[1].trim();
+    if (respuesta.length > 0) {
+      if (match.index > ultimoIndice) {
+        segmentos.push({ tipo: "texto", valor: texto.slice(ultimoIndice, match.index) });
+      }
+      segmentos.push({ tipo: "hueco", respuesta, indice: respuestas.length });
+      respuestas.push(respuesta);
+      ultimoIndice = match.index + match[0].length;
+    }
+    match = regex.exec(texto);
+  }
+
+  if (respuestas.length === 0) {
+    return null;
+  }
+
+  if (ultimoIndice < texto.length) {
+    segmentos.push({ tipo: "texto", valor: texto.slice(ultimoIndice) });
+  }
+
+  return {
+    tipo: "completar",
+    titulo: cabecera.length > 0 ? cabecera : "Completa los espacios",
+    segmentos,
+    respuestas,
+  };
+}
+
+/**
+ * US81 (Fase A3) — bloque tipo Hot Potatoes JMix (`::: ordenar`).
+ * El docente escribe la secuencia en orden correcto (con o sin numeración);
+ * el estudiante la recibe desordenada de forma determinista y la ordena.
+ * Exige al menos 3 pasos.
+ */
+function leerOrdenar(cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
+  const pasos: string[] = [];
+
+  for (const linea of cuerpo) {
+    const limpia = linea
+      .trim()
+      .replace(/^(?:\d+[.)]\s+|[-*•]\s+)/, "")
+      .trim();
+    if (limpia.length > 0) {
+      pasos.push(limpia);
+    }
+  }
+
+  if (pasos.length < 3) {
+    return null;
+  }
+
+  return {
+    tipo: "ordenar",
+    titulo: cabecera.length > 0 ? cabecera : "Ordena la secuencia",
+    pasos,
+  };
+}
+
+/**
+ * US81 (Fase A3) — bloque tipo Educaplay / Wordwall (`::: clasificar`).
+ * Cada línea define una categoría y sus elementos separados por coma o punto y coma:
+ * `Hardware: Teclado, Monitor, Memoria RAM`
+ * Exige al menos 2 categorías y 3 elementos en total.
+ */
+function leerClasificar(cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
+  const categorias: CategoriaClasificar[] = [];
+  let totalElementos = 0;
+
+  for (const linea of cuerpo) {
+    const limpia = linea.trim().replace(/^[-*•]\s+/, "");
+    if (limpia.length === 0) continue;
+
+    const match = /^(.+?)\s*(?::|\|)\s*(.+)$/.exec(limpia);
+    if (!match) continue;
+
+    const nombre = match[1].trim();
+    const elementos = match[2]
+      .split(/[,;]/)
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+
+    if (nombre.length > 0 && elementos.length > 0) {
+      categorias.push({ nombre, elementos });
+      totalElementos += elementos.length;
+    }
+  }
+
+  if (categorias.length < 2 || totalElementos < 3) {
+    return null;
+  }
+
+  return {
+    tipo: "clasificar",
+    titulo: cabecera.length > 0 ? cabecera : "Clasifica los elementos",
+    categorias,
+  };
+}
+
 function construir(nombre: Nombre, cabecera: string, cuerpo: string[]): BloqueDeLeccion | null {
   const enunciado = cabecera.trim();
 
   if (nombre === "pregunta") return leerPregunta(enunciado, cuerpo);
   if (nombre === "intentalo") return leerIntentalo(enunciado, cuerpo);
   if (nombre === "video") return leerVideo(enunciado, cuerpo);
+  if (nombre === "relacionar") return leerRelacionar(enunciado, cuerpo);
+  if (nombre === "completar") return leerCompletar(enunciado, cuerpo);
+  if (nombre === "ordenar") return leerOrdenar(enunciado, cuerpo);
+  if (nombre === "clasificar") return leerClasificar(enunciado, cuerpo);
   return leerDato(enunciado, cuerpo);
+}
+
+/**
+ * Permutación determinista de `0..longitud-1` basada en una semilla textual.
+ * Garantiza que SSR y cliente hidraten exactamente el mismo orden inicial
+ * (sin `Math.random()`) y que con 2+ elementos nunca salga ya resuelto.
+ */
+export function ordenDesordenadoDeterminista(longitud: number, semilla: string): number[] {
+  const indices = Array.from({ length: longitud }, (_, i) => i);
+  if (longitud <= 1) return indices;
+
+  let hash = 2166136261;
+  for (let i = 0; i < semilla.length; i += 1) {
+    hash ^= semilla.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  let estado = (hash >>> 0) || 1337;
+
+  for (let i = indices.length - 1; i > 0; i -= 1) {
+    estado = (Math.imul(estado, 1664525) + 1013904223) >>> 0;
+    const j = estado % (i + 1);
+    const tmp = indices[i];
+    indices[i] = indices[j];
+    indices[j] = tmp;
+  }
+
+  const quedoOrdenado = indices.every((valor, idx) => valor === idx);
+  if (quedoOrdenado) {
+    const primero = indices.shift()!;
+    indices.push(primero);
+  }
+
+  return indices;
 }
 
 /**

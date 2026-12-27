@@ -62,4 +62,23 @@ describe("editor-lectura (barra visual de 1 clic)", () => {
     const res = aplicarAccionEditor("Paso uno\nPaso dos", 0, 17, "lista");
     expect(res.texto.trim()).toBe("- Paso uno\n- Paso dos");
   });
+
+  it("inserta los 4 juegos interactivos (relacionar, completar, ordenar, clasificar) listos para jugar y los cuenta en vivo", () => {
+    let texto = "";
+    for (const accion of ["relacionar", "completar", "ordenar", "clasificar"] as const) {
+      const res = aplicarAccionEditor(texto, texto.length, texto.length, accion);
+      texto = res.texto;
+    }
+
+    const bloques = partirEnBloques(texto);
+    expect(bloques.map((b) => b.tipo)).toEqual([
+      "relacionar",
+      "completar",
+      "ordenar",
+      "clasificar",
+    ]);
+
+    const stats = analizarLecturaEnVivo(texto);
+    expect(stats.juegos).toBe(4);
+  });
 });

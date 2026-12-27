@@ -16,7 +16,11 @@ export type AccionEditorLectura =
   | "codigo"
   | "pregunta"
   | "intentalo"
-  | "dato";
+  | "dato"
+  | "relacionar"
+  | "completar"
+  | "ordenar"
+  | "clasificar";
 
 export type ResultadoEdicionLectura = {
   texto: string;
@@ -147,6 +151,55 @@ export function aplicarAccionEditor(
     return asegurarBloqueSeparado(antes, plantilla, despues, enunciado);
   }
 
+  if (accion === "relacionar") {
+    const titulo =
+      seleccion.trim().length > 0 ? seleccion.trim() : "Relaciona cada concepto con su función";
+    const plantilla = [
+      `::: relacionar ${titulo}`,
+      "Concepto 1 = Definición o ejemplo del concepto 1",
+      "Concepto 2 = Definición o ejemplo del concepto 2",
+      "Concepto 3 = Definición o ejemplo del concepto 3",
+      ":::",
+    ].join("\n");
+    return asegurarBloqueSeparado(antes, plantilla, despues, titulo);
+  }
+
+  if (accion === "completar") {
+    const titulo =
+      seleccion.trim().length > 0 ? seleccion.trim() : "Completa los espacios con las palabras clave";
+    const plantilla = [
+      `::: completar ${titulo}`,
+      "Un [algoritmo] es una secuencia ordenada de [pasos] que resuelve un [problema] concreto.",
+      ":::",
+    ].join("\n");
+    return asegurarBloqueSeparado(antes, plantilla, despues, titulo);
+  }
+
+  if (accion === "ordenar") {
+    const titulo =
+      seleccion.trim().length > 0 ? seleccion.trim() : "Ordena los pasos del proceso";
+    const plantilla = [
+      `::: ordenar ${titulo}`,
+      "1. Primer paso en orden correcto",
+      "2. Segundo paso del proceso",
+      "3. Tercer paso y verificación final",
+      ":::",
+    ].join("\n");
+    return asegurarBloqueSeparado(antes, plantilla, despues, titulo);
+  }
+
+  if (accion === "clasificar") {
+    const titulo =
+      seleccion.trim().length > 0 ? seleccion.trim() : "Clasifica cada elemento en su grupo";
+    const plantilla = [
+      `::: clasificar ${titulo}`,
+      "Grupo A: Elemento 1, Elemento 2",
+      "Grupo B: Elemento 3, Elemento 4",
+      ":::",
+    ].join("\n");
+    return asegurarBloqueSeparado(antes, plantilla, despues, titulo);
+  }
+
   // accion === "dato"
   const cuerpo =
     seleccion.trim().length > 0
@@ -181,6 +234,7 @@ export type EstadisticasLectura = {
   preguntas: number;
   retos: number;
   datos: number;
+  juegos: number;
 };
 
 export function analizarLecturaEnVivo(texto: string): EstadisticasLectura {
@@ -193,13 +247,22 @@ export function analizarLecturaEnVivo(texto: string): EstadisticasLectura {
   let preguntas = 0;
   let retos = 0;
   let datos = 0;
+  let juegos = 0;
 
   for (const bloque of bloques) {
     if (bloque.tipo === "video") videos += 1;
     else if (bloque.tipo === "pregunta") preguntas += 1;
     else if (bloque.tipo === "intentalo") retos += 1;
     else if (bloque.tipo === "dato") datos += 1;
+    else if (
+      bloque.tipo === "relacionar" ||
+      bloque.tipo === "completar" ||
+      bloque.tipo === "ordenar" ||
+      bloque.tipo === "clasificar"
+    ) {
+      juegos += 1;
+    }
   }
 
-  return { palabras, minutosLectura, videos, preguntas, retos, datos };
+  return { palabras, minutosLectura, videos, preguntas, retos, datos, juegos };
 }
