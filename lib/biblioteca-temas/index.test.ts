@@ -8,8 +8,12 @@ import {
 } from "./index";
 
 describe("Biblioteca de Temas Modulares (US68)", () => {
-  it("contiene al menos 36 temas con ids únicos, colores e íconos válidos de US64", () => {
-    expect(BIBLIOTECA_TEMAS.length).toBeGreaterThanOrEqual(36);
+  it("contiene al menos 34 temas con ids únicos, colores e íconos válidos de US64", () => {
+    // Eran 36 hasta el 27/12/2026, cuando se quitaron los dos temas que
+    // repetían a otro para el mismo rango de grados (US89, detectados por
+    // `parecidos.test.ts`). El número bajó porque la biblioteca siempre tuvo
+    // 34 temas distintos: dos venían por duplicado.
+    expect(BIBLIOTECA_TEMAS.length).toBeGreaterThanOrEqual(34);
 
     const ids = new Set<string>();
     for (const tema of BIBLIOTECA_TEMAS) {

@@ -4,13 +4,13 @@ import { partirEnBloques } from "@/lib/bloques-de-leccion";
 import { terminoParaComparar } from "@/lib/glosario";
 
 /**
- * Auditoría automatizada de calidad pedagógica sobre los 36 temas modulares.
+ * Auditoría automatizada de calidad pedagógica sobre los temas modulares.
  *
  * Comprueba que ninguna cápsula de la Biblioteca contenga bloques interactivos
  * US56-B mal cerrados (que aparecerían como `:::` crudo al estudiante), términos
  * de glosario repetidos o vacíos, títulos duplicados ni preguntas inválidas.
  */
-describe("Auditoría de calidad pedagógica de la Biblioteca (36 temas)", () => {
+describe("Auditoría de calidad pedagógica de la Biblioteca", () => {
   it("todos los temas tienen títulos únicos y resúmenes con sustancia", () => {
     const titulos = new Set<string>();
     for (const tema of BIBLIOTECA_TEMAS) {

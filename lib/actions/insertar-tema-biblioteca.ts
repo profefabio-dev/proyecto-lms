@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+
+import { aparienciaSinChoque } from "@/lib/bloques";
 import { z } from "zod";
 import { Rol, TipoContenido, TipoEntrega } from "@prisma/client";
 import { createClient } from "@/lib/supabase/server";
@@ -155,7 +157,9 @@ export async function insertarTemaBiblioteca(entrada: {
       prisma.secciones.findMany({
         where: { courseId },
         orderBy: { orden: "asc" },
-        select: { id: true, titulo: true, orden: true },
+        // US88: `color` e `icono` entran aquí para que un tema de la
+        // Biblioteca no nazca con la apariencia que otro ya usa en el curso.
+        select: { id: true, titulo: true, orden: true, color: true, icono: true },
       }),
       prisma.contents.findMany({
         where: { courseId },
@@ -259,8 +263,10 @@ export async function insertarTemaBiblioteca(entrada: {
             titulo: tema.titulo,
             orden: ordenNuevo,
             esActual: totalPrevio === 0,
-            color: tema.colorBloque,
-            icono: tema.iconoBloque,
+            ...aparienciaSinChoque(
+              { color: tema.colorBloque, icono: tema.iconoBloque },
+              seccionesCurso
+            ),
           },
           select: { id: true, titulo: true },
         });
@@ -497,7 +503,9 @@ export async function insertarVariosTemasBiblioteca(entrada: {
       prisma.secciones.findMany({
         where: { courseId },
         orderBy: { orden: "asc" },
-        select: { id: true, titulo: true, orden: true },
+        // US88: `color` e `icono` entran aquí para que un tema de la
+        // Biblioteca no nazca con la apariencia que otro ya usa en el curso.
+        select: { id: true, titulo: true, orden: true, color: true, icono: true },
       }),
       prisma.contents.findMany({
         where: { courseId },
@@ -591,16 +599,27 @@ export async function insertarVariosTemasBiblioteca(entrada: {
       let totalActividades = 0;
       let totalQuizzes = 0;
 
+      // US88: la apariencia ya usada crece a medida que se insertan, para que
+      // dos temas de la misma tanda tampoco choquen entre sí.
+      const aparienciasUsadas: { color: string; icono: string }[] = seccionesCurso.map(
+        (seccion) => ({ color: seccion.color, icono: seccion.icono })
+      );
+
       for (let idxTema = 0; idxTema < temasNuevos.length; idxTema += 1) {
         const tema = temasNuevos[idxTema];
+        const apariencia = aparienciaSinChoque(
+          { color: tema.colorBloque, icono: tema.iconoBloque },
+          aparienciasUsadas
+        );
+        aparienciasUsadas.push(apariencia);
         const creada = await tx.secciones.create({
           data: {
             courseId,
             titulo: tema.titulo,
             orden: ordenBaseSeccion + idxTema,
             esActual: totalPrevio === 0 && idxTema === 0,
-            color: tema.colorBloque,
-            icono: tema.iconoBloque,
+            color: apariencia.color,
+            icono: apariencia.icono,
           },
           select: { id: true, titulo: true },
         });

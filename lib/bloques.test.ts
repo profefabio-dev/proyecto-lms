@@ -14,6 +14,7 @@ import {
   esIconoBloque,
   normalizarColorBloque,
   normalizarIconoBloque,
+  aparienciaSinChoque,
 } from "./bloques";
 
 describe("la paleta de bloques", () => {
@@ -131,5 +132,61 @@ describe("la paleta del SQL y la del codigo son la misma", () => {
       "utf8",
     );
     expect(sql).toContain(`% ${COLORES_BLOQUE.length})`);
+  });
+});
+
+describe("aparienciaSinChoque (US88)", () => {
+  it("respeta el color y el ícono del tema cuando no choca con nada", () => {
+    const r = aparienciaSinChoque(
+      { color: "violeta", icono: "codigo" },
+      [{ color: "cian", icono: "libro" }]
+    );
+    expect(r).toEqual({ color: "violeta", icono: "codigo" });
+  });
+
+  it("cambia solo el color cuando solo el color choca", () => {
+    const r = aparienciaSinChoque(
+      { color: "cian", icono: "codigo" },
+      [{ color: "cian", icono: "libro" }]
+    );
+    expect(r.color).not.toBe("cian");
+    expect(r.icono).toBe("codigo");
+  });
+
+  it("el caso real de Robótica: el tema de la biblioteca venía en cian con bombilla", () => {
+    const r = aparienciaSinChoque(
+      { color: "cian", icono: "idea" },
+      [
+        { color: "cian", icono: "libro" },
+        { color: "ambar", icono: "herramienta" },
+        { color: "violeta", icono: "idea" },
+      ]
+    );
+    expect(["verde", "rosa", "lima"]).toContain(r.color);
+    expect(r.icono).not.toBe("idea");
+  });
+
+  it("toma el primer libre de la paleta, no uno al azar", () => {
+    const r = aparienciaSinChoque({ color: "cian", icono: "libro" }, [{ color: "cian", icono: "libro" }]);
+    expect(r.color).toBe("ambar");
+    expect(r.icono).toBe("idea");
+  });
+
+  it("si ya se usaron los seis colores, repite el preferido en vez de inventar uno", () => {
+    const todos = COLORES_BLOQUE.map((c) => ({ color: c.clave, icono: "libro" }));
+    const r = aparienciaSinChoque({ color: "rosa", icono: "libro" }, todos);
+    expect(r.color).toBe("rosa");
+  });
+
+  it("un curso sin temas deja pasar la apariencia del tema tal cual", () => {
+    expect(aparienciaSinChoque({ color: "lima", icono: "robot" }, [])).toEqual({
+      color: "lima",
+      icono: "robot",
+    });
+  });
+
+  it("normaliza valores basura en vez de confiar en ellos", () => {
+    const r = aparienciaSinChoque({ color: "turquesa", icono: "nave" }, []);
+    expect(r).toEqual({ color: COLOR_BLOQUE_POR_DEFECTO, icono: ICONO_BLOQUE_POR_DEFECTO });
   });
 });

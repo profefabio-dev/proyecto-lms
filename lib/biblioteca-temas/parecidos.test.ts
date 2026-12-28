@@ -24,11 +24,12 @@ import { BIBLIOTECA_TEMAS } from "./index";
  * meterlos sin que nadie se dé cuenta. Si un par se resuelve, se borra de la
  * lista y la prueba sigue pasando — la lista es un techo, no un mínimo.
  *
- * **Dos de los cuatro pares esperan una decisión**, y se distinguen por los
- * grados: `estadistica-*` y `habitos-estudio-*` cubren **el mismo rango**,
- * así que son el mismo tema repetido. Los otros dos (`*-celula-*`,
- * `*-regiones-colombia`) existen en versión básica (6.°-7.°) y ampliada
- * (6.°-9.°), que sí es una diferencia real aunque el título no la cante.
+ * **De los cuatro pares que había el 27/12/2026, dos se resolvieron**: los de
+ * Estadística y Hábitos de estudio cubrían el mismo rango de grados, así que
+ * eran el mismo tema repetido y el docente eligió cuál se quedaba (US89). Los
+ * dos que siguen (`*-celula-*`, `*-regiones-colombia`) existen en versión
+ * básica (6.°-7.°) y ampliada (6.°-9.°), que sí es una diferencia real aunque
+ * el título no la cante.
  */
 
 /** Palabras vacías: sin quitarlas, dos títulos largos cualesquiera se parecen. */
@@ -52,9 +53,8 @@ function parecido(a: string, b: string): number {
 }
 
 /**
- * Umbrales elegidos midiendo sobre los 36 temas y las 48 lecciones reales:
- * con estos valores salen los cuatro pares de temas y el único par de
- * lecciones que un docente llamaría repetidos, y nada más.
+ * Umbrales elegidos midiendo sobre los temas y lecciones reales: con estos
+ * valores salen los pares que un docente llamaría repetidos, y nada más.
  */
 const UMBRAL_TEMAS = 0.34;
 const UMBRAL_LECCIONES = 0.6;
@@ -65,9 +65,9 @@ function clave(a: string, b: string): string {
 
 /** Pares que ya existían al escribir esta prueba. Resolver uno = borrarlo de aquí. */
 const PARES_TEMAS_CONOCIDOS = new Set([
-  // Mismo rango de grados: el mismo tema dos veces. Pendiente de decisión.
-  clave("estadistica-promedio-mediana-moda", "estadistica-graficos-medidas"),
-  clave("habitos-estudio-manejo-tiempo", "habitos-estudio-gestion-tiempo"),
+  // Los dos pares que cubrían el mismo rango de grados —Estadística y Hábitos
+  // de estudio— se resolvieron el 27/12/2026: el docente eligió cuál se
+  // quedaba y el otro se quitó de la Biblioteca (US89).
   // Versión básica (6.°-7.°) y ampliada (6.°-9.°) del mismo contenido.
   clave("la-celula-y-sus-organelos", "biologia-celular-organelos"),
   clave("regiones-naturales-colombia", "geografia-regiones-colombia"),

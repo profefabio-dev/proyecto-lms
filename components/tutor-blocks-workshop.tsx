@@ -644,7 +644,7 @@ function SortableBloqueCard({
                 </span>
                 {bloque.esActual && (
                   <Badge variant="success" className="text-[11px] font-semibold">
-                    Semana actual
+                    Tema actual
                   </Badge>
                 )}
                 {bloque.estado === "NO_DISPONIBLE" && (

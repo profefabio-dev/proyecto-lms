@@ -112,3 +112,44 @@ export function normalizarIconoBloque(valor: unknown): IconoBloque {
 export function claseColorBloque(valor: unknown): string {
   return `bloque-${normalizarColorBloque(valor)}`;
 }
+
+/**
+ * La apariencia con la que nace un tema nuevo, **esquivando la que ya usan
+ * los demás temas del curso**.
+ *
+ * **De dónde sale (US88, 27/12/2026).** Cada tema de la Biblioteca trae su
+ * propio color e ícono, y `insertarTemaBiblioteca` los copiaba tal cual sin
+ * mirar el curso. En «Robótica educativa con Tinkercad» pasó dos veces el
+ * mismo día: un tema entró en cian igual que el Tema 01, y otro trajo la
+ * misma bombilla que un tema que ya estaba. Con 34 temas en la Biblioteca y
+ * 6 colores en la paleta, el choque es cuestión de tiempo — y un color que
+ * se repite dentro del mismo curso deja de significar algo, que era justo lo
+ * que US64 venía a arreglar.
+ *
+ * **Se respeta lo que trae el tema siempre que se pueda.** El color y el
+ * ícono de la Biblioteca los eligió quien armó el tema y suelen decir algo
+ * (`circuito` para electrónica, `codigo` para programación); solo se cambian
+ * cuando chocan. Si ya se usaron los 6 colores o los 12 íconos, el choque es
+ * inevitable y se devuelve lo preferido: inventar un séptimo color sería
+ * peor que repetir uno.
+ */
+export function aparienciaSinChoque(
+  preferida: { color: unknown; icono: unknown },
+  usadas: readonly { color: unknown; icono: unknown }[]
+): { color: ColorBloque; icono: IconoBloque } {
+  const colorPreferido = normalizarColorBloque(preferida.color);
+  const iconoPreferido = normalizarIconoBloque(preferida.icono);
+
+  const coloresUsados = new Set(usadas.map((bloque) => normalizarColorBloque(bloque.color)));
+  const iconosUsados = new Set(usadas.map((bloque) => normalizarIconoBloque(bloque.icono)));
+
+  const color = coloresUsados.has(colorPreferido)
+    ? (COLORES_BLOQUE.find((entrada) => !coloresUsados.has(entrada.clave))?.clave ?? colorPreferido)
+    : colorPreferido;
+
+  const icono = iconosUsados.has(iconoPreferido)
+    ? (ICONOS_BLOQUE.find((entrada) => !iconosUsados.has(entrada.clave))?.clave ?? iconoPreferido)
+    : iconoPreferido;
+
+  return { color, icono };
+}

@@ -13,7 +13,7 @@ import { DeleteSectionForm } from "@/components/delete-section-form";
  * US30: controles del Tutor sobre una sección — mismo criterio de
  * "botones en vez de drag&drop" que `ContentOrderControls` (US12), más las
  * dos acciones propias de una sección: alternar Disponible/No disponible y
- * marcar/desmarcar la semana actual.
+ * marcar/desmarcar el tema actual.
  */
 export function SectionControls({
   seccionId,
@@ -73,7 +73,7 @@ export function SectionControls({
       <form action={marcarAction}>
         <input type="hidden" name="seccionId" value={seccionId} />
         <Button type="submit" variant="outline" size="xs" disabled={marcando}>
-          {esActual ? "Quitar semana actual" : "Marcar semana actual"}
+          {esActual ? "Quitar tema actual" : "Marcar tema actual"}
         </Button>
       </form>
 
@@ -85,7 +85,7 @@ export function SectionControls({
       />
 
       {estado === "NO_DISPONIBLE" && <Badge variant="secondary">No disponible</Badge>}
-      {esActual && <Badge variant="success">Semana actual</Badge>}
+      {esActual && <Badge variant="success">Tema actual</Badge>}
 
       {/* US64: eliminar un bloque puede negarse —si es el único del curso y
           tiene material, no hay a dónde mudarlo— y antes el resultado de

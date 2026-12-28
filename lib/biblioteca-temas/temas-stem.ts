@@ -581,69 +581,6 @@ El máximo común divisor de 12 y 18 es 6. Al dividir \`12 ÷ 6 = 2\` y \`18 ÷ 
     ],
   },
   {
-    id: "estadistica-promedio-mediana-moda",
-    titulo: "Estadística escolar: promedio, mediana y moda",
-    resumen:
-      "Interpreta conjuntos de datos reales eligiendo la medida de tendencia central que mejor los resume.",
-    area: "Matemáticas",
-    grados: "6.° - 9.°",
-    duracionMinutos: 40,
-    colorBloque: "cian",
-    iconoBloque: "datos",
-    palabrasClave: ["estadistica", "promedio", "media", "mediana", "moda", "datos"],
-    lecciones: [
-      {
-        titulo: "Tres formas distintas de resumir un grupo de datos",
-        descripcion: "Cuándo usar el promedio y cuándo un dato extremo te puede engañar.",
-        tipo: "TEXTO",
-        contenido: `Cuando recoges datos de una encuesta del salón, necesitas un solo número que resuma el comportamiento general. Las tres herramientas clásicas son:
-
-- **Promedio (media):** sumas todos los datos y divides entre cuántos son.
-- **Mediana:** ordenas los datos de menor a mayor y tomas el valor que queda justo en la mitad.
-- **Moda:** el dato que más veces se repite.
-
-::: dato Cuidado con los valores extremos
-Si cuatro amigos tienen $5.000 cada uno y llega un quinto con $500.000, el **promedio** sube a $104.000 —pero la **mediana** sigue siendo $5.000, que refleja mucho mejor la realidad del grupo.
-:::
-
-::: intentalo Encuentra promedio, mediana y moda
-Con las notas \`3.0, 4.0, 4.0, 4.5, 4.5\` (ya ordenadas), calcula la mediana y el promedio.
----
-- **Mediana:** el tercer dato (el del medio) es **4.0**.
-- **Promedio:** \`(3.0 + 4.0 + 4.0 + 4.5 + 4.5) / 5 = 20.0 / 5 = 4.0\`.
-:::`,
-      },
-    ],
-    quiz: {
-      titulo: "Evaluación: Promedio, mediana y moda",
-      descripcion: "Aplica medidas de tendencia central a situaciones cotidianas.",
-      intentosMaximos: 2,
-      preguntas: [
-        {
-          enunciado: "En la lista ordenada `2, 4, 4, 7, 18`, ¿cuál es la mediana?",
-          opciones: [
-            { texto: "4", esCorrecta: true },
-            { texto: "7", esCorrecta: false },
-            { texto: "18", esCorrecta: false },
-          ],
-        },
-        {
-          enunciado: "¿Cuál es la moda de los colores elegidos: rojo, azul, azul, verde, azul?",
-          opciones: [
-            { texto: "Rojo", esCorrecta: false },
-            { texto: "Azul", esCorrecta: true },
-            { texto: "Verde", esCorrecta: false },
-          ],
-        },
-      ],
-    },
-    glosario: [
-      { termino: "Promedio", definicion: "Resultado de sumar todos los valores y dividir entre la cantidad total de datos." },
-      { termino: "Mediana", definicion: "Valor central de un conjunto de datos ordenados de menor a mayor." },
-      { termino: "Moda", definicion: "Dato que aparece con mayor frecuencia en una muestra." },
-    ],
-  },
-  {
     id: "ecuaciones-lineales-paso-a-paso",
     titulo: "Ecuaciones lineales paso a paso",
     resumen:

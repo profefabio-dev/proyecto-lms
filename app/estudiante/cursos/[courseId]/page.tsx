@@ -416,12 +416,12 @@ export default async function CursoEstudiantePage({
             <div className="flex flex-wrap items-center gap-4 border-t border-border/60 pt-2 text-xs font-medium text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <BookOpen className="size-4 text-primary" />
-                {lecciones.length} {lecciones.length === 1 ? "lección" : "lecciones"}
+                {lecciones.length} {lecciones.length === 1 ? "subtema" : "subtemas"}
               </span>
               <span className="flex items-center gap-1.5">
                 <Layers className="size-4 text-muted-foreground" />
                 {curso.secciones.length}{" "}
-                {curso.secciones.length === 1 ? "bloque temático" : "bloques temáticos"}
+                {curso.secciones.length === 1 ? "tema" : "temas"}
               </span>
               <span className="flex items-center gap-1.5">
                 <ClipboardList className="size-4 text-muted-foreground" />
@@ -525,11 +525,18 @@ export default async function CursoEstudiantePage({
         ) : (
           <section className="space-y-6">
             <div>
+              {/* US87 (27/12/2026): «tema» y «subtema» en los dos roles. Antes
+                  esta misma pantalla decía «Bloques del curso» arriba y
+                  «Subtema 2.1» en cada ficha, y la insignia del tema en curso
+                  se llamaba «Semana actual» para el tutor y «Tema actual»
+                  para el estudiante. Los nombres internos (`secciones`,
+                  `bloque-*` en CSS) se dejan como están: cambiarlos sería
+                  tocar la base de datos para arreglar un texto. */}
               <h2 className="font-heading text-2xl font-bold text-foreground">
-                Bloques del curso
+                Temas del curso
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Cada bloque reúne sus lecciones, actividades y evaluaciones para que sepas qué te
+                Cada tema reúne sus subtemas, actividades y evaluaciones para que sepas qué te
                 falta para cerrarlo.
               </p>
             </div>
